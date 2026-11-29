@@ -126,6 +126,7 @@ OC.L10N.register(
     "Delete" : "Verwijderen",
     "_Deleting in {countdown} second_::_Deleting in {countdown} seconds_" : ["Verwijderen over {countdown} seconde","Verwijderen over {countdown} seconden"],
     "Add some!" : "Voeg wat toe!",
+    "Edit access" : "Edit access",
     "Register" : "Aanmelden",
     "See result" : "Bekijk resultaat",
     "No valid email address" : "Geen geldig e-mailadres",
