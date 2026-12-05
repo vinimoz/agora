@@ -187,6 +187,7 @@ OC.L10N.register(
     "Insert image" : "Invoegen afbeelding",
     "Code" : "Code",
     "Code block" : "Code blok",
+    "Undo" : "Ongedaan maken",
     "Generate" : "Genereer",
     "Pending" : "In behandeling",
     "Accepted" : "Geaccepteerd",
