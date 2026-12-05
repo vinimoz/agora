@@ -17,7 +17,7 @@ const languageNames: Record<string, string> = {
 	en: t('agora', 'English'),
 	fr: t('agora', 'French'),
 	de: t('agora', 'German'),
-	gsw: t('agora', 'Swiss german'),
+	gsw: t('agora', 'Swiss German'),
 	it: t('agora', 'Italian'),
 	es: t('agora', 'Spanish'),
 	pt: t('agora', 'Portuguese'),
