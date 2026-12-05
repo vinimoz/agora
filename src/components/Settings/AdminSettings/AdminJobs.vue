@@ -85,8 +85,8 @@ async function runNotificationJob() {
         }}
         {{
           t(
-            "agora",
-            "Only use them, if it is absolutely neccessary (i.error. your cron does not work properly) or for testing.",
+            'agora',
+            'Only use them, if it is absolutely necessary (i.error. your cron does not work properly) or for testing.'
           )
         }}
         {{

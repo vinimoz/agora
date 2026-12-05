@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+# [1.7.17] - 2026-12-04
+- Add: translation helper and script
+- Bug #89: fix(l10n): Spell product and proper names correctly
+- Bug #88: fix(l10n): Fix spelling in user-facing strings
+- Bug #84: fix(inquiry): close and reopen inquiries again
+- Bug #85: fix(migration): delete orphan rows before adding foreign keys
+
+
 # [1.7.16] - 2026-10-28
 - Bug #81: Php memory error during upgrade
 

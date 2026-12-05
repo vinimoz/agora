@@ -777,6 +777,7 @@ OC.L10N.register(
     "Expiration" : "過期",
     "Changes saved" : "已儲存變更",
     "optional" : "選擇性",
+    "Card" : "卡片",
     "File" : "檔案",
     "Deck" : "Deck",
     "Delete file" : "刪除檔案",

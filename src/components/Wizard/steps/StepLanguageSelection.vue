@@ -14,15 +14,15 @@ const wizardStore = useTemplateWizardStore();
 const availableLanguages = computed(() => wizardStore.availableLanguages);
 
 const languageNames: Record<string, string> = {
-  en: t("agora", "English"),
-  fr: t("agora", "French"),
-  de: t("agora", "German"),
-  gsw: t("agora", "Swiss german"),
-  it: t("agora", "Italian"),
-  es: t("agora", "Spanish"),
-  pt: t("agora", "Portuguese"),
-  nl: t("agora", "Dutch"),
-};
+	en: t('agora', 'English'),
+	fr: t('agora', 'French'),
+	de: t('agora', 'German'),
+	gsw: t('agora', 'Swiss German'),
+	it: t('agora', 'Italian'),
+	es: t('agora', 'Spanish'),
+	pt: t('agora', 'Portuguese'),
+	nl: t('agora', 'Dutch'),
+}
 
 const getLanguageName = (code: string): string =>
   languageNames[code] || code.toUpperCase();

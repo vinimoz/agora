@@ -89,7 +89,7 @@ OC.L10N.register(
     "Show less" : "Помалку",
     "Read more" : "Прочитај повеќе",
     "Active" : "Активно",
-    "Completed" : "Завршено",
+    "Completed" : "Комплетирано",
     "Cancelled" : "Откажано",
     "Date range" : "Опсег",
     "Start date" : "Датум на започнување",
