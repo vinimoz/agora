@@ -181,10 +181,9 @@ const countLoadedInquiries = computed(() =>
 );
 
 const infoLoaded = computed(() =>
-  n(
-    "agora",
-    "{loadedInquiries} of {countInquiries} inquiry loaded.",
-    "{loadedInquiries} of {countInquiries} inquiries loaded.",
+t(
+  'agora',
+  '{loadedInquiries} of {countInquiries} loaded.',
     inquiriesStore.inquiriesFilteredSorted.length,
     {
       loadedInquiries: countLoadedInquiries.value,

@@ -69,8 +69,7 @@
           {{
             n(
               "agora",
-              "{answered} answer out of {total}",
-              "{answered} answers out of {total}",
+	      '{answered} of {total} answered',
               progressTotals[1],
               { answered: progressTotals[0], total: progressTotals[1] },
             )

@@ -38,11 +38,11 @@ const settingsModalOpen = ref(false);
 const subTabs = computed(() => {
   if (activeDomainId.value === "inquiry") {
     return [
-      { id: "types", label: t("agora", "Inquiry Types") },
-      { id: "group-types", label: t("agora", "Inquiry Group Types") },
+      { id: "types", label: t("agora", "Inquiry types") },
+      { id: "group-types", label: t("agora", "Inquiry group types") },
     ];
   }
-  return [{ id: "types", label: t("agora", "Option Types") }];
+  return [{ id: "types", label: t("agora", "Option types") }];
 });
 
 /** Which component renders right now */

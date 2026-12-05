@@ -163,7 +163,7 @@
                   v-if="totalInquiries > 0 && hasSlug"
                   class="inquiry-count-badge"
                 >
-                  {{ totalInquiries }} {{ t("agora", "inquiries") }}
+                  {{ totalInquiries }} {{ t("agora", "items") }}
                 </span>
                 <span
                   v-if="displayedGroups.length > 0 && !hasSlug"

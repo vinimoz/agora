@@ -175,12 +175,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
         :size="48"
         class="empty-icon"
       />
-      <h3>{{ t("agora", "No inquiry selected") }}</h3>
+      <h3>{{ t("agora", "Nothing selected") }}</h3>
       <p>
         {{
           t(
             "agora",
-            "Select an inquiry from the table of contents to read it like a book",
+            "Select an item from the table of contents to read it like a book",
           )
         }}
       </p>

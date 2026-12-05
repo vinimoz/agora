@@ -139,7 +139,7 @@
             <span
               v-if="group.inquiryIds?.length"
               class="nav-badge"
-              :title="t('agora', 'Inquiries')"
+              :title="t('agora', 'Items')"
             >
               <component
                 :is="Icons.ClipboardList"

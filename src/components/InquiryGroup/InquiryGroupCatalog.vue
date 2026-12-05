@@ -31,7 +31,7 @@
     <!-- Active Groups -->
     <div class="catalog-section">
       <div class="section-header">
-        <h2>{{ t("agora", "Active Groups") }}</h2>
+        <h2>{{ t("agora", "Active groups") }}</h2>
         <span class="section-count">{{ filteredGroups.length }}</span>
       </div>
 
@@ -68,7 +68,7 @@
                 <span class="stat-value">{{
                   group.inquiryIds?.length || 0
                 }}</span>
-                <span class="stat-label">{{ t("agora", "inquiries") }}</span>
+                <span class="stat-label">{{ t("agora", "Items") }}</span>
               </span>
               <span
                 v-if="getGroupChildren(group).length > 0"
@@ -78,7 +78,7 @@
                 <span class="stat-value">{{
                   getGroupChildren(group).length
                 }}</span>
-                <span class="stat-label">{{ t("agora", "subgroups") }}</span>
+                <span class="stat-label">{{ t("agora", "Subgroups") }}</span>
               </span>
             </div>
 

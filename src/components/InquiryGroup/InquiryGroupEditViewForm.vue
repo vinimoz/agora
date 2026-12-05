@@ -151,11 +151,11 @@ const onDropToGroup = async (event: DragEvent) => {
 
   try {
     await inquiryGroupStore.addInquiry(dragItem.value.id);
-    showSuccess(t("agora", "Inquiry added to group"));
+    showSuccess(t("agora", "Added to group"));
     dragItem.value = null;
   } catch (error) {
-    showError(t("agora", "Failed to add inquiry to group"));
-    console.error("Error adding inquiry to group:", error);
+    showError(t("agora", "Failed to add  to group"));
+    console.error("Error adding to group:", error);
   }
 };
 
@@ -169,31 +169,31 @@ const onDropToAvailable = async (inquiry: Inquiry, event: DragEvent) => {
   // Remove from group
   try {
     await inquiryGroupStore.removeInquiry(dragItem.value.id);
-    showSuccess(t("agora", "Inquiry removed from group"));
+    showSuccess(t("agora", "Removed from group"));
     dragItem.value = null;
   } catch (error) {
-    showError(t("agora", "Failed to remove inquiry from group"));
-    console.error("Error removing inquiry from group:", error);
+    showError(t("agora", "Failed to remove from group"));
+    console.error("Error removing from group:", error);
   }
 };
 
 const addInquiryToGroup = async (inquiry: Inquiry) => {
   try {
     await inquiryGroupStore.addInquiry(inquiry.id);
-    showSuccess(t("agora", "Inquiry added to group"));
+    showSuccess(t("agora", "Added to group"));
   } catch (error) {
-    showError(t("agora", "Failed to add inquiry to group"));
-    console.error("Error adding inquiry to group:", error);
+    showError(t("agora", "Failed to add to group"));
+    console.error("Error adding to group:", error);
   }
 };
 
 const removeInquiryFromGroup = async (inquiry: Inquiry) => {
   try {
     await inquiryGroupStore.removeInquiry(inquiry.id);
-    showSuccess(t("agora", "Inquiry removed from group"));
+    showSuccess(t("agora", "Removed from group"));
   } catch (error) {
-    showError(t("agora", "Failed to remove inquiry from group"));
-    console.error("Error removing inquiry from group:", error);
+    showError(t("agora", "Failed to remove from group"));
+    console.error("Error removing from group:", error);
   }
 };
 
@@ -268,7 +268,7 @@ onMounted(() => {
             <component :is="InquiryGeneralIcons.Link" />
           </div>
           <div class="info-content">
-            <span class="info-label">{{ t("agora", "Inquiries") }}</span>
+            <span class="info-label">{{ t("agora", "Items") }}</span>
             <span class="info-value">
               {{ formattedInquiryCount }}
               <span
@@ -287,9 +287,10 @@ onMounted(() => {
     <div class="inquiries-management-section">
       <div class="section-header">
         <div class="section-title-container">
-          <h2>{{ t("agora", "Inquiry management") }}</h2>
+          <h2>{{ t("agora", "Management") }}</h2>
           <p class="section-subtitle">
-            {{ t("agora", "LIST OF INQUIRIES IN THE GROUP") }}
+            {{ t("agora", "LIST OF ITEMS IN THE GROUP") 
+	    }}
           </p>
         </div>
       </div>
@@ -302,7 +303,7 @@ onMounted(() => {
           </div>
           <div>
             <h3 class="section-subtitle">
-              {{ t("agora", "ATTACHED INQUIRIES") }}
+              {{ t("agora", "ATTACHED ITEMS") }}
             </h3>
             <p class="section-description">
               {{ t("agora", 'Drag to remove or click "remove"') }}
@@ -372,12 +373,12 @@ onMounted(() => {
               <component :is="InquiryGeneralIcons.Empty" />
             </div>
             <div class="empty-text">
-              <h4>{{ t("agora", "No inquiries in this group") }}</h4>
+              <h4>{{ t("agora", "Nothing in this group") }}</h4>
               <p>
                 {{
                   t(
                     "agora",
-                    "Add inquiries by dragging them from the list below",
+                    "Add items by dragging them from the list below",
                   )
                 }}
               </p>
@@ -399,13 +400,13 @@ onMounted(() => {
             <component :is="InquiryGeneralIcons.ArrowDown" />
           </div>
           <div class="drop-main-text">
-            {{ t("agora", "DROP INQUIRIES HERE") }}
+            {{ t("agora", "DROP ITEMS HERE") }}
           </div>
           <div class="drop-subtitle">
             {{ t("agora", "Drop zone to add to group") }}
           </div>
           <div class="drop-hint">
-            {{ t("agora", "Drag an inquiry from the list below") }}
+            {{ t("agora", "Drag them from the list below") }}
           </div>
         </div>
       </div>
@@ -418,7 +419,7 @@ onMounted(() => {
           </div>
           <div>
             <h3 class="section-subtitle">
-              {{ t("agora", "AVAILABLE INQUIRIES") }}
+              {{ t("agora", "AVAILABLE ITEMS") }}
             </h3>
             <p class="section-description">
               {{ t("agora", "(draggable items)") }}
@@ -487,12 +488,12 @@ onMounted(() => {
               <component :is="InquiryGeneralIcons.File" />
             </div>
             <div class="empty-text">
-              <h4>{{ t("agora", "No inquiries available") }}</h4>
+              <h4>{{ t("agora", "Nothing available") }}</h4>
               <p>
                 {{
                   t(
                     "agora",
-                    "All inquiries are already in this group or no types allowed",
+                    "All items are already in this group or no types allowed",
                   )
                 }}
               </p>

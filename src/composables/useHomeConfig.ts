@@ -67,12 +67,17 @@ export function useHomeConfig() {
       // leaking into the returned HomeConfig.
       hero: {
         ...tpl.hero,
-        title: override.hero?.title ?? tpl.hero.title,
-        subtitle: override.hero?.subtitle ?? tpl.hero.subtitle,
-        backgroundUrl: override.hero?.imageUrl ?? tpl.hero.backgroundUrl,
-        actions: override.hero?.actions?.length
-          ? override.hero.actions
-          : tpl.hero.actions,
+	entityName:    override.hero?.entityName    ?? tpl.hero.entityName,
+  tagline:       override.hero?.tagline       ?? tpl.hero.tagline,
+  title:         override.hero?.title         ?? tpl.hero.title,
+  subtitle:      override.hero?.subtitle      ?? tpl.hero.subtitle,
+  showWeather:   override.hero?.showWeather   ?? tpl.hero.showWeather,
+  weather:       override.hero?.weather       ?? tpl.hero.weather,
+  backgroundUrl: override.hero?.imageUrl      ?? tpl.hero.backgroundUrl,
+
+	actions: override.hero?.actions !== undefined
+  	? override.hero.actions as HeroAction[]
+  	: tpl.hero.actions,
       },
 
       // ── Promo ───────────────────────────────────────────────────────

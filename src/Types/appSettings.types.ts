@@ -91,17 +91,28 @@ export interface HomeConfigData {
   hero?: {
     title?: string;
     subtitle?: string;
+    entityName?: string;      
+    tagline?: string;
     /** filename, e.g. "hero.png" — server resolves to imageUrl */
     image?: string;
     /** readonly, injected by resolveImageUrls() */
     imageUrl?: string;
     imageConfigId?: number;
     imageUpdated?: number;
+    showWeather?: boolean;
+    weather?: {                 
+      temp: number;
+      location: string;
+    };
     actions?: Array<{
-      label: string;
-      url: string;
-      type?: string;
-      icon?: string;
+       key?: string;
+  label: string;
+  icon?: string;
+  color?: string;
+  hint?: string;
+  route?: HeroRoute;
+  url?: string;   
+  type?: string;
     }>;
   };
   promo?: {

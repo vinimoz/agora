@@ -87,9 +87,9 @@
             :size="48"
             class="empty-icon"
           />
-          <h3>{{ t("agora", "No inquiries on timeline") }}</h3>
+          <h3>{{ t("agora", "Nothing on timeline") }}</h3>
           <p>
-            {{ t("agora", "There are no inquiries matching your filters") }}
+            {{ t("agora", "There are no items matching your filters") }}
           </p>
         </div>
 
@@ -198,9 +198,9 @@
             :size="48"
             class="empty-icon"
           />
-          <h3>{{ t("agora", "No inquiry selected") }}</h3>
+          <h3>{{ t("agora", "No item selected") }}</h3>
           <p>
-            {{ t("agora", "Select an inquiry to view its process timeline") }}
+            {{ t("agora", "Select an item to view its process timeline") }}
           </p>
         </div>
       </template>
@@ -336,15 +336,15 @@ const emit = defineEmits<{
 const timelineModes = [
   {
     key: "inquiries",
-    label: t("agora", "Inquiries"),
+    label: t("agora", "Items"),
     icon: Icons.ViewList,
-    description: t("agora", "View all inquiries over time"),
+    description: t("agora", "View all items over time"),
   },
   {
     key: "process",
     label: t("agora", "Process"),
     icon: Icons.GitBranch,
-    description: t("agora", "View the process steps of a selected inquiry"),
+    description: t("agora", "View the process steps of a selected item"),
   },
   {
     key: "historical",
@@ -494,7 +494,7 @@ const historicalEvents = computed(() => {
         icon: Icons.PlusCircle,
         type: "creation",
         title: t("agora", 'Created "{title}"', { title: inquiry.title }),
-        description: t("agora", "Inquiry was created"),
+        description: t("agora", "Item was created"),
         inquiry,
       });
     }
@@ -541,7 +541,7 @@ const historicalEvents = computed(() => {
         icon: Icons.Clock,
         type: "expiry",
         title: t("agora", 'Expiry of "{title}"', { title: inquiry.title }),
-        description: t("agora", "This inquiry will expire"),
+        description: t("agora", "It will expire"),
         inquiry,
       });
     }

@@ -171,7 +171,7 @@
         class="layout-sidebar"
       >
         <div class="sidebar-header">
-          <h2 class="sidebar-title">{{ t('agora', 'Inquiries') }}</h2>
+          <h2 class="sidebar-title">{{ t('agora', 'Items') }}</h2>
           <span class="inquiry-count">{{ sidebarInquiries.length }}</span>
         </div>
 

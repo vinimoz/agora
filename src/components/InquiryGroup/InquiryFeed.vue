@@ -169,7 +169,7 @@
           class="empty-icon"
         />
         <h3>{{ t("agora", "No activity") }}</h3>
-        <p>{{ t("agora", "There are no recent inquiries to display") }}</p>
+        <p>{{ t("agora", "Nothing recent to display") }}</p>
       </div>
     </div>
   </div>

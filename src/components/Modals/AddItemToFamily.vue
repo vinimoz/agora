@@ -28,7 +28,7 @@
           <label>
             {{
               targetType === "inquiry"
-                ? t("agora", "Select an inquiry from this group")
+                ? t("agora", "Select an item from this group")
                 : t("agora", "Select an option")
             }}
           </label>
@@ -48,9 +48,9 @@
               hasEligibleCandidates
                 ? t(
                   "agora",
-                  "All inquiries in this group are already added to this vote.",
+                  "All items in this group are already added to this vote.",
                 )
-                : t("agora", "This group has no inquiries yet.")
+                : t("agora", "This group has no items yet.")
             }}
           </p>
         </div>
@@ -340,8 +340,8 @@ const statusColumns = computed(() => {
 const modalTitle = computed(() => {
   const noun =
     props.targetType === "inquiry"
-      ? t("agora", "inquiry")
-      : t("agora", "option");
+      ? t("agora", "Item")
+      : t("agora", "Option");
   switch (props.familyType) {
     case "vote":
       return t("agora", "Add {noun} to vote", { noun });
@@ -363,7 +363,7 @@ const modalDescription = computed(() => {
   }
   const noun =
     props.targetType === "inquiry"
-      ? t("agora", "inquiry")
+      ? t("agora", "item")
       : t("agora", "option");
   switch (props.familyType) {
     case "vote":
@@ -570,7 +570,7 @@ async function add(): Promise<void> {
       t("agora", "{noun} added successfully!", {
         noun:
           props.targetType === "inquiry"
-            ? t("agora", "Inquiry")
+            ? t("agora", "Item")
             : t("agora", "Option"),
       }),
     );

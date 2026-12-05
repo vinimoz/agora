@@ -236,7 +236,7 @@
           class="warning-icon"
           :size="18"
         />
-        <span>{{ t("agora", "This inquiry has expired") }}</span>
+        <span>{{ t("agora", "It has expired") }}</span>
       </div>
     </div>
   </div>

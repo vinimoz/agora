@@ -1,0 +1,3719 @@
+{
+  "Agora": [
+    {
+      "file": "components/Experience/Landing/WelcomeHero.vue",
+      "line": 112,
+      "sample": "Welcome to Agora"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 91,
+      "sample": "Default template provided by Agora"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 594,
+      "sample": "Restore the original Agora template for {label}? Your customizations and uploaded images will be deleted."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 606,
+      "sample": "Template restored to Agora defaults"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 619,
+      "sample": "Customize the templates provided by Agora and choose which one is used for the home page."
+    },
+    {
+      "file": "components/Settings/UserSettings/FeatureSettings.vue",
+      "line": 46,
+      "sample": "Proposal agora inquiry default view to list view"
+    },
+    {
+      "file": "components/SideBar/SideBarTabResources.vue",
+      "line": 240,
+      "sample": "Are you sure you want to delete this resource link? This will remove the reference from agora."
+    },
+    {
+      "file": "components/Wizard/steps/StepResults.vue",
+      "line": 130,
+      "sample": "Go to agora"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 53,
+      "sample": "Agora landing page config"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 57,
+      "sample": "Agora clean instance"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 58,
+      "sample": "Destroy all your agora data"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 62,
+      "sample": "Configure your agora instance using pre-built templates"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 166,
+      "sample": "Use the setup wizard to quickly configure your agora instance with pre-built templates for citizen participation, enterprise, or education use cases."
+    },
+    {
+      "file": "views/UserSettingsPage.vue",
+      "line": 24,
+      "sample": "Set your personal preferences for the agora app"
+    }
+  ],
+  "Inquiry": [
+    {
+      "file": "components/Actions/modules/ActionAddInquiry.vue",
+      "line": 29,
+      "sample": "Add inquiry"
+    },
+    {
+      "file": "components/Actions/modules/ActionAddInquiry.vue",
+      "line": 63,
+      "sample": "Inquiry created"
+    },
+    {
+      "file": "components/Actions/modules/ActionAddInquiry.vue",
+      "line": 68,
+      "sample": "Add another inquiry"
+    },
+    {
+      "file": "components/Actions/modules/ActionAddInquiry.vue",
+      "line": 74,
+      "sample": "Open inquiry now"
+    },
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 248,
+      "sample": "Inquiry archived"
+    },
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 250,
+      "sample": "Error archiving the inquiry"
+    },
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 279,
+      "sample": "Inquiry successfully deleted"
+    },
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 282,
+      "sample": "Inquiry deleted"
+    },
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 467,
+      "sample": "Inquiry"
+    },
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 488,
+      "sample": "Archive inquiry"
+    },
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 503,
+      "sample": "Restore inquiry"
+    },
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 518,
+      "sample": "Delete inquiry"
+    },
+    {
+      "file": "components/Ai/GenerateOptionsModal.vue",
+      "line": 52,
+      "sample": "Be specific. The AI will use your inquiry context to generate relevant options."
+    },
+    {
+      "file": "components/Cards/modules/CardClosedInquiry.vue",
+      "line": 17,
+      "sample": "This inquiry is closed"
+    },
+    {
+      "file": "components/Cards/modules/CardLocked.vue",
+      "line": 21,
+      "sample": "Voting is locked and you have just read access to this inquiry"
+    },
+    {
+      "file": "components/Cards/modules/CardUnpublishedInquiry.vue",
+      "line": 18,
+      "sample": "This inquiry is unpublished"
+    },
+    {
+      "file": "components/Configuration/AutoReminderInformation.vue",
+      "line": 72,
+      "sample": "If the inquiry is already closed"
+    },
+    {
+      "file": "components/Configuration/ConfigAnonymous.vue",
+      "line": 23,
+      "sample": "Anonymize inquiry irrevocably"
+    },
+    {
+      "file": "components/Configuration/ConfigAnonymous.vue",
+      "line": 87,
+      "sample": "Anonymous inquiry"
+    },
+    {
+      "file": "components/Configuration/ConfigAnonymous.vue",
+      "line": 95,
+      "sample": "Anonymize inquiry irrevocably"
+    },
+    {
+      "file": "components/Configuration/ConfigDangerArea.vue",
+      "line": 35,
+      "sample": "Error restoring inquiry."
+    },
+    {
+      "file": "components/Configuration/ConfigDangerArea.vue",
+      "line": 36,
+      "sample": "Error archiving inquiry."
+    },
+    {
+      "file": "components/Configuration/ConfigDangerArea.vue",
+      "line": 61,
+      "sample": "Restore inquiry"
+    },
+    {
+      "file": "components/Configuration/ConfigDangerArea.vue",
+      "line": 62,
+      "sample": "Archive inquiry"
+    },
+    {
+      "file": "components/Configuration/ConfigDangerArea.vue",
+      "line": 75,
+      "sample": "Delete inquiry"
+    },
+    {
+      "file": "components/Configuration/ConfigDangerArea.vue",
+      "line": 83,
+      "sample": "Transfer inquiry"
+    },
+    {
+      "file": "components/Configuration/ConfigShowResults.vue",
+      "line": 22,
+      "sample": "Hide results until inquiry is closed"
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 306,
+      "sample": "Error while creating Inquiry \"{inquiryTitle}\""
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 390,
+      "sample": "Select the family that best matches your inquiry."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 439,
+      "sample": "Choose the inquiry type within \"{family}\"."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 445,
+      "sample": "Select the type of inquiry you want to create."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 476,
+      "sample": "Only me (personal inquiry)"
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 556,
+      "sample": "Everyone can see and participate in this inquiry. The selected group is recorded as the owner (useful for reporting, moderation and follow-up)."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 596,
+      "sample": "Only members of the selected group can see and participate in this inquiry. It will not be visible to other users."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 621,
+      "sample": "The inquiry is public; the group is only the owner. Choose this if you want the group to be credited or responsible for the inquiry, but everyone can still take part."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 629,
+      "sample": "The inquiry is private to the group. Choose this if only members of the selected group should see and take part in the inquiry."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 716,
+      "sample": "Create inquiry"
+    },
+    {
+      "file": "components/Editor/InquiryEditor.vue",
+      "line": 479,
+      "sample": "Given the inquiry titled \"{title}\" with the following description:\n\n{description}\n\nPlease generate or improve the content for this inquiry. You can modify the instructions below:"
+    },
+    {
+      "file": "components/Editor/InquiryEditor.vue",
+      "line": 486,
+      "sample": "Write content for an inquiry titled \"{title}\". You can modify the instructions below:"
+    },
+    {
+      "file": "components/Experience/ExperienceRenderer.vue",
+      "line": 268,
+      "sample": "Create Inquiry"
+    },
+    {
+      "file": "components/Experience/ExperienceRenderer.vue",
+      "line": 1222,
+      "sample": "Inquiry"
+    },
+    {
+      "file": "components/Experience/ExperienceRenderer.vue",
+      "line": 1300,
+      "sample": "No inquiry selected"
+    },
+    {
+      "file": "components/Experience/ExperienceRenderer.vue",
+      "line": 1308,
+      "sample": "No inquiry selected"
+    },
+    {
+      "file": "components/Experience/ExperienceRenderer.vue",
+      "line": 1323,
+      "sample": "No inquiry"
+    },
+    {
+      "file": "components/Experience/ExperienceRenderer.vue",
+      "line": 1346,
+      "sample": "Select an inquiry to see its {content}."
+    },
+    {
+      "file": "components/Experience/ExperienceRenderer.vue",
+      "line": 1356,
+      "sample": "Select an inquiry from the list to view it here."
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutConsensusFlow.vue",
+      "line": 724,
+      "sample": "Consensus was reached on this inquiry"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutKanban.vue",
+      "line": 180,
+      "sample": "This board cannot change inquiry status on options."
+    },
+    {
+      "file": "components/FamilyLayouts/ItemCard.vue",
+      "line": 585,
+      "sample": "Inquiry"
+    },
+    {
+      "file": "components/Inquiry/InquiryActionToolbar.vue",
+      "line": 98,
+      "sample": "Inquiry accepted"
+    },
+    {
+      "file": "components/Inquiry/InquiryActionToolbar.vue",
+      "line": 105,
+      "sample": "Inquiry rejected"
+    },
+    {
+      "file": "components/Inquiry/InquiryActionToolbar.vue",
+      "line": 112,
+      "sample": "Inquiry submitted for moderation"
+    },
+    {
+      "file": "components/Inquiry/InquiryActionToolbar.vue",
+      "line": 116,
+      "sample": "Failed to submit inquiry for moderation"
+    },
+    {
+      "file": "components/Inquiry/InquiryContextMenu.vue",
+      "line": 673,
+      "sample": "%n inquiry created %n inquiries created"
+    },
+    {
+      "file": "components/Inquiry/InquiryContextMenu.vue",
+      "line": 689,
+      "sample": "%n orphaned inquiry %n orphaned inquiries"
+    },
+    {
+      "file": "components/Inquiry/InquiryContextMenu.vue",
+      "line": 702,
+      "sample": "Inquiry Details"
+    },
+    {
+      "file": "components/Inquiry/InquiryContextMenu.vue",
+      "line": 796,
+      "sample": "%n child inquiry %n child inquiries"
+    },
+    {
+      "file": "components/Inquiry/InquiryContextMenu.vue",
+      "line": 831,
+      "sample": "Inquiry Actions"
+    },
+    {
+      "file": "components/Inquiry/InquiryEditViewForm.vue",
+      "line": 117,
+      "sample": "Inquiry under moderation"
+    },
+    {
+      "file": "components/Inquiry/InquiryEditViewForm.vue",
+      "line": 118,
+      "sample": "This inquiry is waiting for a moderator to review it. It cannot be modified until the review is complete."
+    },
+    {
+      "file": "components/Inquiry/InquiryEditViewForm.vue",
+      "line": 128,
+      "sample": "Inquiry rejected"
+    },
+    {
+      "file": "components/Inquiry/InquiryEditViewForm.vue",
+      "line": 129,
+      "sample": "A moderator rejected this inquiry. It cannot be modified. Contact a moderator if you think this is a mistake."
+    },
+    {
+      "file": "components/Inquiry/InquiryEditViewForm.vue",
+      "line": 242,
+      "sample": "Inquiry status of this inquiry has been updated"
+    },
+    {
+      "file": "components/Inquiry/InquiryItem.vue",
+      "line": 234,
+      "sample": "This inquiry has been rejected"
+    },
+    {
+      "file": "components/Inquiry/InquiryItem.vue",
+      "line": 237,
+      "sample": "This inquiry is pending moderation review"
+    },
+    {
+      "file": "components/Inquiry/InquiryItem.vue",
+      "line": 337,
+      "sample": "No access to this inquiry of {ownerName}"
+    },
+    {
+      "file": "components/Inquiry/InquiryItemActions.vue",
+      "line": 58,
+      "sample": "Inquiry successfully deleted"
+    },
+    {
+      "file": "components/Inquiry/InquiryItemActions.vue",
+      "line": 75,
+      "sample": "Error archiving or restoring the  inquiry"
+    },
+    {
+      "file": "components/Inquiry/InquiryTransition.vue",
+      "line": 138,
+      "sample": "Failed to load inquiry"
+    },
+    {
+      "file": "components/Inquiry/InquiryTransition.vue",
+      "line": 210,
+      "sample": "Loading inquiry"
+    },
+    {
+      "file": "components/Inquiry/InquiryTransition.vue",
+      "line": 225,
+      "sample": "Main inquiry"
+    },
+    {
+      "file": "components/InquiryGroup/BookDisplay.vue",
+      "line": 178,
+      "sample": "No inquiry selected"
+    },
+    {
+      "file": "components/InquiryGroup/BookDisplay.vue",
+      "line": 181,
+      "sample": "Select an inquiry from the table of contents to read it like a book"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 154,
+      "sample": "Inquiry added to group"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 157,
+      "sample": "Failed to add inquiry to group"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 172,
+      "sample": "Inquiry removed from group"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 175,
+      "sample": "Failed to remove inquiry from group"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 183,
+      "sample": "Inquiry added to group"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 185,
+      "sample": "Failed to add inquiry to group"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 193,
+      "sample": "Inquiry removed from group"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 195,
+      "sample": "Failed to remove inquiry from group"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 290,
+      "sample": "Inquiry management"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupEditViewForm.vue",
+      "line": 408,
+      "sample": "Drag an inquiry from the list below"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryListItem.vue",
+      "line": 78,
+      "sample": "Inquiry not available"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryListItem.vue",
+      "line": 149,
+      "sample": "Inquiry not available"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryListItem.vue",
+      "line": 151,
+      "sample": "Inquiry: {title}. Created by {owner}"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryRichHTML.vue",
+      "line": 239,
+      "sample": "This inquiry has expired"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryTimeline.vue",
+      "line": 201,
+      "sample": "No inquiry selected"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryTimeline.vue",
+      "line": 203,
+      "sample": "Select an inquiry to view its process timeline"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryTimeline.vue",
+      "line": 347,
+      "sample": "View the process steps of a selected inquiry"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryTimeline.vue",
+      "line": 497,
+      "sample": "Inquiry was created"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryTimeline.vue",
+      "line": 544,
+      "sample": "This inquiry will expire"
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 31,
+      "sample": "Select an inquiry from this group"
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 343,
+      "sample": "inquiry"
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 359,
+      "sample": "Add an inquiry from this group to become a voting candidate."
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 366,
+      "sample": "inquiry"
+    },
+    {
+      "file": "components/Modals/AddResourceModal.vue",
+      "line": 611,
+      "sample": "Add resource to inquiry"
+    },
+    {
+      "file": "components/Modals/AddResourceModal.vue",
+      "line": 614,
+      "sample": "Link an existing resource or create a new one for this inquiry"
+    },
+    {
+      "file": "components/Modals/AddResourceModal.vue",
+      "line": 887,
+      "sample": "This form will inherit the inquiry expiration date."
+    },
+    {
+      "file": "components/Modals/ArchiveRestoreInquiryDialog.vue",
+      "line": 34,
+      "sample": "Error archiving or restoring the inquiry"
+    },
+    {
+      "file": "components/Modals/ArchiveRestoreInquiryDialog.vue",
+      "line": 42,
+      "sample": "Are you sure you want to restore this inquiry?"
+    },
+    {
+      "file": "components/Modals/ArchiveRestoreInquiryDialog.vue",
+      "line": 45,
+      "sample": "Are you sure you want to archive the inquiry? {username} will be notified."
+    },
+    {
+      "file": "components/Modals/ArchiveRestoreInquiryDialog.vue",
+      "line": 53,
+      "sample": "Are you sure you want to archive this inquiry?"
+    },
+    {
+      "file": "components/Modals/ArchiveRestoreInquiryDialog.vue",
+      "line": 58,
+      "sample": "Restore inquiry"
+    },
+    {
+      "file": "components/Modals/ArchiveRestoreInquiryDialog.vue",
+      "line": 59,
+      "sample": "Archive inquiry"
+    },
+    {
+      "file": "components/Modals/DeleteInquiryDialog.vue",
+      "line": 34,
+      "sample": "Error deleting inquiry"
+    },
+    {
+      "file": "components/Modals/DeleteInquiryDialog.vue",
+      "line": 39,
+      "sample": "This will finally delete the inquiry and {username} will get notified."
+    },
+    {
+      "file": "components/Modals/DeleteInquiryDialog.vue",
+      "line": 46,
+      "sample": "This will finally delete the inquiry"
+    },
+    {
+      "file": "components/Modals/DeleteInquiryDialog.vue",
+      "line": 49,
+      "sample": "Delete inquiry"
+    },
+    {
+      "file": "components/Modals/TransferInquiryDialog.vue",
+      "line": 34,
+      "sample": "Transferred inquiry to {user}"
+    },
+    {
+      "file": "components/Modals/TransferInquiryDialog.vue",
+      "line": 39,
+      "sample": "Error transferring inquiry"
+    },
+    {
+      "file": "components/Modals/TransferInquiryDialog.vue",
+      "line": 89,
+      "sample": "Transfer inquiry"
+    },
+    {
+      "file": "components/Navigation/InquiryNavigationItems.vue",
+      "line": 60,
+      "sample": "Inquiry successfully restored"
+    },
+    {
+      "file": "components/Navigation/InquiryNavigationItems.vue",
+      "line": 62,
+      "sample": "Inquiry successfully archived"
+    },
+    {
+      "file": "components/Navigation/InquiryNavigationItems.vue",
+      "line": 65,
+      "sample": "Error archiving or restoring the inquiry"
+    },
+    {
+      "file": "components/Navigation/InquiryNavigationItems.vue",
+      "line": 70,
+      "sample": "Inquiry successfully deleted"
+    },
+    {
+      "file": "components/Options/OptionEditView.vue",
+      "line": 199,
+      "sample": "This inquiry type doesn't support any option families"
+    },
+    {
+      "file": "components/Public/PublicRegisterModal.vue",
+      "line": 257,
+      "sample": "Error registering to inquiry"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminArchiveInquiries.vue",
+      "line": 24,
+      "sample": "Enable the automatic inquiry archiving"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminExpireInquiries.vue",
+      "line": 24,
+      "sample": "Enable the automatic inquiry expiration"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 81,
+      "sample": "Inquiry family type is mandatory"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 117,
+      "sample": "{count} inquiry type(s)"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 122,
+      "sample": "{count} inquiry group(s)"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 150,
+      "sample": "Inquiry families management"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 153,
+      "sample": "Manage inquiry families to organize different types of inquiries. Each family can contain multiple inquiry types."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryCreation.vue",
+      "line": 24,
+      "sample": "Enable the inquiry creation globally"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 440,
+      "sample": "Inquiry group types management"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 443,
+      "sample": "Configure inquiry group types (e.g., citizen_jury, investigation_case). Each group type belongs to an inquiry family and defines the UI layout, rules, features and actions shared b"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 512,
+      "sample": "{count} inquiry types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 618,
+      "sample": "Allowed inquiry types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 819,
+      "sample": "Allowed inquiry types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 1164,
+      "sample": "Allowed inquiry types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOfficialRights.vue",
+      "line": 72,
+      "sample": "Allow officials to manage moderation status for all inquiry"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminPerformance.vue",
+      "line": 19,
+      "sample": "Enable periodic requests of inquiry updates from the client"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminPerformance.vue",
+      "line": 26,
+      "sample": "Disable automatic updates (inquiry must be reloaded to get updates)"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminSettings.vue",
+      "line": 23,
+      "sample": "Inquiry Families"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminSettings.vue",
+      "line": 41,
+      "sample": "Inquiry Types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminSettings.vue",
+      "line": 42,
+      "sample": "Inquiry Group Types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 162,
+      "sample": "Configure default rights and settings for this inquiry type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 180,
+      "sample": "Allow users to support this inquiry type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 210,
+      "sample": "Choose which voting method users can use to support this inquiry."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 228,
+      "sample": "Allow users to comment on this inquiry type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 243,
+      "sample": "Allow users to use resources for this inquiry type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 263,
+      "sample": "Select the editor type for this inquiry"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeStatus.vue",
+      "line": 164,
+      "sample": "Manage statuses for this inquiry type. Statuses define the workflow stages"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeStatus.vue",
+      "line": 186,
+      "sample": "No statuses configured for this inquiry type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 172,
+      "sample": "Inquiry type key is mandatory"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 177,
+      "sample": "Inquiry type key must be alphanumeric (underscores allowed), starting with a letter"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 193,
+      "sample": "An inquiry type with this key already exists"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 220,
+      "sample": "Inquiry type added"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 224,
+      "sample": "Failed to add inquiry type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 263,
+      "sample": "Inquiry type updated"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 267,
+      "sample": "Failed to update inquiry type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 279,
+      "sample": "Are you sure you want to delete the inquiry type \"{label}\"?"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 292,
+      "sample": "Inquiry type deleted"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 295,
+      "sample": "Failed to delete inquiry type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 382,
+      "sample": "Inquiry types — {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 386,
+      "sample": "Configure inquiry types available in the \"{family}\" family (fields, allowed responses, transformations and option types)."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 399,
+      "sample": "inquiry types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 420,
+      "sample": "Existing inquiry types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 428,
+      "sample": "No inquiry types match your filters."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 649,
+      "sample": "No group types reference this inquiry type yet"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 662,
+      "sample": "Add new inquiry type to {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 870,
+      "sample": "Add inquiry type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 885,
+      "sample": "Edit inquiry type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminUnrescrictedOwners.vue",
+      "line": 51,
+      "sample": "Anonymizing a inquiry of a restricted owner means that this inquiry is anonymous for everyone, including the owner."
+    },
+    {
+      "file": "components/Settings/AdminSettings/TypeSettingsModal.vue",
+      "line": 34,
+      "sample": "Inquiry features"
+    },
+    {
+      "file": "components/Settings/AdminSettings/TypeSettingsModal.vue",
+      "line": 39,
+      "sample": "Inquiry status"
+    },
+    {
+      "file": "components/Settings/UserSettings/FeatureSettings.vue",
+      "line": 46,
+      "sample": "Proposal agora inquiry default view to list view"
+    },
+    {
+      "file": "components/Settings/UserSettings/FeatureSettings.vue",
+      "line": 50,
+      "sample": "Check this, if you prefer to display text inquiry in grid view. The initial default is list view."
+    },
+    {
+      "file": "components/Settings/UserSettings/FeatureSettings.vue",
+      "line": 82,
+      "sample": "Verbose inquiry list"
+    },
+    {
+      "file": "components/Settings/UserSettings/FeatureSettings.vue",
+      "line": 86,
+      "sample": "Check this for more inquiry information in the overview"
+    },
+    {
+      "file": "components/Shares/ShareItemAllUsers.vue",
+      "line": 29,
+      "sample": "This inquiry is private"
+    },
+    {
+      "file": "components/Shares/ShareItemAllUsers.vue",
+      "line": 30,
+      "sample": "This is an openly accessible inquiry"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 165,
+      "sample": "Grant administrative inquiry access"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 166,
+      "sample": "Withdraw administrative inquiry access"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 580,
+      "sample": "Manage who can view, participate, and share this inquiry"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 598,
+      "sample": "Who can view this inquiry"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 629,
+      "sample": "No groups selected. Only you can view this inquiry."
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 1128,
+      "sample": "Manage individual and public shares for this inquiry"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 435,
+      "sample": "Who can view this inquiry group and its inquiries"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 656,
+      "sample": "Run and validate this lottery from the participation settings of each inquiry."
+    },
+    {
+      "file": "components/SideBar/SideBarTabComments.vue",
+      "line": 79,
+      "sample": "Comments are disabled, except for owner and delegated inquiry administration."
+    },
+    {
+      "file": "components/SideBar/SideBarTabMisc.vue",
+      "line": 759,
+      "sample": "Choose the voting method for this inquiry"
+    },
+    {
+      "file": "components/User/UserItem.vue",
+      "line": 119,
+      "sample": "Inquiry group access"
+    },
+    {
+      "file": "components/User/UserItem.vue",
+      "line": 134,
+      "sample": "The participant got removed from this inquiry"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 532,
+      "sample": "Inquiry"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 56,
+      "sample": "Inquiry families"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 64,
+      "sample": "Inquiry types"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 72,
+      "sample": "Inquiry statuses"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 88,
+      "sample": "Inquiry group types"
+    },
+    {
+      "file": "components/Wizard/steps/StepSummary.vue",
+      "line": 89,
+      "sample": "Inquiry types:"
+    },
+    {
+      "file": "stores/inquiries.ts",
+      "line": 169,
+      "sample": "All private inquiries, not submitted yet or inquiry rejected."
+    },
+    {
+      "file": "stores/inquiry.ts",
+      "line": 612,
+      "sample": "Inquiry updated"
+    },
+    {
+      "file": "stores/inquiry.ts",
+      "line": 620,
+      "sample": "Error writing inquiry"
+    },
+    {
+      "file": "stores/inquiryGroup.ts",
+      "line": 741,
+      "sample": "Failed to load inquiry group"
+    },
+    {
+      "file": "stores/options.ts",
+      "line": 539,
+      "sample": "No inquiry selected"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 75,
+      "sample": "Inquiry settings"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 76,
+      "sample": "Change inquiry settings globally (for all accounts)"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 100,
+      "sample": "Global inquiry settings"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 107,
+      "sample": "Public inquiry registration dialog options"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 121,
+      "sample": "Inquiry rights"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 122,
+      "sample": "Change inquiry rights globally (for all accounts)"
+    },
+    {
+      "file": "views/AgoraForbidden.vue",
+      "line": 15,
+      "sample": "403 - You are not allowed to access this inquiry"
+    },
+    {
+      "file": "views/InquiryGroup.vue",
+      "line": 1358,
+      "sample": "Cannot open inquiry: missing ID"
+    },
+    {
+      "file": "views/InquiryGroup.vue",
+      "line": 1365,
+      "sample": "Failed to navigate to inquiry"
+    },
+    {
+      "file": "views/InquiryGroupView.vue",
+      "line": 110,
+      "sample": "Failed to load inquiry group"
+    },
+    {
+      "file": "views/InquiryGroupView.vue",
+      "line": 164,
+      "sample": "Inquiry group {title} added"
+    },
+    {
+      "file": "views/InquiryList.vue",
+      "line": 184,
+      "sample": "{loadedInquiries} of {countInquiries} inquiry loaded. {loadedInquiries} of {countInquiries} inquiries loaded."
+    },
+    {
+      "file": "views/InquiryView.vue",
+      "line": 129,
+      "sample": "Failed to load public inquiry. The link may be invalid or expired."
+    },
+    {
+      "file": "views/InquiryView.vue",
+      "line": 135,
+      "sample": "Failed to load inquiry"
+    },
+    {
+      "file": "views/InquiryView.vue",
+      "line": 217,
+      "sample": "The inquiry has been saved"
+    },
+    {
+      "file": "views/InquiryView.vue",
+      "line": 219,
+      "sample": "Error saving inquiry!"
+    },
+    {
+      "file": "views/InquiryView.vue",
+      "line": 247,
+      "sample": "Inquiry {title} added"
+    },
+    {
+      "file": "views/InquiryView.vue",
+      "line": 267,
+      "sample": "Error loading inquiry"
+    },
+    {
+      "file": "views/InquiryView.vue",
+      "line": 282,
+      "sample": "You are viewing a public inquiry"
+    },
+    {
+      "file": "views/NavigationGroup.vue",
+      "line": 527,
+      "sample": "New inquiry"
+    },
+    {
+      "file": "views/NotFound.vue",
+      "line": 15,
+      "sample": "404 - inquiry not found"
+    },
+    {
+      "file": "views/NotFound.vue",
+      "line": 16,
+      "sample": "Enter a inquiry or start a new one"
+    }
+  ],
+  "Inquiry Group": [
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 122,
+      "sample": "{count} inquiry group(s)"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 440,
+      "sample": "Inquiry group types management"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 443,
+      "sample": "Configure inquiry group types (e.g., citizen_jury, investigation_case). Each group type belongs to an inquiry family and defines the UI layout, rules, features and actions shared b"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminSettings.vue",
+      "line": 42,
+      "sample": "Inquiry Group Types"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 435,
+      "sample": "Who can view this inquiry group and its inquiries"
+    },
+    {
+      "file": "components/User/UserItem.vue",
+      "line": 119,
+      "sample": "Inquiry group access"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 88,
+      "sample": "Inquiry group types"
+    },
+    {
+      "file": "stores/inquiryGroup.ts",
+      "line": 741,
+      "sample": "Failed to load inquiry group"
+    },
+    {
+      "file": "views/InquiryGroupView.vue",
+      "line": 110,
+      "sample": "Failed to load inquiry group"
+    },
+    {
+      "file": "views/InquiryGroupView.vue",
+      "line": 164,
+      "sample": "Inquiry group {title} added"
+    }
+  ],
+  "Option": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 585,
+      "sample": "Three-way voting with abstention option"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 669,
+      "sample": "Grade each option, median grade determines winner"
+    },
+    {
+      "file": "components/Actions/modules/ActionAddOption.vue",
+      "line": 15,
+      "sample": "Add option"
+    },
+    {
+      "file": "components/Configuration/ConfigOptionLimit.vue",
+      "line": 47,
+      "sample": "Limit inquiries per option"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutKanban.vue",
+      "line": 167,
+      "sample": "This board cannot change option status on inquiries."
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutPaired.vue",
+      "line": 434,
+      "sample": "Select an option to inspect"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutPaired.vue",
+      "line": 672,
+      "sample": "Add an option to start building the argument map"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutTree.vue",
+      "line": 1307,
+      "sample": "Option updated"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutTree.vue",
+      "line": 1310,
+      "sample": "Failed to update option"
+    },
+    {
+      "file": "components/FamilyLayouts/ItemCard.vue",
+      "line": 590,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Inquiry/InquiryContextMenu.vue",
+      "line": 780,
+      "sample": "%n option %n options"
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 32,
+      "sample": "Select an option"
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 344,
+      "sample": "option"
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 367,
+      "sample": "option"
+    },
+    {
+      "file": "components/Modals/DeleteConfirmationDialog.vue",
+      "line": 17,
+      "sample": "This option was imported from another view. Removing it from this view will keep it available elsewhere."
+    },
+    {
+      "file": "components/Modals/DeleteConfirmationDialog.vue",
+      "line": 75,
+      "sample": "Imported Option Action"
+    },
+    {
+      "file": "components/Modals/DeleteConfirmationDialog.vue",
+      "line": 76,
+      "sample": "Delete Option"
+    },
+    {
+      "file": "components/Modals/DeleteConfirmationDialog.vue",
+      "line": 81,
+      "sample": "What would you like to do with \"{option}\"?"
+    },
+    {
+      "file": "components/Modals/DeleteConfirmationDialog.vue",
+      "line": 85,
+      "sample": "Are you sure you want to delete \"{option}\"?"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 941,
+      "sample": "Absolute numbers per option decide the winner"
+    },
+    {
+      "file": "components/Modals/OptionAddModal.vue",
+      "line": 384,
+      "sample": "Add option"
+    },
+    {
+      "file": "components/Modals/OptionAddModal.vue",
+      "line": 394,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Modals/OptionAddModal.vue",
+      "line": 501,
+      "sample": "A selectable option in a poll for gathering opinions and preferences."
+    },
+    {
+      "file": "components/Modals/OptionAddModal.vue",
+      "line": 517,
+      "sample": "Create a new option to contribute to the discussion."
+    },
+    {
+      "file": "components/Modals/OptionAddModal.vue",
+      "line": 750,
+      "sample": "Error creating option: {error}"
+    },
+    {
+      "file": "components/Modals/OptionDetailModal.vue",
+      "line": 19,
+      "sample": "Loading option details …"
+    },
+    {
+      "file": "components/Modals/OptionDetailModal.vue",
+      "line": 554,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Modals/OptionDetailModal.vue",
+      "line": 610,
+      "sample": "Option details"
+    },
+    {
+      "file": "components/Modals/OptionDetailModal.vue",
+      "line": 710,
+      "sample": "Error loading option store"
+    },
+    {
+      "file": "components/Modals/OptionDetailModal.vue",
+      "line": 714,
+      "sample": "Failed to load option details"
+    },
+    {
+      "file": "components/Modals/OptionDetailModal.vue",
+      "line": 811,
+      "sample": "Are you sure you want to delete this option?"
+    },
+    {
+      "file": "components/Modals/OptionDetailModal.vue",
+      "line": 833,
+      "sample": "Failed to delete option"
+    },
+    {
+      "file": "components/Modals/SupportsDetailModal.vue",
+      "line": 81,
+      "sample": "No votes yet for this option."
+    },
+    {
+      "file": "components/Modals/SupportsDetailModal.vue",
+      "line": 200,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Modals/SupportsDetailModal.vue",
+      "line": 209,
+      "sample": "Votes for {option}"
+    },
+    {
+      "file": "components/Options/ConsensusOptionCard.vue",
+      "line": 707,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Options/ConsensusOptionCard.vue",
+      "line": 712,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Options/ConsensusOptionCard.vue",
+      "line": 960,
+      "sample": "Option deleted successfully"
+    },
+    {
+      "file": "components/Options/ConsensusOptionCard.vue",
+      "line": 963,
+      "sample": "Failed to delete option"
+    },
+    {
+      "file": "components/Options/ConsensusOptionCard.vue",
+      "line": 991,
+      "sample": "Option removed from view"
+    },
+    {
+      "file": "components/Options/ConsensusOptionCard.vue",
+      "line": 994,
+      "sample": "Failed to remove option from view"
+    },
+    {
+      "file": "components/Options/MiscFieldsEditor.vue",
+      "line": 11,
+      "sample": "No additional fields for this option type"
+    },
+    {
+      "file": "components/Options/OptionCard.vue",
+      "line": 577,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Options/OptionCard.vue",
+      "line": 582,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Options/OptionCard.vue",
+      "line": 740,
+      "sample": "Option deleted successfully"
+    },
+    {
+      "file": "components/Options/OptionCard.vue",
+      "line": 743,
+      "sample": "Failed to delete option"
+    },
+    {
+      "file": "components/Options/OptionCard.vue",
+      "line": 776,
+      "sample": "Option removed from view"
+    },
+    {
+      "file": "components/Options/OptionCard.vue",
+      "line": 779,
+      "sample": "Failed to remove option from view"
+    },
+    {
+      "file": "components/Options/OptionEditView.vue",
+      "line": 103,
+      "sample": "Configure a voting method first to enable option creation"
+    },
+    {
+      "file": "components/Options/OptionEditView.vue",
+      "line": 196,
+      "sample": "No option families available"
+    },
+    {
+      "file": "components/Options/OptionEditView.vue",
+      "line": 199,
+      "sample": "This inquiry type doesn't support any option families"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 241,
+      "sample": "This family contains {count} option types. Delete anyway?"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 356,
+      "sample": "Option families management"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 359,
+      "sample": "Manage option families that group different types of options (e.g., debate, vote, proposal). Each family defines layout, rules, features and actions shared by its option types."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 194,
+      "sample": "Option type key is mandatory"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 199,
+      "sample": "Option type key must be alphanumeric (underscores allowed), starting with a letter"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 215,
+      "sample": "An option type with this key already exists"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 235,
+      "sample": "Option type added"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 239,
+      "sample": "Failed to add option type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 275,
+      "sample": "Option type updated"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 279,
+      "sample": "Failed to update option type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 291,
+      "sample": "Are you sure you want to delete the option type \"{label}\"?"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 300,
+      "sample": "Option type deleted"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 303,
+      "sample": "Failed to delete option type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 399,
+      "sample": "Option types — {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 403,
+      "sample": "Configure option types available in the \"{family}\" family (fields, allowed responses, support engines and statuses)."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 426,
+      "sample": "Existing option types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 434,
+      "sample": "No option types match your filters."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 615,
+      "sample": "Add new option type to {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 812,
+      "sample": "Add option type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 826,
+      "sample": "Edit option type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminSettings.vue",
+      "line": 24,
+      "sample": "Option Families"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminSettings.vue",
+      "line": 45,
+      "sample": "Option Types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminSharePublicShowLogin.vue",
+      "line": 24,
+      "sample": "Enable the login option in the registration dialog of public inquiries"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 386,
+      "sample": "Configure inquiry types available in the \"{family}\" family (fields, allowed responses, transformations and option types)."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 506,
+      "sample": "{count} option types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 606,
+      "sample": "Allowed option types"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 820,
+      "sample": "Allowed option types"
+    },
+    {
+      "file": "components/Vote/VoteResultsLayout.vue",
+      "line": 78,
+      "sample": "Option"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 80,
+      "sample": "Option types"
+    },
+    {
+      "file": "components/Wizard/steps/StepSummary.vue",
+      "line": 102,
+      "sample": "Option types:"
+    },
+    {
+      "file": "components/Wizard/steps/StepUseCaseSelection.vue",
+      "line": 94,
+      "sample": "Select the option that best matches your organization's needs"
+    },
+    {
+      "file": "helpers/modules/InquiryOptionHelper.ts",
+      "line": 838,
+      "sample": "Various option types"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 588,
+      "sample": "This option type cannot be added as a child to the selected parent"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 840,
+      "sample": "You do not have permission to delete this option"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 845,
+      "sample": "Are you sure you want to delete this option?"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 851,
+      "sample": "This option has {count} child options. Deleting this option will also delete all its children permanently."
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 872,
+      "sample": "Option and all children deleted"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 873,
+      "sample": "Option deleted"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 895,
+      "sample": "You do not have permission to delete this option"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 898,
+      "sample": "Error deleting option"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 938,
+      "sample": "Option updated"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 948,
+      "sample": "Error writing option"
+    },
+    {
+      "file": "stores/options.ts",
+      "line": 737,
+      "sample": "Invalid option type"
+    },
+    {
+      "file": "stores/options.ts",
+      "line": 771,
+      "sample": "Option added"
+    },
+    {
+      "file": "stores/options.ts",
+      "line": 853,
+      "sample": "Option and children deleted"
+    },
+    {
+      "file": "views/InquiryGroup.vue",
+      "line": 1371,
+      "sample": "Cannot open option: missing ID"
+    },
+    {
+      "file": "views/InquiryGroup.vue",
+      "line": 1378,
+      "sample": "Failed to navigate to option"
+    }
+  ],
+  "Option Type": [
+    {
+      "file": "components/Options/MiscFieldsEditor.vue",
+      "line": 11,
+      "sample": "No additional fields for this option type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 194,
+      "sample": "Option type key is mandatory"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 199,
+      "sample": "Option type key must be alphanumeric (underscores allowed), starting with a letter"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 215,
+      "sample": "An option type with this key already exists"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 235,
+      "sample": "Option type added"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 239,
+      "sample": "Failed to add option type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 275,
+      "sample": "Option type updated"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 279,
+      "sample": "Failed to update option type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 291,
+      "sample": "Are you sure you want to delete the option type \"{label}\"?"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 300,
+      "sample": "Option type deleted"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 303,
+      "sample": "Failed to delete option type: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 615,
+      "sample": "Add new option type to {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 812,
+      "sample": "Add option type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 826,
+      "sample": "Edit option type"
+    },
+    {
+      "file": "stores/option.ts",
+      "line": 588,
+      "sample": "This option type cannot be added as a child to the selected parent"
+    },
+    {
+      "file": "stores/options.ts",
+      "line": 737,
+      "sample": "Invalid option type"
+    }
+  ],
+  "Family": [
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 359,
+      "sample": "Family"
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 390,
+      "sample": "Select the family that best matches your inquiry."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 439,
+      "sample": "Choose the inquiry type within \"{family}\"."
+    },
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 680,
+      "sample": "Family:"
+    },
+    {
+      "file": "components/Experience/Landing/FamilyGroupTypesWidget.vue",
+      "line": 133,
+      "sample": "Access all {family}"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryKanban.vue",
+      "line": 152,
+      "sample": "Family"
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 586,
+      "sample": "Failed to add to {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 81,
+      "sample": "Inquiry family type is mandatory"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 128,
+      "sample": "Cannot delete this family because it is still in use: {details}. Please remove or reassign them first."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 138,
+      "sample": "Are you sure you want to delete this family?"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 153,
+      "sample": "Manage inquiry families to organize different types of inquiries. Each family can contain multiple inquiry types."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 214,
+      "sample": "Add new family"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 267,
+      "sample": "Add family"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminFamiliesManager.vue",
+      "line": 279,
+      "sample": "Edit family"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 210,
+      "sample": "Family is mandatory"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminInquiryGroupTypesManager.vue",
+      "line": 443,
+      "sample": "Configure inquiry group types (e.g., citizen_jury, investigation_case). Each group type belongs to an inquiry family and defines the UI layout, rules, features and actions shared b"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 100,
+      "sample": "Failed with family stats : {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 165,
+      "sample": "Family type key is mandatory"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 174,
+      "sample": "Family type key must be alphanumeric (underscores allowed), starting with a letter"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 186,
+      "sample": "A family with this key already exists"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 202,
+      "sample": "Family added"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 206,
+      "sample": "Failed to add family: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 226,
+      "sample": "Family updated"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 230,
+      "sample": "Failed to update family: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 241,
+      "sample": "This family contains {count} option types. Delete anyway?"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 248,
+      "sample": "Are you sure you want to delete this family?"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 252,
+      "sample": "Family deleted"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 256,
+      "sample": "Failed to delete family: {msg}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 359,
+      "sample": "Manage option families that group different types of options (e.g., debate, vote, proposal). Each family defines layout, rules, features and actions shared by its option types."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 542,
+      "sample": "Add new family"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 675,
+      "sample": "Add family"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 689,
+      "sample": "Edit family"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 757,
+      "sample": "UI configuration as JSON. Defines the layout and display options for this family."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 399,
+      "sample": "Option types — {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 403,
+      "sample": "Configure option types available in the \"{family}\" family (fields, allowed responses, support engines and statuses)."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 615,
+      "sample": "Add new option type to {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 382,
+      "sample": "Inquiry types — {family}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 386,
+      "sample": "Configure inquiry types available in the \"{family}\" family (fields, allowed responses, transformations and option types)."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypesManager.vue",
+      "line": 662,
+      "sample": "Add new inquiry type to {family}"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 101,
+      "sample": "Let you configure, family, type of inquiries and associed rights, like comment, supports, status …"
+    },
+    {
+      "file": "views/InquiryGroup.vue",
+      "line": 325,
+      "sample": "This family has no group types configured."
+    },
+    {
+      "file": "views/InquiryGroup.vue",
+      "line": 1173,
+      "sample": "Browse the group types of this family."
+    }
+  ],
+  "Category": [
+    {
+      "file": "components/Inquiry/InquiryEditViewForm.vue",
+      "line": 873,
+      "sample": "Category"
+    },
+    {
+      "file": "components/Inquiry/InquiryFilter.vue",
+      "line": 239,
+      "sample": "Category"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryFull.vue",
+      "line": 777,
+      "sample": "Category"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryGroupCatalog.vue",
+      "line": 104,
+      "sample": "There are no active groups in this category"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminCategoryLocation.vue",
+      "line": 224,
+      "sample": "Add new category"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminCategoryLocation.vue",
+      "line": 242,
+      "sample": "Add category"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminCategoryLocation.vue",
+      "line": 318,
+      "sample": "Category"
+    },
+    {
+      "file": "helpers/modules/MiscFieldsHelper.ts",
+      "line": 438,
+      "sample": "Select category"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 69,
+      "sample": "Change globally location and category (for all accounts)"
+    },
+    {
+      "file": "views/AgoraDashboard.vue",
+      "line": 26,
+      "sample": "No inquiries found for this category"
+    },
+    {
+      "file": "views/InquiryList.vue",
+      "line": 219,
+      "sample": "No inquiries found for this category"
+    },
+    {
+      "file": "views/InquiryList.vue",
+      "line": 220,
+      "sample": "Add one or change category!"
+    }
+  ],
+  "Visibility": [
+    {
+      "file": "components/Shares/ShareItemAllUsers.vue",
+      "line": 24,
+      "sample": "Internal visibility"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 590,
+      "sample": "Visibility"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 271,
+      "sample": "Visibility updated"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 427,
+      "sample": "Visibility"
+    },
+    {
+      "file": "stores/inquiries.ts",
+      "line": 55,
+      "sample": "Visibility"
+    },
+    {
+      "file": "stores/inquiries.ts",
+      "line": 255,
+      "sample": "All inquiries open and public, where you have visibility to"
+    },
+    {
+      "file": "stores/inquiries.ts",
+      "line": 330,
+      "sample": "Moderator visibility"
+    }
+  ],
+  "Participation": [
+    {
+      "file": "components/AppIcons/modules/TernarySupportIcon.vue",
+      "line": 30,
+      "sample": "Against - click to remove participation"
+    },
+    {
+      "file": "components/AppIcons/modules/TernarySupportIcon.vue",
+      "line": 32,
+      "sample": "No participation - click for support"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 398,
+      "sample": "No participation"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 263,
+      "sample": "No participation"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 562,
+      "sample": "Participation disabled"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 565,
+      "sample": "Failed to reset participation: {error}"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 577,
+      "sample": "Access & Participation"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 651,
+      "sample": "Participation"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 1111,
+      "sample": "Remove participation restrictions"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 158,
+      "sample": "Participation updated"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 161,
+      "sample": "Failed to update participation: {error}"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 184,
+      "sample": "Participation disabled"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 187,
+      "sample": "Failed to reset participation: {error}"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 215,
+      "sample": "No participation"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 532,
+      "sample": "Participation"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 656,
+      "sample": "Run and validate this lottery from the participation settings of each inquiry."
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 671,
+      "sample": "Disable participation"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 674,
+      "sample": "Remove all participation restrictions"
+    },
+    {
+      "file": "components/Wizard/steps/StepUseCaseSelection.vue",
+      "line": 26,
+      "sample": "Citizen participation"
+    },
+    {
+      "file": "stores/inquiries.ts",
+      "line": 190,
+      "sample": "All inquiries who get participation."
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 166,
+      "sample": "Use the setup wizard to quickly configure your agora instance with pre-built templates for citizen participation, enterprise, or education use cases."
+    }
+  ],
+  "Participant": [
+    {
+      "file": "components/Actions/modules/ActionInquiryUnified.vue",
+      "line": 550,
+      "sample": "Copy participant emails"
+    },
+    {
+      "file": "components/Configuration/ConfigInquiryLimit.vue",
+      "line": 55,
+      "sample": "Limit \"yes\" inquiries per participant"
+    },
+    {
+      "file": "components/FamilyLayouts/DebateHeader.vue",
+      "line": 34,
+      "sample": "participant"
+    },
+    {
+      "file": "components/Inquiry/InquiryContextMenu.vue",
+      "line": 764,
+      "sample": "%n participant %n participants"
+    },
+    {
+      "file": "components/Options/ConsensusOptionCard.vue",
+      "line": 234,
+      "sample": "%n participant %n participants"
+    },
+    {
+      "file": "components/Options/ConsensusOptionCard.vue",
+      "line": 250,
+      "sample": "Raised by %n participant Raised by %n participants"
+    },
+    {
+      "file": "components/Public/PublicRegisterModal.vue",
+      "line": 366,
+      "sample": "Otherwise participate as a guest participant"
+    },
+    {
+      "file": "components/User/UserBubble.vue",
+      "line": 24,
+      "sample": "Deleted participant"
+    },
+    {
+      "file": "components/User/UserItem.vue",
+      "line": 134,
+      "sample": "The participant got removed from this inquiry"
+    },
+    {
+      "file": "components/User/UserItem.vue",
+      "line": 140,
+      "sample": "Anonymized participant"
+    },
+    {
+      "file": "components/User/UserItem.vue",
+      "line": 152,
+      "sample": "Deleted participant"
+    }
+  ],
+  "Support": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 936,
+      "sample": "No Support"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 940,
+      "sample": "Pure discussion without support features"
+    },
+    {
+      "file": "components/AppIcons/modules/TernarySupportIcon.vue",
+      "line": 28,
+      "sample": "Support - click for neutral"
+    },
+    {
+      "file": "components/AppIcons/modules/TernarySupportIcon.vue",
+      "line": 32,
+      "sample": "No participation - click for support"
+    },
+    {
+      "file": "components/AppIcons/modules/ThumbIcon.vue",
+      "line": 21,
+      "sample": "Supported - click to remove support"
+    },
+    {
+      "file": "components/AppIcons/modules/ThumbIcon.vue",
+      "line": 22,
+      "sample": "Not supported - click to support"
+    },
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 654,
+      "sample": "Support details"
+    },
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 1371,
+      "sample": "Failed to update support status"
+    },
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 1466,
+      "sample": "Support removed"
+    },
+    {
+      "file": "components/Inquiry/InquiryItem.vue",
+      "line": 871,
+      "sample": "Start support:"
+    },
+    {
+      "file": "components/Inquiry/InquiryItem.vue",
+      "line": 884,
+      "sample": "End support:"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryFull.vue",
+      "line": 547,
+      "sample": "Support"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryFull.vue",
+      "line": 642,
+      "sample": "Support"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 683,
+      "sample": "Select support method"
+    },
+    {
+      "file": "components/Options/OptionEditView.vue",
+      "line": 199,
+      "sample": "This inquiry type doesn't support any option families"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionTypesManager.vue",
+      "line": 403,
+      "sample": "Configure option types available in the \"{family}\" family (fields, allowed responses, support engines and statuses)."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 177,
+      "sample": "Allow support"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 180,
+      "sample": "Allow users to support this inquiry type"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 190,
+      "sample": "Support mode"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 210,
+      "sample": "Choose which voting method users can use to support this inquiry."
+    },
+    {
+      "file": "components/SideBar/SideBarTabMisc.vue",
+      "line": 382,
+      "sample": "Support feature"
+    },
+    {
+      "file": "components/SideBar/SideBarTabMisc.vue",
+      "line": 743,
+      "sample": "Support feature"
+    },
+    {
+      "file": "helpers/modules/InquiryOptionHelper.ts",
+      "line": 1111,
+      "sample": "Ternary support (for/against/neutral)"
+    },
+    {
+      "file": "helpers/modules/InquiryOptionHelper.ts",
+      "line": 1112,
+      "sample": "Binary support (like/dislike)"
+    },
+    {
+      "file": "helpers/modules/InquiryOptionHelper.ts",
+      "line": 1113,
+      "sample": "Support enabled"
+    }
+  ],
+  "Deliberation": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 818,
+      "sample": "Simple yes/no approval voting for deliberation phase - users can either approve or not"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 698,
+      "sample": "Deliberation"
+    }
+  ],
+  "Vote": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 835,
+      "sample": "Vote with quadratic cost mechanism"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 855,
+      "sample": "Vote with weighted tokens"
+    },
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 1386,
+      "sample": "Vote removed"
+    },
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 1398,
+      "sample": "Vote removed"
+    },
+    {
+      "file": "components/Experience/Landing/ExploreWidget.vue",
+      "line": 69,
+      "sample": "Propose, debate, vote!"
+    },
+    {
+      "file": "components/Experience/Landing/WelcomeHero.vue",
+      "line": 156,
+      "sample": "Vote and deliberate"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutVote.vue",
+      "line": 14,
+      "sample": "Loading vote interface …"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutVote.vue",
+      "line": 23,
+      "sample": "Vote on all methods"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutVote.vue",
+      "line": 272,
+      "sample": "{count} vote {count} votes"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutVote.vue",
+      "line": 1198,
+      "sample": "Your vote has been recorded."
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 49,
+      "sample": "All inquiries in this group are already added to this vote."
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 347,
+      "sample": "Add {noun} to vote"
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 405,
+      "sample": "Add to vote"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 693,
+      "sample": "Vote"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 937,
+      "sample": "Vote using this method"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 104,
+      "sample": "Please create a vote system before starting a vote"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 110,
+      "sample": "Please add options before starting a vote"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 115,
+      "sample": "Vote started successfully"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 123,
+      "sample": "Failed to start vote"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 133,
+      "sample": "Please create a vote system before starting a vote"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 139,
+      "sample": "Please add options before starting a vote"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 144,
+      "sample": "Could not close a vote not started"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 150,
+      "sample": "Vote closed successfully"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 158,
+      "sample": "Failed to close vote"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 168,
+      "sample": "Please create a vote system before starting a vote"
+    },
+    {
+      "file": "components/Options/Actions/ActionVote.vue",
+      "line": 174,
+      "sample": "Please add options before starting a vote"
+    },
+    {
+      "file": "components/Options/OptionToolDisplay.vue",
+      "line": 256,
+      "sample": "Vote"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 359,
+      "sample": "Manage option families that group different types of options (e.g., debate, vote, proposal). Each family defines layout, rules, features and actions shared by its option types."
+    },
+    {
+      "file": "components/Shares/ShareItem.vue",
+      "line": 43,
+      "sample": "Vote"
+    },
+    {
+      "file": "components/Shares/ShareItem.vue",
+      "line": 47,
+      "sample": "Vote + Comment"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 410,
+      "sample": "Vote only"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 434,
+      "sample": "Vote and comment"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 659,
+      "sample": "Who can participate (vote, comment, contribute)"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 367,
+      "sample": "Manage who can view the group and vote on inquiries"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 541,
+      "sample": "Who can participate (vote, comment, contribute) in inquiries of this group"
+    },
+    {
+      "file": "components/Vote/VoteCardsLayout.vue",
+      "line": 107,
+      "sample": "Remove my vote"
+    },
+    {
+      "file": "components/Vote/VoteCardsLayout.vue",
+      "line": 208,
+      "sample": "Submit vote"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 59,
+      "sample": "No Items Linked to Vote"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 60,
+      "sample": "No items to vote on yet"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 73,
+      "sample": "The voting method is configured but no items have been added to the vote yet. Click the button below to add items."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 78,
+      "sample": "The voting method is configured but no items have been added to the vote yet."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 98,
+      "sample": "Add Items to Vote"
+    },
+    {
+      "file": "components/Vote/VoteEngineBlock.vue",
+      "line": 233,
+      "sample": "Your vote has been removed."
+    },
+    {
+      "file": "components/Vote/VoteEngineBlock.vue",
+      "line": 249,
+      "sample": "Your vote has been recorded."
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 266,
+      "sample": "Add to vote"
+    },
+    {
+      "file": "components/Vote/VoteResultsLayout.vue",
+      "line": 63,
+      "sample": "Vote distribution"
+    },
+    {
+      "file": "components/Vote/VoteResultsLayout.vue",
+      "line": 67,
+      "sample": "Vote ranking"
+    },
+    {
+      "file": "composables/useEngineActions.ts",
+      "line": 39,
+      "sample": "Start vote"
+    },
+    {
+      "file": "composables/useEngineActions.ts",
+      "line": 42,
+      "sample": "Starting the vote freezes the candidate list and configuration. Continue?"
+    },
+    {
+      "file": "composables/useEngineActions.ts",
+      "line": 60,
+      "sample": "Close vote"
+    },
+    {
+      "file": "composables/useEngineActions.ts",
+      "line": 63,
+      "sample": "Closing the vote prevents further ballots. Results become final. Continue?"
+    },
+    {
+      "file": "composables/useEngineActions.ts",
+      "line": 76,
+      "sample": "Reopening the vote allows new ballots. Existing results may change. Continue?"
+    },
+    {
+      "file": "stores/inquiries.ts",
+      "line": 94,
+      "sample": "To vote"
+    },
+    {
+      "file": "stores/inquiries.ts",
+      "line": 95,
+      "sample": "To vote"
+    },
+    {
+      "file": "views/NavigationLanding.vue",
+      "line": 123,
+      "sample": "To vote"
+    }
+  ],
+  "Voting": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 572,
+      "sample": "Simple yes/no voting on options"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 585,
+      "sample": "Three-way voting with abstention option"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 630,
+      "sample": "Score Voting"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 696,
+      "sample": "Approval Voting"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 780,
+      "sample": "Pairwise comparison voting method"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 818,
+      "sample": "Simple yes/no approval voting for deliberation phase - users can either approve or not"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 832,
+      "sample": "Quadratic Voting"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 882,
+      "sample": "Phased Voting"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 886,
+      "sample": "Multi-round elimination voting"
+    },
+    {
+      "file": "components/Cards/modules/CardLimitedInquiries.vue",
+      "line": 37,
+      "sample": "No more voting options are available"
+    },
+    {
+      "file": "components/Cards/modules/CardLocked.vue",
+      "line": 21,
+      "sample": "Voting is locked and you have just read access to this inquiry"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutVote.vue",
+      "line": 1229,
+      "sample": "Are you sure you want to delete the voting method \"{title}\"? This action cannot be undone."
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 359,
+      "sample": "Add an inquiry from this group to become a voting candidate."
+    },
+    {
+      "file": "components/Modals/AddItemToFamily.vue",
+      "line": 370,
+      "sample": "Add an existing {noun} to become a voting candidate."
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 17,
+      "sample": "Different voting methods offer different ways to express preferences. Choose the one that best fits your decision-making process."
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 339,
+      "sample": "This voting method requires no additional configuration."
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 396,
+      "sample": "Hide results until voting is closed"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 414,
+      "sample": "Create voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 415,
+      "sample": "Update voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 439,
+      "sample": "Adjust the settings for this voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 684,
+      "sample": "Configure voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 685,
+      "sample": "Edit voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 694,
+      "sample": "General voting on options"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 699,
+      "sample": "Deliberative process with voting"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 947,
+      "sample": "No voting"
+    },
+    {
+      "file": "components/Modals/SupportsDetailModal.vue",
+      "line": 262,
+      "sample": "Voting method"
+    },
+    {
+      "file": "components/Options/Actions/ExportResultsModal.vue",
+      "line": 21,
+      "sample": "Export voting results in your preferred format"
+    },
+    {
+      "file": "components/Options/OptionEditView.vue",
+      "line": 103,
+      "sample": "Configure a voting method first to enable option creation"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 210,
+      "sample": "Choose which voting method users can use to support this inquiry."
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 365,
+      "sample": "Access & Voting"
+    },
+    {
+      "file": "components/SideBar/SideBarTabMisc.vue",
+      "line": 759,
+      "sample": "Choose the voting method for this inquiry"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 58,
+      "sample": "No Voting Method Configured"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 61,
+      "sample": "No voting data available"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 66,
+      "sample": "A voting method needs to be configured before voting can begin."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 73,
+      "sample": "The voting method is configured but no items have been added to the vote yet. Click the button below to add items."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 78,
+      "sample": "The voting method is configured but no items have been added to the vote yet."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 84,
+      "sample": "Add items to start the voting process"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 86,
+      "sample": "There are no voting items available at this time."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 97,
+      "sample": "Configure Voting Method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 232,
+      "sample": "Select voting method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 250,
+      "sample": "Create Voting Method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 488,
+      "sample": "Select voting method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 492,
+      "sample": "Select voting method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 504,
+      "sample": "Voting"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 521,
+      "sample": "Voting"
+    },
+    {
+      "file": "components/Vote/VoteInputs/VoteInputNone.vue",
+      "line": 9,
+      "sample": "No voting method"
+    }
+  ],
+  "Voting Method": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 780,
+      "sample": "Pairwise comparison voting method"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutVote.vue",
+      "line": 1229,
+      "sample": "Are you sure you want to delete the voting method \"{title}\"? This action cannot be undone."
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 339,
+      "sample": "This voting method requires no additional configuration."
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 414,
+      "sample": "Create voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 415,
+      "sample": "Update voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 439,
+      "sample": "Adjust the settings for this voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 684,
+      "sample": "Configure voting method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 685,
+      "sample": "Edit voting method"
+    },
+    {
+      "file": "components/Modals/SupportsDetailModal.vue",
+      "line": 262,
+      "sample": "Voting method"
+    },
+    {
+      "file": "components/Options/OptionEditView.vue",
+      "line": 103,
+      "sample": "Configure a voting method first to enable option creation"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 210,
+      "sample": "Choose which voting method users can use to support this inquiry."
+    },
+    {
+      "file": "components/SideBar/SideBarTabMisc.vue",
+      "line": 759,
+      "sample": "Choose the voting method for this inquiry"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 58,
+      "sample": "No Voting Method Configured"
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 66,
+      "sample": "A voting method needs to be configured before voting can begin."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 73,
+      "sample": "The voting method is configured but no items have been added to the vote yet. Click the button below to add items."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 78,
+      "sample": "The voting method is configured but no items have been added to the vote yet."
+    },
+    {
+      "file": "components/Vote/VoteEmptyState.vue",
+      "line": 97,
+      "sample": "Configure Voting Method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 232,
+      "sample": "Select voting method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 250,
+      "sample": "Create Voting Method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 488,
+      "sample": "Select voting method"
+    },
+    {
+      "file": "components/Vote/VoteHeader.vue",
+      "line": 492,
+      "sample": "Select voting method"
+    },
+    {
+      "file": "components/Vote/VoteInputs/VoteInputNone.vue",
+      "line": 9,
+      "sample": "No voting method"
+    }
+  ],
+  "Results": [
+    {
+      "file": "components/Base/modules/SearchSelect.vue",
+      "line": 35,
+      "sample": "No results found"
+    },
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 184,
+      "sample": "No detailed results available yet."
+    },
+    {
+      "file": "components/Configuration/ConfigShowResults.vue",
+      "line": 18,
+      "sample": "Always show results"
+    },
+    {
+      "file": "components/Configuration/ConfigShowResults.vue",
+      "line": 22,
+      "sample": "Hide results until inquiry is closed"
+    },
+    {
+      "file": "components/Configuration/ConfigShowResults.vue",
+      "line": 26,
+      "sample": "Never show results"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutVote.vue",
+      "line": 1004,
+      "sample": "Results"
+    },
+    {
+      "file": "components/InquiryGroup/InquiryTree.vue",
+      "line": 57,
+      "sample": "No results found for your search"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 396,
+      "sample": "Hide results until voting is closed"
+    },
+    {
+      "file": "components/Options/Actions/ExportResultsModal.vue",
+      "line": 19,
+      "sample": "Export results"
+    },
+    {
+      "file": "components/Options/Actions/ExportResultsModal.vue",
+      "line": 21,
+      "sample": "Export voting results in your preferred format"
+    },
+    {
+      "file": "components/Options/Actions/ExportResultsModal.vue",
+      "line": 126,
+      "sample": "Exporting results as {format} is not available yet"
+    },
+    {
+      "file": "components/Options/Actions/ExportResultsModal.vue",
+      "line": 134,
+      "sample": "Failed to export results"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 921,
+      "sample": "Hide Results"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 922,
+      "sample": "View Results"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 970,
+      "sample": "Hide Results"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 971,
+      "sample": "View Results"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 1002,
+      "sample": "Hide Results"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 1003,
+      "sample": "View Results"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 1063,
+      "sample": "Lottery Results"
+    },
+    {
+      "file": "components/Wizard/TemplateSetupWizard.vue",
+      "line": 67,
+      "sample": "Results"
+    },
+    {
+      "file": "composables/useEngineActions.ts",
+      "line": 63,
+      "sample": "Closing the vote prevents further ballots. Results become final. Continue?"
+    },
+    {
+      "file": "composables/useEngineActions.ts",
+      "line": 76,
+      "sample": "Reopening the vote allows new ballots. Existing results may change. Continue?"
+    },
+    {
+      "file": "helpers/modules/InquiryOptionHelper.ts",
+      "line": 678,
+      "sample": "Official decisions and results"
+    }
+  ],
+  "Majority Judgment": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 665,
+      "sample": "Majority Judgment"
+    }
+  ],
+  "Approval Voting": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 696,
+      "sample": "Approval Voting"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 818,
+      "sample": "Simple yes/no approval voting for deliberation phase - users can either approve or not"
+    }
+  ],
+  "Ranked Choice": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 724,
+      "sample": "Ranked Choice"
+    }
+  ],
+  "Condorcet": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 776,
+      "sample": "Condorcet"
+    },
+    {
+      "file": "Types/votingType.ts",
+      "line": 788,
+      "sample": "Condorcet method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 151,
+      "sample": "Select Condorcet method"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 744,
+      "sample": "Also known as Beatpath method, considered one of the most robust Condorcet methods"
+    }
+  ],
+  "Borda": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 750,
+      "sample": "Borda Count"
+    }
+  ],
+  "Quadratic Voting": [
+    {
+      "file": "Types/votingType.ts",
+      "line": 832,
+      "sample": "Quadratic Voting"
+    }
+  ],
+  "Reaction": [
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 682,
+      "sample": "Cannot get reaction"
+    },
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 1439,
+      "sample": "Reaction: {reaction}"
+    },
+    {
+      "file": "components/Base/modules/SupportFeature.vue",
+      "line": 1447,
+      "sample": "Reaction removed"
+    }
+  ],
+  "Debate": [
+    {
+      "file": "components/Experience/Landing/ExploreWidget.vue",
+      "line": 17,
+      "sample": "Discover, propose, debate…"
+    },
+    {
+      "file": "components/Experience/Landing/ExploreWidget.vue",
+      "line": 69,
+      "sample": "Propose, debate, vote!"
+    },
+    {
+      "file": "components/Experience/Landing/WelcomeHero.vue",
+      "line": 169,
+      "sample": "Debate"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutPaired.vue",
+      "line": 403,
+      "sample": "Debate Tree"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutPaired.vue",
+      "line": 528,
+      "sample": "Click an item in the debate tree"
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutPaired.vue",
+      "line": 808,
+      "sample": "Debate"
+    },
+    {
+      "file": "components/Modals/OptionAddModal.vue",
+      "line": 505,
+      "sample": "Final synthesis or accepted outcome of a discussion or debate."
+    },
+    {
+      "file": "components/Options/OptionToolDisplay.vue",
+      "line": 252,
+      "sample": "Debate"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOptionFamiliesManager.vue",
+      "line": 359,
+      "sample": "Manage option families that group different types of options (e.g., debate, vote, proposal). Each family defines layout, rules, features and actions shared by its option types."
+    },
+    {
+      "file": "helpers/modules/InquiryOptionHelper.ts",
+      "line": 553,
+      "sample": "Debate"
+    },
+    {
+      "file": "helpers/modules/InquiryOptionHelper.ts",
+      "line": 554,
+      "sample": "Debate positions, arguments, and alternatives"
+    },
+    {
+      "file": "helpers/modules/InquiryOptionHelper.ts",
+      "line": 573,
+      "sample": "Export Debate Thread"
+    }
+  ],
+  "Comment": [
+    {
+      "file": "components/Comments/CommentAdd.vue",
+      "line": 126,
+      "sample": "Error while saving comment"
+    },
+    {
+      "file": "components/Comments/CommentItem.vue",
+      "line": 121,
+      "sample": "Error while deleting the comment"
+    },
+    {
+      "file": "components/Comments/CommentItem.vue",
+      "line": 130,
+      "sample": "Error while restoring the comment"
+    },
+    {
+      "file": "components/Modals/OptionDetailModal.vue",
+      "line": 295,
+      "sample": "Add comment"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminTypeRights.vue",
+      "line": 228,
+      "sample": "Allow users to comment on this inquiry type"
+    },
+    {
+      "file": "components/Shares/ShareItem.vue",
+      "line": 45,
+      "sample": "Comment"
+    },
+    {
+      "file": "components/Shares/ShareItem.vue",
+      "line": 47,
+      "sample": "Vote + Comment"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 422,
+      "sample": "Comment only"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 434,
+      "sample": "Vote and comment"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 659,
+      "sample": "Who can participate (vote, comment, contribute)"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccessInquiryGroup.vue",
+      "line": 541,
+      "sample": "Who can participate (vote, comment, contribute) in inquiries of this group"
+    },
+    {
+      "file": "components/Vote/VoteCard.vue",
+      "line": 194,
+      "sample": "Hide comment"
+    },
+    {
+      "file": "components/Vote/VoteCard.vue",
+      "line": 194,
+      "sample": "Add comment"
+    },
+    {
+      "file": "components/Vote/VoteCard.vue",
+      "line": 354,
+      "sample": "Error while deleting the comment"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 101,
+      "sample": "Let you configure, family, type of inquiries and associed rights, like comment, supports, status …"
+    }
+  ],
+  "Moderation": [
+    {
+      "file": "components/Create/InquiryCreateDlg.vue",
+      "line": 556,
+      "sample": "Everyone can see and participate in this inquiry. The selected group is recorded as the owner (useful for reporting, moderation and follow-up)."
+    },
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutKanban.vue",
+      "line": 192,
+      "sample": "This board cannot change moderation status on options."
+    },
+    {
+      "file": "components/Inquiry/InquiryActionToolbar.vue",
+      "line": 112,
+      "sample": "Inquiry submitted for moderation"
+    },
+    {
+      "file": "components/Inquiry/InquiryActionToolbar.vue",
+      "line": 116,
+      "sample": "Failed to submit inquiry for moderation"
+    },
+    {
+      "file": "components/Inquiry/InquiryActionToolbar.vue",
+      "line": 315,
+      "sample": "Submit to moderation"
+    },
+    {
+      "file": "components/Inquiry/InquiryEditViewForm.vue",
+      "line": 117,
+      "sample": "Inquiry under moderation"
+    },
+    {
+      "file": "components/Inquiry/InquiryItem.vue",
+      "line": 237,
+      "sample": "This inquiry is pending moderation review"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 713,
+      "sample": "Moderation"
+    },
+    {
+      "file": "components/Modals/EngineSelectorModal.vue",
+      "line": 714,
+      "sample": "Content moderation decisions"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminModeration.vue",
+      "line": 23,
+      "sample": "Enable the moderation feature"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminModeration.vue",
+      "line": 35,
+      "sample": "Official user(s) bypass moderation"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOfficialRights.vue",
+      "line": 68,
+      "sample": "Moderation status"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminOfficialRights.vue",
+      "line": 72,
+      "sample": "Allow officials to manage moderation status for all inquiry"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 128,
+      "sample": "Moderation settings"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 129,
+      "sample": "Change moderation settings"
+    }
+  ],
+  "Inquiry Status": [
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutKanban.vue",
+      "line": 180,
+      "sample": "This board cannot change inquiry status on options."
+    },
+    {
+      "file": "components/Inquiry/InquiryEditViewForm.vue",
+      "line": 242,
+      "sample": "Inquiry status of this inquiry has been updated"
+    },
+    {
+      "file": "components/Settings/AdminSettings/TypeSettingsModal.vue",
+      "line": 39,
+      "sample": "Inquiry status"
+    }
+  ],
+  "Option Status": [
+    {
+      "file": "components/FamilyLayouts/FamilyLayoutKanban.vue",
+      "line": 167,
+      "sample": "This board cannot change option status on inquiries."
+    }
+  ],
+  "Template": [
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 91,
+      "sample": "Default template provided by Agora"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 275,
+      "sample": "Home template set to {label}"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 280,
+      "sample": "Could not update the default home template"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 577,
+      "sample": "Template saved"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 594,
+      "sample": "Restore the original Agora template for {label}? Your customizations and uploaded images will be deleted."
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 606,
+      "sample": "Template restored to Agora defaults"
+    },
+    {
+      "file": "components/Settings/AdminSettings/AdminHomeConfigManager.vue",
+      "line": 608,
+      "sample": "Could not restore the template"
+    },
+    {
+      "file": "components/Wizard/TemplateSetupWizard.vue",
+      "line": 49,
+      "sample": "Select template"
+    },
+    {
+      "file": "components/Wizard/TemplateSetupWizard.vue",
+      "line": 51,
+      "sample": "Preview template"
+    },
+    {
+      "file": "components/Wizard/TemplateSetupWizard.vue",
+      "line": 53,
+      "sample": "Importing template"
+    },
+    {
+      "file": "components/Wizard/TemplateSetupWizard.vue",
+      "line": 62,
+      "sample": "Template"
+    },
+    {
+      "file": "components/Wizard/TemplateSetupWizard.vue",
+      "line": 78,
+      "sample": "Import template"
+    },
+    {
+      "file": "components/Wizard/steps/StepImporting.vue",
+      "line": 15,
+      "sample": "Importing template"
+    },
+    {
+      "file": "components/Wizard/steps/StepImporting.vue",
+      "line": 17,
+      "sample": "Please wait while the template is being imported …"
+    },
+    {
+      "file": "components/Wizard/steps/StepImporting.vue",
+      "line": 21,
+      "sample": "This may take a few moments depending on the template size."
+    },
+    {
+      "file": "components/Wizard/steps/StepLanguageSelection.vue",
+      "line": 40,
+      "sample": "Select the language for your template content"
+    },
+    {
+      "file": "components/Wizard/steps/StepLanguageSelection.vue",
+      "line": 50,
+      "sample": "Only the selected language will be imported into the database. The template contains embedded translations, but you must choose which language to use for your instance."
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 324,
+      "sample": "Preview & customize template"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 326,
+      "sample": "Review and customize the template before import"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 334,
+      "sample": "Preparing template data …"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 347,
+      "sample": "Analyzing template for duplicates …"
+    },
+    {
+      "file": "components/Wizard/steps/StepPreview.vue",
+      "line": 356,
+      "sample": "Failed to analyze template:"
+    },
+    {
+      "file": "components/Wizard/steps/StepSummary.vue",
+      "line": 72,
+      "sample": "Template:"
+    },
+    {
+      "file": "components/Wizard/steps/StepTemplateSelection.vue",
+      "line": 140,
+      "sample": "Select a template"
+    },
+    {
+      "file": "components/Wizard/steps/StepTemplateSelection.vue",
+      "line": 145,
+      "sample": "Choose a pre-configured template or upload your own"
+    },
+    {
+      "file": "components/Wizard/steps/StepTemplateSelection.vue",
+      "line": 151,
+      "sample": "Choose a pre-configured template for your use case"
+    },
+    {
+      "file": "components/Wizard/steps/StepTemplateSelection.vue",
+      "line": 167,
+      "sample": "Upload custom template"
+    },
+    {
+      "file": "components/Wizard/steps/StepTemplateSelection.vue",
+      "line": 191,
+      "sample": "Custom template loaded: {name}"
+    },
+    {
+      "file": "components/Wizard/steps/StepTemplateSelection.vue",
+      "line": 206,
+      "sample": "Need help creating a template?"
+    },
+    {
+      "file": "components/Wizard/steps/StepUseCaseSelection.vue",
+      "line": 72,
+      "sample": "Start from scratch or import your own template"
+    },
+    {
+      "file": "components/Wizard/steps/StepUseCaseSelection.vue",
+      "line": 75,
+      "sample": "Upload ai-generated template"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 61,
+      "sample": "Template setup wizard"
+    }
+  ],
+  "Landing Page": [
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 53,
+      "sample": "Agora landing page config"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 54,
+      "sample": "Configure your landing page"
+    }
+  ],
+  "Share": [
+    {
+      "file": "components/Experience/Landing/WelcomeHero.vue",
+      "line": 163,
+      "sample": "Share your ideas"
+    },
+    {
+      "file": "components/Modals/AddResourceModal.vue",
+      "line": 92,
+      "sample": "Upload and share files"
+    },
+    {
+      "file": "components/Shares/ShareItem.vue",
+      "line": 26,
+      "sample": "Share label"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 47,
+      "sample": "Share label"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 195,
+      "sample": "Unlock share"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 195,
+      "sample": "Lock share"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 205,
+      "sample": "Error while changing lock status of share {displayName}"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 216,
+      "sample": "Restore share"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 217,
+      "sample": "Delete share"
+    },
+    {
+      "file": "components/Shares/ShareMenu.vue",
+      "line": 227,
+      "sample": "Error while changing deleted status of share {displayName}"
+    },
+    {
+      "file": "components/Shares/SharesList.vue",
+      "line": 51,
+      "sample": "Error while adding share"
+    },
+    {
+      "file": "components/Shares/SharesListInquiryGroup.vue",
+      "line": 34,
+      "sample": "Error while adding share"
+    },
+    {
+      "file": "components/SideBar/SideBarTabAccess.vue",
+      "line": 580,
+      "sample": "Manage who can view, participate, and share this inquiry"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 82,
+      "sample": "Share settings"
+    },
+    {
+      "file": "views/AdminSettingsPage.vue",
+      "line": 83,
+      "sample": "Change share settings globally (for all accounts)"
+    }
+  ]
+}

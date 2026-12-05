@@ -31,7 +31,7 @@ AGPL-3.0-or-later -->
             :is="Icons.ClipboardList"
             :size="14"
           />
-          {{ t("agora", "Total Inquiries") }}
+          {{ t("agora", "Total Items") }}
         </div>
         <div
           v-if="trends.total"

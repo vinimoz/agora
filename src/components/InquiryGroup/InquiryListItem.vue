@@ -75,7 +75,7 @@
   >
     <span class="placeholder-icon">📄</span>
     <span class="placeholder-text">{{
-      t("agora", "Inquiry not available")
+      t("agora", "Not available")
     }}</span>
   </div>
 </template>
@@ -146,9 +146,9 @@ const isBold = computed(() => {
 
 const listItemAriaLabel = computed(() => {
   if (!props.inquiry) {
-    return t("agora", "Inquiry not available");
+    return t("agora", "Not available");
   }
-  return t("agora", "Inquiry: {title}. Created by {owner}", {
+  return t("agora", "Item: {title}. Created by {owner}", {
     title: props.inquiry.title,
     owner: ownerDisplayName.value,
   });

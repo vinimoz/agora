@@ -164,7 +164,7 @@ const changeStatus = async (itemId: number, newStatus: string) => {
     if (field === "optionStatus") {
       if (props.targetType !== "option") {
         showError(
-          t("agora", "This board cannot change option status on inquiries."),
+          t("agora", "This board cannot change option status on items."),
         );
         return;
       }
@@ -177,7 +177,7 @@ const changeStatus = async (itemId: number, newStatus: string) => {
     } else if (field === "inquiryStatus") {
       if (props.targetType !== "inquiry") {
         showError(
-          t("agora", "This board cannot change inquiry status on options."),
+          t("agora", "This board cannot change inquiry status items."),
         );
         return;
       }
@@ -189,7 +189,7 @@ const changeStatus = async (itemId: number, newStatus: string) => {
     } else if (field === "moderationStatus") {
       if (props.targetType !== "inquiry") {
         showError(
-          t("agora", "This board cannot change moderation status on options."),
+          t("agora", "This board cannot change moderation status on items."),
         );
         return;
       }
