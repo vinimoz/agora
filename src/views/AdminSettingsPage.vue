@@ -81,13 +81,13 @@ const sections = {
   },
   globalSettings: {
     name: t('agora', 'Global inquiry settings'),
-    description: t('agora', 'Let you configure, family, type of inquiries and associed rights, like comment, supports, status …'),
+    description: t('agora', 'Let you configure, family, type of inquiries and associated rights, like comment, supports, status …'),
   },
   publicSettings: {
     name: t('agora', 'Public inquiry registration dialog options'),
     description: t(
       'agora',
-      'These options regard the appearence of the registration dialog of public inquiries.'
+      'These options regard the appearance of the registration dialog of public inquiries.'
     ),
   },
   emailSettings: {
