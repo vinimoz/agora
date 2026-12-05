@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+# [1.7.17] - 2026-12-04
+- Bug #84: fix(inquiry): close and reopen inquiries again
+- Bug #85: fix(migration): delete orphan rows before adding foreign keys
+
+
 # [1.7.16] - 2026-10-28
 - Bug #81: Php memory error during upgrade
 
