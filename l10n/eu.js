@@ -402,6 +402,7 @@ OC.L10N.register(
     "English" : "Ingelesa",
     "French" : "Frantsesa",
     "German" : "Alemana",
+    "Swiss German" : "Swiss German",
     "Italian" : "Italiera",
     "Spanish" : "Espainiera",
     "Portuguese" : "Portuges",

@@ -502,6 +502,7 @@ OC.L10N.register(
     "English" : "英语",
     "French" : "法语",
     "German" : "德语",
+    "Swiss German" : "瑞士德语",
     "Italian" : "意大利语",
     "Spanish" : "西班牙语",
     "Portuguese" : "葡萄牙语",

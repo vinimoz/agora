@@ -282,6 +282,7 @@ OC.L10N.register(
     "English" : "Engleski",
     "French" : "Francuski",
     "German" : "Njemački",
+    "Swiss German" : "Švicarski njemački",
     "Italian" : "Talijanski",
     "Spanish" : "Španjolski",
     "Portuguese" : "Portugalski",

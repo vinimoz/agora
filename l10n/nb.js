@@ -340,7 +340,6 @@ OC.L10N.register(
     "Notification started" : "Varsling startet",
     "Notification failed" : "Varsling feilet",
     "Please understand, that the jobs were defined as asynchronous jobs by intention." : "Vær oppmerksom på at jobbene ble definert som asynkrone jobber etter intensjon.",
-    "Only use them, if it is absolutely neccessary (i.error. your cron does not work properly) or for testing." : "Bruk dem bare hvis det er absolutt nødvendig (dvs. feil. cron fungerer ikke som den skal) eller for testing.",
     "Starting the jobs does not mean, that the rules for these actions are overridden." : "Å starte jobbene betyr ikke at reglene for disse handlingene er overstyrt.",
     "Each job can only be run once. If you want to rerun them, you have to refresh the page." : "Hver jobb kan bare kjøres én gang. Hvis du vil kjøre dem på nytt, må du oppdatere siden.",
     "Enter the URL of your privacy policy" : "Skriv inn nettadressen til personvernreglene dine",

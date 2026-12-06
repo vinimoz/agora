@@ -239,6 +239,7 @@ OC.L10N.register(
     "English" : "Enska",
     "French" : "Franska",
     "German" : "Þýska",
+    "Swiss German" : "Svissnesk þýska",
     "Italian" : "Ítalska",
     "Spanish" : "Spænska",
     "Portuguese" : "Portúgalska",

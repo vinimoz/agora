@@ -198,6 +198,7 @@ OC.L10N.register(
     "English" : "אנגלית",
     "French" : "צרפתית",
     "German" : "גרמנית",
+    "Swiss German" : "גרמנית שווייצרית",
     "Italian" : "איטלקית",
     "Spanish" : "ספרדית",
     "Portuguese" : "פורטוגלית",

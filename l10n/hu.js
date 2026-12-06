@@ -605,6 +605,7 @@ OC.L10N.register(
     "English" : "Angol",
     "French" : "Francia",
     "German" : "Német",
+    "Swiss German" : "Swiss German",
     "Italian" : "Olasz",
     "Spanish" : "Spanyol",
     "Portuguese" : "Portugál",
