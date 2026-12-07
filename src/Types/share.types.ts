@@ -21,6 +21,8 @@ export const PARTICIPATION = {
   VOTE: 1,
   COMMENT: 2,
   BOTH: 3,
+  OPTION: 4,
+  ALL: 7,
 } as const;
 
 export type PublicInquiryEmailConditions =
@@ -28,7 +30,7 @@ export type PublicInquiryEmailConditions =
 
 export type SharePurpose = "inquiry" | "inquiryGroup";
 
-export type ShareParticipationLevel = 0 | 1 | 2 | 3;
+export type ShareParticipationLevel = 0 | 1 | 2 | 3 | 4 | 7;
 
 export type Share = {
   displayName: string;

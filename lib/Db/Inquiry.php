@@ -544,22 +544,38 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	 * with the current visibility. Throws ForbiddenException on illegal
 	 * combinations (e.g. private + everyone, groups + everyone, users + groups).
 	 */
-	public function setParticipationPolicy(?Participation $policy): void
-	{
-		if ($policy !== null) {
-			$allowed = self::ALLOWED_PARTICIPATION_BY_VISIBILITY[$this->getVisibility()] ?? [];
-			if (!in_array($policy->getPolicyType(), $allowed, true)) {
-				throw new ForbiddenException(sprintf(
-					'Participation policy "%s" is not allowed for visibility "%s"',
-					$policy->getPolicyType(),
-					$this->getVisibility()
-				));
-			}
-		}
+public function setParticipationPolicy(?Participation $policy): void
+{
+    if ($policy !== null) {
+        $allowed = self::ALLOWED_PARTICIPATION_BY_VISIBILITY[$this->getVisibility()] ?? [];
 
-		$this->participationPolicy = $policy;
-		$this->canParticipate = $this->evaluateCanParticipate();
-	}
+        if (!in_array($policy->getPolicyType(), $allowed, true)) {
+            $fallbackType = $allowed[0] ?? Participation::POLICY_NONE;
+
+            // Build a coerced copy without mutating the caller's object
+            // only when the policy actually needs changing. Otherwise reuse it.
+            if ($policy->getPolicyType() !== $fallbackType) {
+                $coerced = new Participation();
+                $coerced->setTargetType($policy->getTargetType());
+                $coerced->setTargetId($policy->getTargetId());
+                $coerced->setPolicyType($fallbackType);
+
+                // Preserve config only when the fallback still understands it.
+                // "none" carries no config; "groups" expects group_ids; etc.
+                $config = $policy->getPolicyConfig() ?? [];
+                if ($fallbackType === Participation::POLICY_NONE) {
+                    $config = [];
+                }
+                $coerced->setPolicyConfig($config);
+
+                $policy = $coerced;
+            }
+        }
+    }
+
+    $this->participationPolicy = $policy;
+    $this->canParticipate = $this->evaluateCanParticipate();
+}
 
 	/**
 	 * Public entry point for "can the current user participate?".

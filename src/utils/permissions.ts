@@ -322,29 +322,26 @@ function hasGroupAccess(ctx: PermissionContext): boolean {
   const sessionStore = useSessionStore();
   const user = sessionStore.currentUser;
 
-  if (ctx.userType === UserType.Admin) return true;
+  // Admin and owner always have access — never let a malformed
+  // visibility config lock them out of their own inquiry.
+  if (ctx.userType === UserType.Admin || ctx.isOwner) return true;
 
   switch (ctx.visibilityLevel) {
     case "everyone":
       return true;
-
     case "private":
       return ctx.isOwner;
-
     case "groups": {
       if (!user?.id) return false;
       const userGroups = user.groups ?? [];
       return ctx.visibilityGroups.some((g) => userGroups.includes(g));
     }
-
     case "users": {
       if (!user?.id) return false;
       return ctx.visibilityUsers.includes(user.id);
     }
-
     case "participants":
       return isParticipantOfInquiry();
-
     default:
       return false;
   }
@@ -593,14 +590,17 @@ export function canShare(ctx: PermissionContext): boolean {
 
   if (ctx.isArchived || ctx.isDeleted) return false;
 
-  if (ctx.moderationStatus === "pending") return false;
+  if (ctx.moderationStatus === "pending" && ctx.userType !== UserType.Moderator ) return false;
+   
+if (ctx.userType === UserType.Admin || ctx.isOwner) {
+  return true;
+}
 
   if (!hasGroupAccess(ctx)) return false;
 
   if (sessionStore.appPermissions.allAccess) return true;
 
   if (ctx.userType === UserType.Guest) return false;
-  if (ctx.userType === UserType.Admin) return true;
 
   if (ctx.userType === UserType.Moderator) {
     return getCurrentModeratorRights()?.addShares ?? true;

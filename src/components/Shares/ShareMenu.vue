@@ -434,6 +434,30 @@ async function submitLabel() {
       {{ t("agora", "Vote and comment") }}
     </NcActionRadio>
 
+        <NcActionRadio
+      v-if="!share.groupId && !share.deleted"
+      name="participationLevel"
+      :value="4"
+      :model-value="share.participationLevel"
+      @update:model-value="
+        sharesStore.setParticipationLevel({ share, level: 4 })
+      "
+    >
+      {{ t("agora", "Option only") }}
+    </NcActionRadio>
+
+	    <NcActionRadio
+      v-if="!share.groupId && !share.deleted"
+      name="participationLevel"
+      :value="7"
+      :model-value="share.participationLevel"
+      @update:model-value="
+        sharesStore.setParticipationLevel({ share, level: 7 })
+      "
+    >
+      {{ t("agora", "All") }}
+    </NcActionRadio>
+
     <NcActionButton
       v-if="lockShareButton.activate"
       close-after-click

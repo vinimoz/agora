@@ -32,9 +32,22 @@ class UserRelation extends Entity
     public const TABLE = 'agora_user_relations';
     
     // Relation types constants
-    public const RELATION_VISIBILITY = 'visibility';
-    public const RELATION_PARTICIPATION = 'participation';
-    public const RELATION_MODERATOR = 'moderator';
+	public const RELATION_VISIBILITY = 'visibility';
+	public const RELATION_PARTICIPATION = 'participation';
+	public const RELATION_MODERATOR = 'moderator';
+	public const RELATION_MANAGER = 'manager';
+
+	// Permission flags
+public const PARTICIPATION_NONE = 0;
+
+public const PARTICIPATION_VOTE = 1;       // 0b001
+public const PARTICIPATION_COMMENT = 2;    // 0b010
+public const PARTICIPATION_OPTION = 4;     // 0b100
+
+public const PARTICIPATION_VOTE_COMMENT = 3; // 0b011
+
+public const PARTICIPATION_ALL = 7;          // 0b111
+
 
     // Target types constants
 public const TARGET_INQUIRY = 'inquiry';

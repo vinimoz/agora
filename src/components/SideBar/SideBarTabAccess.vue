@@ -100,11 +100,17 @@ const isParticipationForced = computed(
 const visibilityType = computed({
   get: () => configuration.value?.visibility || "private",
   set: (value: string) => {
-    if (configuration.value) {
+  if (!configuration.value) return;
+   if (value === "groups" && (configuration.value.visibilityGroups ?? []).length === 0) {
+      // Only update local UI state; the store write is deferred to
+      // `visibilityGroups` setter (triggered when user picks a group).
       configuration.value.visibility = value;
-      if (value !== "groups") configuration.value.visibilityGroups = [];
-      inquiryStore.write();
+      return;
     }
+
+    configuration.value.visibility = value;
+    if (value !== "groups") configuration.value.visibilityGroups = [];
+    inquiryStore.write();
   },
 });
 
@@ -133,12 +139,22 @@ const extractIds = (items: Array<string | SearchItem>): string[] =>
         )
         .filter(Boolean) as string[]);
 
+
 const visibilityGroups = computed({
   get: (): string[] => configuration.value?.visibilityGroups || [],
-  set: (groups: string[] | any[]) => {
+  set: (groups: string[] | unknown[]) => {
     const normalized = extractIds(groups);
-    if (configuration.value) {
-      configuration.value.visibilityGroups = normalized;
+    if (!configuration.value) return;
+
+    configuration.value.visibilityGroups = normalized;
+
+    // Persist only once at least one group is selected (when visibility === "groups").
+    // If the user clears all groups while visibility === "groups", fall back to "private"
+    // so the inquiry doesn't silently become invisible.
+    if (configuration.value.visibility === "groups") {
+      if (normalized.length === 0) {
+        configuration.value.visibility = "private";
+      }
       inquiryStore.write();
     }
   },
@@ -577,7 +593,7 @@ const resetParticipation = async () => {
       <h2>{{ t("agora", "Access & Participation") }}</h2>
       <p class="subtitle">
         {{
-          t("agora", "Manage who can view, participate, and share this inquiry")
+          t("agora", "Manage who can view, participate, and share")
         }}
       </p>
     </div>
@@ -595,7 +611,7 @@ const resetParticipation = async () => {
         </div>
       </div>
       <p class="section-desc">
-        {{ t("agora", "Who can view this inquiry") }}
+        {{ t("agora", "Who can view") }}
       </p>
 
       <NcSelect

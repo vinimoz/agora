@@ -61,7 +61,8 @@ const shouldDisplay = computed(() => {
   }
   return inquiryStore.status.forceEditMode === true;
 });
-
+ 
+console.log(" SHOULD DISPLAY ", shouldDisplay.value)
 onMounted(() => {
   subscribe(Event.SidebarToggle, (payload) => {
     showSidebar.value = payload?.open ?? !showSidebar.value;
