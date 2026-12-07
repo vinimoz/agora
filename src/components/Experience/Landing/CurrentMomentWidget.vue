@@ -72,6 +72,7 @@
                 width: getProgress(inquiry) + '%',
                 background: getTypeColor(inquiry.type),
               }"
+	      @click.stop="openInquiry(inquiry)"
             />
             <span class="progress-label">{{ getProgressLabel(inquiry) }}</span>
           </div>
@@ -80,6 +81,7 @@
         <button
           class="card-action"
           :style="{ color: getTypeColor(inquiry.type) }"
+	   @click="openInquiry(inquiry)"
         >
           {{ getActionLabel(inquiry.type) }} →
         </button>
@@ -89,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from "vue-router";
 import { t } from "@nextcloud/l10n";
 import { InquiryGeneralIcons as Icons } from "../../../utils/icons";
 import type { Inquiry } from "../../../Types";
@@ -100,7 +103,9 @@ const props = withDefaults(
   }>(),
   { inquiries: null, title: "", subtitle: "" },
 );
+
 const emit = defineEmits<{ click: [inquiry: Inquiry]; viewAll: [] }>();
+const router = useRouter();
 
 const TYPE_META: Record<
   string,
@@ -139,6 +144,12 @@ function getTypeLabel(type: string) {
 }
 function getActionLabel(type: string) {
   return t("agora", meta(type).action);
+}
+
+
+function openInquiry(inquiry: Inquiry) {
+  emit("click", inquiry);
+  router.push({ name: "inquiry", params: { id: inquiry.id } });
 }
 
 function getCoverUrl(inquiry: Inquiry): string | null {

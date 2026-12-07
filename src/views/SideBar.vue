@@ -54,15 +54,19 @@ const isReadonly = computed(() => {
 
 const showSidebar = ref(window.innerWidth > 920);
 const activeTab = ref("comments"); // Use lowercase string directly
-
 const shouldDisplay = computed(() => {
+  // Sidebar must stay mounted while an inquiry is loaded.
+  // Tab visibility is already permission-gated below.
   if (!inquiryStore || typeof inquiryStore.status !== "object") {
     return false;
   }
-  return inquiryStore.status.forceEditMode === true;
-});
- 
+  return !!inquiryStore.id;
+}); 
+
 console.log(" SHOULD DISPLAY ", shouldDisplay.value)
+console.log(" SHOW SIDE BAR ", showSidebar.value)
+
+
 onMounted(() => {
   subscribe(Event.SidebarToggle, (payload) => {
     showSidebar.value = payload?.open ?? !showSidebar.value;
