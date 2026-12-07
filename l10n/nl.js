@@ -247,6 +247,7 @@ OC.L10N.register(
     "Presentation" : "Presentatie",
     "Show less" : "Toon minder",
     "Read more" : "Lees meer",
+    "{hours} hours ago" : "{hours} uur geleden",
     "Active" : "Actief",
     "Completed" : "Voltooid",
     "Cancelled" : "Geannuleerd",
