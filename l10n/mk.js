@@ -213,6 +213,7 @@ OC.L10N.register(
     "No templates available" : "Нема достапни шаблони",
     "Types" : "Видови",
     "Email options" : "Е-пошта параметри",
+    "Delete \"{group}\"" : "Избриши \"{group}\"",
     "Delete group" : "Избриши група",
     "Home" : "Дома",
     "groups" : "групи",

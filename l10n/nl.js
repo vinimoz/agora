@@ -188,6 +188,7 @@ OC.L10N.register(
     "Code" : "Code",
     "Code block" : "Code blok",
     "Undo" : "Ongedaan maken",
+    "Redo" : "Opnieuw uitvoeren",
     "Generate" : "Genereer",
     "Pending" : "In behandeling",
     "Accepted" : "Geaccepteerd",
