@@ -188,6 +188,7 @@ OC.L10N.register(
     "Week" : "Astea",
     "Month" : "Hilabetea",
     "Today" : "Gaur",
+    "Grid" : "Sareta",
     "Not defined" : "Definitu gabe",
     "Just now" : "Oraintxe bertan",
     "Yesterday" : "Atzo",

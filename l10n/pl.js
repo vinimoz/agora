@@ -164,6 +164,7 @@ OC.L10N.register(
     "Week" : "Tydzień",
     "Month" : "Miesiąc",
     "Today" : "Dzisiaj",
+    "Grid" : "Siatka",
     "Not defined" : "Nie zdefiniowane",
     "Just now" : "Przed chwilą",
     "Yesterday" : "Wczoraj",

@@ -456,6 +456,7 @@ OC.L10N.register(
     "Dutch" : "Neerlandès",
     "Unnamed" : "Sense nom",
     "Administration settings" : "Paràmetres d'administració",
+    "Template:" : "Plantilla:",
     "Language:" : "Idioma:",
     "No templates available" : "No hi ha plantilles disponibles",
     "Types" : "Tipus",

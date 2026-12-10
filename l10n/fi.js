@@ -126,6 +126,7 @@ OC.L10N.register(
     "Week" : "Viikko",
     "Month" : "Kuukausi",
     "Today" : "Tänään",
+    "Grid" : "Ruudukko",
     "Not defined" : "Ei määritetty",
     "Just now" : "Juuri nyt",
     "Expiring soon" : "Vanhenee pian",

@@ -224,6 +224,7 @@ OC.L10N.register(
     "Week" : "أسبوع",
     "Month" : "شهر",
     "Today" : "اليوم",
+    "Grid" : "شبكة",
     "Not defined" : "غير معرف",
     "Just now" : "الآن فقط",
     "Yesterday" : "أمس",

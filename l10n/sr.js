@@ -378,6 +378,7 @@ OC.L10N.register(
     "Week" : "Недеља",
     "Month" : "Месец",
     "Today" : "Данас",
+    "Grid" : "Мрежа",
     "Not defined" : "Недефинисано",
     "Just now" : "Управо сад",
     "Yesterday" : "јуче",

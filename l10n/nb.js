@@ -203,6 +203,7 @@ OC.L10N.register(
     "Week" : "Uke",
     "Month" : "Måned",
     "Today" : "I dag",
+    "Grid" : "Rutenett",
     "Not defined" : "Ikke definert",
     "Just now" : "Akkurat nå",
     "Yesterday" : "Igår",

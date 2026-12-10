@@ -271,6 +271,7 @@ OC.L10N.register(
     "Collectives" : "Collettivi",
     "Title is required" : "Il titolo è richiesto",
     "Files uploaded successfully" : "File caricati correttamente",
+    "Upload files" : "Carica file",
     "Select files" : "Seleziona file",
     "Uploading …" : "Caricamento in corso...",
     "Restore" : "Ripristina",

@@ -202,6 +202,7 @@ OC.L10N.register(
     "Week" : "Teden",
     "Month" : "Mesec",
     "Today" : "Danes",
+    "Grid" : "Mreža",
     "Not defined" : "Ni določeno",
     "Just now" : "Ravnokar",
     "Support" : "Podpora",
