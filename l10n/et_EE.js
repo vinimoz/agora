@@ -1146,6 +1146,7 @@ OC.L10N.register(
     "Notification started" : "Teavituste toimingud on käivitatud",
     "Notification failed" : "Teavituste toimingud ei õnnestunud",
     "Please understand, that the jobs were defined as asynchronous jobs by intention." : "Palun arvesta, et taustaprotsessid on teadlikult loodud asünkroonsetena.",
+    "Only use them, if it is absolutely necessary (i.error. your cron does not work properly) or for testing." : "Palun muuda seda vaid siis, kui see on möödapääsmatult vajalik (näiteks, kui cron ei tööta korralikult) või testimisel.",
     "Starting the jobs does not mean, that the rules for these actions are overridden." : "Taustaprotsessi käivitamine ei tähenda, et nende tegevuste reeglid sürjutatakse.",
     "Each job can only be run once. If you want to rerun them, you have to refresh the page." : "Iga taustaprotsessi võib käivitada vaid üks kord. Kui tahad neid uuesti käivitada pead lehe ka uuesti laadima.",
     "If you want to see the result please check the logs" : "Kui tahad näha tulemusi, siis palun vaata logidesse",
