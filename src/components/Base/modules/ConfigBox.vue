@@ -4,25 +4,22 @@
 -->
 
 <script setup lang="ts">
-import InformationIcon from "vue-material-design-icons/InformationVariant.vue";
+import InformationIcon from 'vue-material-design-icons/InformationVariant.vue'
 
 interface Props {
-  name: string;
-  info?: string;
-  indented?: boolean;
+  name: string
+  info?: string
+  indented?: boolean
 }
 
-const { name, info = "", indented = false } = defineProps<Props>();
+const { name, info = '', indented = false } = defineProps<Props>()
 </script>
 
 <template>
   <div class="config-box">
     <div class="config-box__header">
       <slot name="icon" />
-      <div
-        :title="info"
-        :class="['config-box__title', { indented }]"
-      >
+      <div :title="info" :class="['config-box__title', { indented }]">
         {{ name }}
         <InformationIcon v-if="info" />
       </div>

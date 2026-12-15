@@ -13,7 +13,6 @@ namespace OCA\Agora\Controller;
 use OCA\Agora\Service\ParticipationService;
 use OCA\Agora\Service\LotteryService;
 use OCA\Agora\Db\ParticipationMapper;
-use OCA\Agora\Db\LotteryRunMapper;
 use OCA\Agora\Exceptions\Exception;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -28,9 +27,8 @@ class ParticipationController extends BaseController
         string $appName,
         IRequest $request,
         private ParticipationService $participationService,
-        private ParticipationMapper $participationMapper,
-        private LotteryRunMapper $lotteryRunMapper,
         private LotteryService $lotteryService,
+        private ParticipationMapper $participationMapper,
     ) {
         parent::__construct($appName, $request);
     }
@@ -50,25 +48,26 @@ class ParticipationController extends BaseController
         );
     }
 
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'PUT', url: '/participation/{targetType}/{targetId}')]
-    public function setPolicy(
-        string $targetType,
-        int $targetId,
-        string $policyType,
-        array $policyConfig = []
-    ): JSONResponse {
-        return $this->response(
-            fn () => [
-                'participation' => $this->participationService->setPolicy(
-                    $targetType,
-                    $targetId,
-                    $policyType,
-                    $policyConfig
-                )
-            ]
-        );
-    }
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PUT', url: '/participation/{targetType}/{targetId}')]
+	public function setPolicy(string $targetType, int $targetId): JSONResponse
+	{
+		$data = $this->request->getParams('data');
+
+		$policyType   = (string) ($data['policyType'] ?? '');
+		$policyConfig = is_array($data['policyConfig'] ?? null) ? $data['policyConfig'] : [];
+
+		return $this->response(
+			fn () => [
+				'participation' => $this->participationService->setPolicy(
+					$targetType,
+					$targetId,
+					$policyType,
+					$policyConfig,
+				),
+			]
+		);
+	}
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'DELETE', url: '/participation/{targetType}/{targetId}')]
@@ -111,26 +110,30 @@ class ParticipationController extends BaseController
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/run')]
-    public function runLottery(string $targetType, int $targetId, ?string $seed = null): DataResponse
+    public function runLottery(string $targetType, int $targetId,  ?string $seed = null): DataResponse
     {
-        try {
-            $run = $this->participationService->runLotteryForTarget($targetType, $targetId, $seed);
-            return new DataResponse($run->jsonSerialize());
-        } catch (\Exception $e) {
-            return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-        }
+	    try {
+		    $run = $this->participationService->runLotteryForTarget($targetType, $targetId, $seed);
+		    return new DataResponse($run->jsonSerialize());
+	    } catch (\Exception $e) {
+		    return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+	    }
     }
 
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/validate')]
-    public function validateLottery(string $targetType, int $targetId): DataResponse
+    	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/validate')]
+	public function validateLottery(string $targetType, int $targetId): DataResponse
     {
-        try {
-            $run = $this->participationService->validateLotteryForTarget($targetType, $targetId);
-            return new DataResponse($run->jsonSerialize());
-        } catch (\Exception $e) {
-            return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-        }
+	    try {
+		    $run = $this->participationService->validateLotteryForTarget($targetType, $targetId);
+		    return new DataResponse([
+			    'run'          => $run->jsonSerialize(),
+			    'status'       => 'validated',
+			    'is_validated' => true,
+		    ]);
+	    } catch (\Exception $e) {
+		    return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+	    }
     }
 
 
@@ -151,17 +154,7 @@ class ParticipationController extends BaseController
     public function cancelLottery(string $targetType, int $targetId, string $reason): DataResponse
     {
 	    try {
-		    $participation = $this->participationMapper->findByTarget($targetType, $targetId);
-		    if ($participation === null) {
-			    throw new Exception('Participation policy not found');
-		    }
-
-		    $latestRun = $this->lotteryRunMapper->findLatestByParticipationId($participation->getId());
-		    if ($latestRun === null) {
-			    throw new Exception('No lottery run found to cancel');
-		    }
-
-		    $run = $this->lotteryService->cancelLottery($latestRun->getId(), $reason);
+		    $run = $this->participationService->cancelLotteryForTarget($targetType, $targetId, $reason);
 		    return new DataResponse($run->jsonSerialize());
 	    } catch (\Exception $e) {
 		    return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);

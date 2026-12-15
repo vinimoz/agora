@@ -19,6 +19,9 @@ use OCA\Agora\UserSession;
 use OCA\Agora\Db\SupportEngine;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
+use OCA\Agora\Service\ParticipationResolver;
+use OCA\Agora\Service\ParticipationService;
+use OCA\Agora\Db\UserRelation;
 
 /**
  * @psalm-api
@@ -77,6 +80,7 @@ use OCP\IURLGenerator;
 class Inquiry extends EntityWithUser implements JsonSerializable
 {
 	public const TABLE = 'agora_inquiries';
+
 
 	public const VISIBILITY_PRIVATE = 'private';
 	public const VISIBILITY_EVERYONE = 'everyone';
@@ -149,6 +153,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 
 	// Default status
 	public const DEFAULT_STATUS_DRAFT = 'draft';
+
 
 	/**
 	 * Whitelist of participation policies allowed for each visibility.
@@ -226,7 +231,9 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	protected ?array $visibilityGroups = [];
 	protected ?array $visibilityUsers = [];
 	protected ?Participation $participationPolicy = null;
-	protected bool $canParticipate = false;
+	protected ?bool $canParticipateCache = null;
+	protected ParticipationResolver $participationResolver;
+	protected ParticipationService $participationService;
 
 	// Joined columns
 	protected string $userRole = '';
@@ -250,6 +257,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	// Dynamic fields for inquiry types
 	protected array $miscFields = [];
 	protected ?float $trendingScore = null;
+	private ?int $grantLevelCache = null;
 
 	public function __construct()
 	{
@@ -287,6 +295,8 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 		$this->systemSettings = Container::queryClass(SystemSettings::class);
 		$this->appSettings = Container::queryClass(AppSettings::class);
 		$this->userSession = Container::queryClass(UserSession::class);
+		$this->participationResolver = Container::queryClass(ParticipationResolver::class);
+		$this->participationService = Container::queryClass(ParticipationService::class);
 	}
 
 	/**
@@ -315,7 +325,6 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 			'currentUserStatus' => $this->getCurrentUserStatus(),
 			'permissions' => $this->getPermissionsArray(),
 			'trendingScore' => $this->getTrendingScore(),
-			'participation' => $this->getParticipationPolicy()?->jsonSerialize(),
 			'canParticipate' => $this->canParticipate(),
 			'viewableByUser' => $this->isViewableByUser(),
 		];
@@ -414,7 +423,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 		}
 
 		if (!$this->getIsAllowed(self::PERMISSION_INQUIRY_RESULTS_VIEW)) {
-    			return [];
+			return [];
 		}
 
 		$hidden = [];
@@ -456,11 +465,11 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 			'supportResult' => $this->getVisibleSupportResult(),
 			'countSupports' => $this->getIsAllowed(self::PERMISSION_INQUIRY_RESULTS_VIEW) ? $this->getCountSupports() : 0,
 			'countParticipants' => $this->getIsAllowed(self::PERMISSION_INQUIRY_RESULTS_VIEW)
-				? $this->getCountParticipants()
-				: 0,
+			? $this->getCountParticipants()
+			: 0,
 			'countComments' => $this->getIsAllowed(self::PERMISSION_INQUIRY_RESULTS_VIEW)
-				? $this->getCountComments()
-				: 0,
+			? $this->getCountComments()
+			: 0,
 		];
 	}
 
@@ -469,7 +478,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 		return [
 			'groupInvitations' => $this->getGroupShares(),
 			'isInvolved' => $this->getIsInvolved(),
-			'isShared' => $this->getIsShared(),       // ← from main
+			'isShared' => count($this->getGroupShares()) > 0 || $this->getIsShared(),
 			'hasSupported' => $this->hasSupported(),
 			'supportValue' => $this->supportValue(),
 			'isLocked' => $this->getIsLocked(),
@@ -544,48 +553,71 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	 * with the current visibility. Throws ForbiddenException on illegal
 	 * combinations (e.g. private + everyone, groups + everyone, users + groups).
 	 */
-public function setParticipationPolicy(?Participation $policy): void
-{
-    if ($policy !== null) {
-        $allowed = self::ALLOWED_PARTICIPATION_BY_VISIBILITY[$this->getVisibility()] ?? [];
+	public function setParticipationPolicy(?Participation $policy, bool $evaluate = true): void
+	{
+		$this->participationPolicy = $policy;
 
-        if (!in_array($policy->getPolicyType(), $allowed, true)) {
-            $fallbackType = $allowed[0] ?? Participation::POLICY_NONE;
+		if ($policy !== null) {
+			$allowed = self::ALLOWED_PARTICIPATION_BY_VISIBILITY[$this->getVisibility()] ?? [];
 
-            // Build a coerced copy without mutating the caller's object
-            // only when the policy actually needs changing. Otherwise reuse it.
-            if ($policy->getPolicyType() !== $fallbackType) {
-                $coerced = new Participation();
-                $coerced->setTargetType($policy->getTargetType());
-                $coerced->setTargetId($policy->getTargetId());
-                $coerced->setPolicyType($fallbackType);
+			if (!in_array($policy->getPolicyType(), $allowed, true)) {
+				$fallbackType = $allowed[0] ?? Participation::POLICY_EVERYONE;
 
-                // Preserve config only when the fallback still understands it.
-                // "none" carries no config; "groups" expects group_ids; etc.
-                $config = $policy->getPolicyConfig() ?? [];
-                if ($fallbackType === Participation::POLICY_NONE) {
-                    $config = [];
-                }
-                $coerced->setPolicyConfig($config);
+				// Build a coerced copy without mutating the caller's object
+				// only when the policy actually needs changing. Otherwise reuse it.
+				if ($policy->getPolicyType() !== $fallbackType) {
+					$coerced = new Participation();
+					$coerced->setTargetType($policy->getTargetType());
+					$coerced->setTargetId($policy->getTargetId());
+					$coerced->setPolicyType($fallbackType);
 
-                $policy = $coerced;
-            }
-        }
-    }
+					// Preserve config only when the fallback still understands it.
+					// "none" carries no config; "groups" expects group_ids; etc.
+					$config = $policy->getPolicyConfig() ?? [];
+					if ($fallbackType === Participation::POLICY_NONE) {
+						$config = [];
+					}
+					$coerced->setPolicyConfig($config);
 
-    $this->participationPolicy = $policy;
-    $this->canParticipate = $this->evaluateCanParticipate();
-}
+					$policy = $coerced;
+				}
+			}
+		}
+
+		$this->participationPolicy = $policy;
+		$this->canParticipateCache = $evaluate ? $this->evaluateCanParticipate() : null;
+	}
 
 	/**
-	 * Public entry point for "can the current user participate?".
-	 * Delegates to evaluateCanParticipate() so the policy + visibility
-	 * intersection logic lives in a single place.
+	 * Whether the current user may perform $action on this inquiry.
+	 *
+	 * $action is a participation bitmask from HasParticipationLevel:
+	 *   PARTICIPATION_VOTE     = 1
+	 *   PARTICIPATION_COMMENT  = 2
+	 *   PARTICIPATION_OPTION   = 4
+	 *   PARTICIPATION_CREATE   = 8
+	 *
+	 * Defaults to VOTE for backward compatibility with callers that used
+	 * the previous 0-arg form as a generic "can participate at all" probe.
 	 */
-	public function canParticipate(): bool
+	public function canParticipate(int $action = UserRelation::PARTICIPATION_VOTE): bool
 	{
-		return $this->evaluateCanParticipate();
+		$userId = $this->userSession->getCurrentUserId();
+
+		// Owner bypasses eligibility (their own inquiry)
+		if ($userId !== null && $this->getIsInquiryOwner()) return true;
+
+		// Must be able to see the inquiry at all
+		if (!$this->getAllowVisibilityInquiry()) return false;
+
+		return $this->participationService->canParticipate(
+			$userId,
+			Participation::TARGET_INQUIRY,
+			$this->getId(),
+			$action,
+		);
 	}
+
 
 	private function userIsInGroups(string $userId, array $groupIds): bool
 	{
@@ -626,11 +658,11 @@ public function setParticipationPolicy(?Participation $policy): void
 	private function matchesVisibilityAudience(string $userId): bool
 	{
 		return match ($this->getVisibility()) {
-			self::VISIBILITY_PRIVATE => false,
+		self::VISIBILITY_PRIVATE => false,
 			self::VISIBILITY_GROUPS => $this->userIsInGroups($userId, $this->getVisibilityGroups()),
 			self::VISIBILITY_USERS => in_array($userId, $this->getVisibilityUsers(), true),
 			default => true,
-		};
+	};
 	}
 
 	/**
@@ -654,6 +686,11 @@ public function setParticipationPolicy(?Participation $policy): void
 		if ($userId !== null && $this->getIsInquiryOwner()) {
 			return true;
 		}
+
+		if ($userId !== null && $this->resolveGrantLevel() !== 0) {
+			return true;
+		}
+
 
 		// ── No policy configured → derive from visibility ──
 		if ($policyType === null) {
@@ -679,46 +716,46 @@ public function setParticipationPolicy(?Participation $policy): void
 				&& $visibility === self::VISIBILITY_EVERYONE;
 		}
 
-		$policy = $this->participationPolicy;
+	        $policy = $this->participationPolicy;
 
-		switch ($policyType) {
-			case Participation::POLICY_NONE:
-				return false;
+        switch ($policyType) {
+            case Participation::POLICY_NONE:
+                return false;
 
-			case Participation::POLICY_EVERYONE:
-				// Even under groups/users visibility, "everyone" still means
-				// "everyone who can already see it" → intersect with audience.
-				return $this->matchesVisibilityAudience($userId);
+            case Participation::POLICY_EVERYONE:
+                // "Everyone who can already see it" → intersect with audience.
+                return $this->matchesVisibilityAudience($userId);
 
 			case Participation::POLICY_USERS:
-				// Rule: users-visibility ⇒ same user IDs for visibility and participation.
-				if ($visibility === self::VISIBILITY_USERS) {
-					return in_array($userId, $this->getVisibilityUsers(), true);
-				}
-				$config = $policy->getPolicyConfig();
-				$allowedUsers = $config['user_ids'] ?? [];
-				if (!in_array($userId, $allowedUsers, true)) {
-					return false;
-				}
-				return $this->matchesVisibilityAudience($userId);
+case Participation::POLICY_GROUPS:
+case Participation::POLICY_LOTTERY:
+    return ($this->resolveGrantLevel() & UserRelation::PARTICIPATION_ALL) !== 0;
 
-			case Participation::POLICY_GROUPS:
-				// Rule: groups-visibility ⇒ same group IDs for visibility and participation.
-				if ($visibility === self::VISIBILITY_GROUPS) {
-					return $this->userIsInGroups($userId, $this->getVisibilityGroups());
-				}
-				$config = $policy->getPolicyConfig();
-				$allowedGroups = $config['group_ids'] ?? [];
-				return !empty($allowedGroups)
-					&& $this->userIsInGroups($userId, $allowedGroups);
+            default:
+                return false;
+	}
+	return true;
+	}
 
-			case Participation::POLICY_LOTTERY:
-				$config = $policy->getLotteryConfig();
-				return $this->userIsInLotteryPool($userId, $config);
-
-			default:
-				return false;
+	// right after evaluateCanParticipate() ends
+	private function resolveGrantLevel(): int
+	{
+		if ($this->grantLevelCache !== null) {
+			return $this->grantLevelCache;
 		}
+
+		$userId = $this->userSession->getCurrentUserId();
+		$id     = $this->getId();
+
+		if ($userId === null || $id === null) {
+			return $this->grantLevelCache = 0;
+		}
+
+		return $this->grantLevelCache = $this->participationResolver->resolve(
+			UserRelation::TARGET_INQUIRY,
+			$id,
+			$userId,
+		);
 	}
 
 	private function userIsInLotteryPool(string $userId, array $config): bool
@@ -1027,7 +1064,7 @@ public function setParticipationPolicy(?Participation $policy): void
 		if ($this->getIsDelegatedAdmin()) {
 			return true;
 		}
-	return $this->userSession->getCurrentUser()->getIsAdmin();
+		return $this->userSession->getCurrentUser()->getIsAdmin();
 	}
 
 	private function getAllowTakeOver(): bool
@@ -1080,37 +1117,37 @@ public function setParticipationPolicy(?Participation $policy): void
 			self::MODERATION_STATUS_DRAFT,
 			self::MODERATION_STATUS_REJECTED,
 		], true)) {
-			return false;
+		return false;
 		}
 
 		switch ($this->getVisibility()) {
-			case self::VISIBILITY_PRIVATE:
-				// Owner/admin already returned above → no one else can view.
-				return false;
+		case self::VISIBILITY_PRIVATE:
+			// Owner/admin already returned above → no one else can view.
+			return false;
 
-			case self::VISIBILITY_GROUPS:
-				return $this->isVisibleToAnyGroup($user->getGroups());
+		case self::VISIBILITY_GROUPS:
+			return $this->isVisibleToAnyGroup($user->getGroups());
 
-			case self::VISIBILITY_USERS:
-				return in_array($user->getId(), $this->getVisibilityUsers(), true);
+		case self::VISIBILITY_USERS:
+			return in_array($user->getId(), $this->getVisibilityUsers(), true);
 
-			case self::VISIBILITY_PARTICIPANTS:
-				// The audience is derived from the participation policy.
-				return $this->canParticipate();
+		case self::VISIBILITY_PARTICIPANTS:
+			// The audience is derived from the participation policy.
+			return $this->canParticipateCache ?? $this->evaluateCanParticipate();
 
-			case self::VISIBILITY_EVERYONE:
-				return $this->userSession->getIsLoggedIn();
+		case self::VISIBILITY_EVERYONE:
+			return $this->userSession->getIsLoggedIn();
 
-			default:
-				// Legacy fallback for pre-1.8 records
-				if ($this->getIsOpenInquiry()) {
-					return true;
-				}
-				if ($this->getIsPersonallyInvited() || $this->getIsInvitedViaGroupShare()) {
-					return true;
-				}
-				$share = $this->userSession->getShare();
-				return (bool)($share->getId() && $share->getInquiryId() === $this->getId());
+		default:
+			// Legacy fallback for pre-1.8 records
+			if ($this->getIsOpenInquiry()) {
+				return true;
+			}
+			if ($this->getIsPersonallyInvited() || $this->getIsInvitedViaGroupShare()) {
+				return true;
+			}
+			$share = $this->userSession->getShare();
+			return (bool)($share->getId() && $share->getInquiryId() === $this->getId());
 		}
 	}
 
@@ -1177,41 +1214,64 @@ public function setParticipationPolicy(?Participation $policy): void
 	 * Comments are participation — the user must be able to see the inquiry
 	 * AND be allowed to participate according to the visibility/policy rules.
 	 */
-	private function getAllowCommenting(): bool
-	{
-		if (!$this->getAllowVisibilityInquiry()) {
-			return false;
-		}
+private function getAllowCommenting(): bool
+{
+    if (!$this->getAllowVisibilityInquiry()) {
+        return false;
+    }
 
-		if (!$this->canParticipate()) {
-			return false;
-		}
+    // Owner bypasses eligibility — mirrors canParticipate().
+    if ($this->getIsInquiryOwner()) {
+        // Owner still subject to the inquiry's own "allowComment" toggle.
+        if ($this->userSession->getShare()->getType() === 'public') {
+            return false;
+        }
+        return (bool) $this->getAllowComment();
+    }
 
-		if ($this->userSession->getShare()->getType() === 'public') {
-			return false;
-		}
+    if (!$this->canParticipate(UserRelation::PARTICIPATION_COMMENT)) {
+        return false;
+    }
 
-		return (bool)$this->getAllowComment();
-	}
+    if ($this->userSession->getShare()->getType() === 'public') {
+        return false;
+    }
+
+    return (bool) $this->getAllowComment();
+}
 
 	/**
 	 * Voting/support is participation — same gate as commenting.
 	 */
 	private function getSupportFeaturing(): bool
-	{
-		if (!$this->getAllowVisibilityInquiry()) {
-			return false;
-		}
+{
+    if (!$this->getAllowVisibilityInquiry()) {
+        return false;
+    }
 
-		if (!$this->canParticipate()) {
-			return false;
-		}
+    // "Voting is enabled for this inquiry" is orthogonal to who is eligible.
+    if ($this->getSupportFeature() === 'none') {
+        return false;
+    }
 
-		if ($this->getSupportFeature() === 'none') {
-			return false;
-		}
-		return true;
+    // Owner bypasses eligibility — mirrors canParticipate().
+    if ($this->getIsInquiryOwner()) {
+        return true;
+    }
+
+    $userId = $this->userSession->getCurrentUserId();
+    if ($userId === null) {
+        return false;
+    }
+
+    return $this->participationResolver->canVote(
+        UserRelation::TARGET_INQUIRY,
+        $this->getId(),
+        $userId,
+    );
 	}
+
+
 
 	private function getAllowDeleteSupport(): bool
 	{

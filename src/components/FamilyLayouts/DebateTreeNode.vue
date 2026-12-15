@@ -3,10 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-  <div
-    class="tree-node"
-    :style="{ paddingLeft: node.depth * 16 + 4 + 'px' }"
-  >
+  <div class="tree-node" :style="{ paddingLeft: node.depth * 16 + 4 + 'px' }">
     <div
       class="node-content"
       :class="{
@@ -15,16 +12,10 @@
       }"
       @click="$emit('select', node)"
     >
-      <component
-        :is="getOptionTypeIconComponent(node.type, optionTypes)"
-        :size="14"
-      />
+      <component :is="getOptionTypeIconComponent(node.type, optionTypes)" :size="14" />
       <span class="node-label">{{ getOptionLabel(node) }}</span>
       <span class="node-type">{{ getOptionTypeLabel(node.type) }}</span>
-      <span
-        v-if="node.children.length > 0"
-        class="node-count"
-      >
+      <span v-if="node.children.length > 0" class="node-count">
         {{ node.children.length }}
       </span>
     </div>
@@ -47,31 +38,31 @@
 import {
   getOptionTypeIconComponent,
   getOptionTypeLabel,
-} from "../../helpers/modules/InquiryOptionHelper";
-import type { InquiryOptionType } from "../../Types/index.ts";
+} from '../../helpers/modules/InquiryOptionHelper'
+import type { InquiryOptionType } from '../../Types/index.ts'
 
 interface OptionNode {
-  id: number;
-  type: string;
-  title?: string;
-  label?: string;
-  depth: number;
-  children: OptionNode[];
-  [key: string]: unknown;
+  id: number
+  type: string
+  title?: string
+  label?: string
+  depth: number
+  children: OptionNode[]
+  [key: string]: unknown
 }
 
 defineProps<{
-  node: OptionNode;
-  selectedId: number | null;
-  optionTypes: InquiryOptionType[];
-}>();
+  node: OptionNode
+  selectedId: number | null
+  optionTypes: InquiryOptionType[]
+}>()
 
 defineEmits<{
-  select: [option: OptionNode];
-}>();
+  select: [option: OptionNode]
+}>()
 
 const getOptionLabel = (option: OptionNode): string =>
-  option.title || option.label || getOptionTypeLabel(option.type);
+  option.title || option.label || getOptionTypeLabel(option.type)
 </script>
 
 <style scoped lang="scss">

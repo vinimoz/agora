@@ -7,7 +7,7 @@
     <div class="round-info">
       <Info :size="14" />
       <span>{{
-        t("agora", "Round {current} of {total}", {
+        t('agora', 'Round {current} of {total}', {
           current: currentRound,
           total: totalRounds,
         })
@@ -24,59 +24,51 @@
         @click="vote(choice.value)"
       >
         <template #icon>
-          <component
-            :is="choice.icon"
-            :size="14"
-          />
+          <component :is="choice.icon" :size="14" />
         </template>
         {{ choice.label }}
       </NcButton>
     </div>
 
-    <NcButton
-      v-if="currentChoice !== null"
-      type="tertiary"
-      size="small"
-      @click="vote(null)"
-    >
+    <NcButton v-if="currentChoice !== null" type="tertiary" size="small" @click="vote(null)">
       <X :size="14" />
     </NcButton>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcButton from "@nextcloud/vue/components/NcButton";
-import { Info, X, ThumbsUp, ThumbsDown, Minus } from "lucide-vue-next";
-import type { SupportData, SupportValue } from "../../../Types/index";
+import { computed } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import { Info, X, ThumbsUp, ThumbsDown, Minus } from 'lucide-vue-next'
+import type { SupportData, SupportValue } from '../../../Types/index'
 
 const props = defineProps<{
-  userVote?: SupportData;
-  currentRound?: number;
-  totalRounds?: number;
-}>();
+  userVote?: SupportData
+  currentRound?: number
+  totalRounds?: number
+}>()
 
 const emit = defineEmits<{
-  vote: [value: SupportValue];
-}>();
+  vote: [value: SupportValue]
+}>()
 
 // Default to binary voting within a round
 const voteChoices = [
-  { value: 1, label: t("agora", "For"), icon: ThumbsUp },
-  { value: 0, label: t("agora", "Abstain"), icon: Minus },
-  { value: -1, label: t("agora", "Against"), icon: ThumbsDown },
-];
+  { value: 1, label: t('agora', 'For'), icon: ThumbsUp },
+  { value: 0, label: t('agora', 'Abstain'), icon: Minus },
+  { value: -1, label: t('agora', 'Against'), icon: ThumbsDown },
+]
 
 const currentChoice = computed(() => {
-  if (!props.userVote) return null;
-  const raw = props.userVote.value;
-  if (typeof raw === "number") return raw;
-  return null;
-});
+  if (!props.userVote) return null
+  const raw = props.userVote.value
+  if (typeof raw === 'number') return raw
+  return null
+})
 
 function vote(value: number | null) {
-  emit("vote", value);
+  emit('vote', value)
 }
 </script>
 

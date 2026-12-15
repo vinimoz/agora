@@ -4,11 +4,7 @@
 -->
 
 <template>
-  <div
-    ref="gridRef"
-    class="inquiry-grid"
-    :class="`mode-${mode ?? 'cards'}`"
-  >
+  <div ref="gridRef" class="inquiry-grid" :class="`mode-${mode ?? 'cards'}`">
     <InquiryItem
       v-for="(inq, i) in inquiries"
       :key="inq.id"
@@ -41,57 +37,57 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import type { Inquiry } from "../../Types";
-import InquiryItem from "../Inquiry/InquiryItem.vue";
+import { ref } from 'vue'
+import type { Inquiry } from '../../Types'
+import InquiryItem from '../Inquiry/InquiryItem.vue'
 
 const props = defineProps<{
-  inquiries: Inquiry[];
-  compact?: boolean;
-  columns?: number;
-  activeId?: number | null;
-  interactionAction?: string;
-  mode?: "cards" | "list";
-  showIcon?: boolean;
-  showCover?: boolean;
-  showMeta?: boolean;
-  showStats?: boolean;
-  showAuthor?: boolean;
-  showDescription?: boolean;
-  showExpiry?: boolean;
-  showType?: boolean;
-  showComment?: boolean;
-  showStatus?: boolean;
-  showSupport?: boolean;
-  showParticipants?: boolean;
-}>();
+  inquiries: Inquiry[]
+  compact?: boolean
+  columns?: number
+  activeId?: number | null
+  interactionAction?: string
+  mode?: 'cards' | 'list'
+  showIcon?: boolean
+  showCover?: boolean
+  showMeta?: boolean
+  showStats?: boolean
+  showAuthor?: boolean
+  showDescription?: boolean
+  showExpiry?: boolean
+  showType?: boolean
+  showComment?: boolean
+  showStatus?: boolean
+  showSupport?: boolean
+  showParticipants?: boolean
+}>()
 
 const emit = defineEmits<{
-  click: [inquiry: Inquiry];
-}>();
+  click: [inquiry: Inquiry]
+}>()
 
-const gridRef = ref<HTMLElement | null>(null);
+const gridRef = ref<HTMLElement | null>(null)
 
 function isFeatured(inquiry: Inquiry): boolean {
-  return inquiry.miscFields?.featured === true || false;
+  return inquiry.miscFields?.featured === true || false
 }
 
-function getSize(inquiry: Inquiry): "large" | "small" | "normal" {
-  if (inquiry.miscFields?.size) return inquiry.miscFields.size;
-  return "normal";
+function getSize(inquiry: Inquiry): 'large' | 'small' | 'normal' {
+  if (inquiry.miscFields?.size) return inquiry.miscFields.size
+  return 'normal'
 }
 
 function getItemStyle(index: number): Record<string, string> {
-  const styles: Record<string, string> = {};
+  const styles: Record<string, string> = {}
   if (props.columns) {
-    const col = index % props.columns;
-    styles["grid-column"] = `${col + 1}`;
+    const col = index % props.columns
+    styles['grid-column'] = `${col + 1}`
   }
-  return styles;
+  return styles
 }
 
 function handleClick(inquiry: Inquiry) {
-  emit("click", inquiry);
+  emit('click', inquiry)
 }
 </script>
 

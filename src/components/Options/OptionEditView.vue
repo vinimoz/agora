@@ -6,10 +6,7 @@
 <template>
   <div class="inquiry-options-view">
     <!-- Family Tabs with NcCounterBubble -->
-    <div
-      v-if="props.hasVisibleFamilies"
-      class="family-tabs-container"
-    >
+    <div v-if="props.hasVisibleFamilies" class="family-tabs-container">
       <div class="family-tabs">
         <NcButton
           v-for="family in familiesWithOptions"
@@ -18,14 +15,8 @@
           @click="setActiveFamily(family.key)"
         >
           <div class="tab-content">
-            <div
-              class="tab-icon"
-              :style="{ color: getFamilyColorHelper(family.key) }"
-            >
-              <component
-                :is="getFamilyIconHelper(family.key)"
-                :size="18"
-              />
+            <div class="tab-icon" :style="{ color: getFamilyColorHelper(family.key) }">
+              <component :is="getFamilyIconHelper(family.key)" :size="18" />
             </div>
             <span class="tab-label">{{ family.label }}</span>
             <NcCounterBubble
@@ -40,10 +31,7 @@
     </div>
 
     <!-- Family Content -->
-    <div
-      v-if="activeFamilyData"
-      class="family-content"
-    >
+    <div v-if="activeFamilyData" class="family-content">
       <!-- Family Header -->
       <div class="family-header">
         <h2 class="family-title">
@@ -57,16 +45,13 @@
         <div
           v-if="
             (activeFamilyData.actions?.length > 0 || showCreateOptionButtons) &&
-              (!isReadOnly ||
-                (activeFamilyData.isOfficial && inquiryStore.user?.isOfficial))
+            (!isReadOnly || (activeFamilyData.isOfficial && inquiryStore.user?.isOfficial))
           "
           class="family-actions-wrapper"
         >
           <!-- Left side: Create option buttons (conditionally shown based on family features) -->
           <div
-            v-if="
-              showCreateOptionButtons && activeFamilyData.optionTypes.length > 0
-            "
+            v-if="showCreateOptionButtons && activeFamilyData.optionTypes.length > 0"
             class="create-options-bar"
           >
             <NcButton
@@ -77,10 +62,7 @@
               @click.stop="openAddOptionModal(optionType.option_type)"
             >
               <template #icon>
-                <component
-                  :is="getOptionTypeIconHelper(optionType.option_type)"
-                  :size="18"
-                />
+                <component :is="getOptionTypeIconHelper(optionType.option_type)" :size="18" />
               </template>
               + {{ optionType.label || optionType.option_type }}
             </NcButton>
@@ -89,29 +71,18 @@
           <!-- No engine message for vote family -->
           <div
             v-else-if="
-              !hasActiveEngineForActiveFamily &&
-                activeFamilyData.key === 'vote' &&
-                !isReadOnly
+              !hasActiveEngineForActiveFamily && activeFamilyData.key === 'vote' && !isReadOnly
             "
             class="no-engine-message"
           >
-            <component
-              :is="InquiryOptionIcons.Settings"
-              :size="20"
-            />
+            <component :is="InquiryOptionIcons.Settings" :size="20" />
             <span>{{
-              t(
-                "agora",
-                "Configure a voting method first to enable option creation",
-              )
+              t('agora', 'Configure a voting method first to enable option creation')
             }}</span>
           </div>
 
           <!-- Right side: Actions dropdown -->
-          <div
-            v-if="activeFamilyData.actions?.length > 0"
-            class="actions-dropdown"
-          >
+          <div v-if="activeFamilyData.actions?.length > 0" class="actions-dropdown">
             <NcActions>
               <NcActionButton
                 v-for="action in activeFamilyData.actions"
@@ -119,27 +90,18 @@
                 @click.stop="handleFamilyAction(action)"
               >
                 <template #icon>
-                  <component
-                    :is="getActionIcon(action.icon)"
-                    :size="18"
-                  />
+                  <component :is="getActionIcon(action.icon)" :size="18" />
                 </template>
-                {{ t("agora", action.label) }}
+                {{ t('agora', action.label) }}
               </NcActionButton>
             </NcActions>
           </div>
         </div>
 
         <!-- Read-only indicator for official families -->
-        <div
-          v-else-if="isReadOnly && activeFamilyData.isOfficial"
-          class="read-only-indicator"
-        >
-          <component
-            :is="InquiryOptionIcons.Lock"
-            :size="16"
-          />
-          <span>{{ t("agora", "Official content - view only") }}</span>
+        <div v-else-if="isReadOnly && activeFamilyData.isOfficial" class="read-only-indicator">
+          <component :is="InquiryOptionIcons.Lock" :size="16" />
+          <span>{{ t('agora', 'Official content - view only') }}</span>
         </div>
       </div>
 
@@ -185,19 +147,11 @@
     </div>
 
     <!-- Empty State when no families -->
-    <div
-      v-else-if="!props.hasVisibleFamilies && inquiryStore.type"
-      class="no-families"
-    >
-      <component
-        :is="InquiryOptionIcons.Options"
-        :size="64"
-      />
-      <h3>{{ t("agora", "No option families available") }}</h3>
+    <div v-else-if="!props.hasVisibleFamilies && inquiryStore.type" class="no-families">
+      <component :is="InquiryOptionIcons.Options" :size="64" />
+      <h3>{{ t('agora', 'No option families available') }}</h3>
       <p>
-        {{
-          t("agora", "This inquiry type doesn't support any option families")
-        }}
+        {{ t('agora', "This inquiry type doesn't support any option families") }}
       </p>
     </div>
 
@@ -221,41 +175,34 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, markRaw, type Component } from "vue";
-import { useRoute } from "vue-router";
-import { t } from "@nextcloud/l10n";
-import NcButton from "@nextcloud/vue/components/NcButton";
-import NcActions from "@nextcloud/vue/components/NcActions";
-import NcActionButton from "@nextcloud/vue/components/NcActionButton";
-import NcCounterBubble from "@nextcloud/vue/components/NcCounterBubble";
+import { ref, computed, onMounted, watch, markRaw, type Component } from 'vue'
+import { useRoute } from 'vue-router'
+import { t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import NcActions from '@nextcloud/vue/components/NcActions'
+import NcActionButton from '@nextcloud/vue/components/NcActionButton'
+import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
 
-import { useInquiryStore } from "../../stores/inquiry";
-import { useOptionsStore } from "../../stores/options";
-import { useSessionStore } from "../../stores/session";
-import { useSupportEngineStore } from "../../stores/supportEngine";
-import { InquiryOptionIcons } from "../../utils/icons.ts";
+import { useInquiryStore } from '../../stores/inquiry'
+import { useOptionsStore } from '../../stores/options'
+import { useSessionStore } from '../../stores/session'
+import { useSupportEngineStore } from '../../stores/supportEngine'
+import { InquiryOptionIcons } from '../../utils/icons.ts'
 
-import type {
-  Item,
-  InquiryType,
-  OptionType,
-  Option,
-  Action,
-  Inquiry,
-} from "../../Types/index.ts";
+import type { Item, InquiryType, OptionType, Option, Action, Inquiry } from '../../Types/index.ts'
 
 // Import layout components
-import FamilyLayoutTree from "../FamilyLayouts/FamilyLayoutTree.vue";
-import FamilyLayoutCards from "../FamilyLayouts/FamilyLayoutCards.vue";
-import FamilyLayoutPaired from "../FamilyLayouts/FamilyLayoutPaired.vue";
-import FamilyLayoutConsensusFlow from "../FamilyLayouts/FamilyLayoutConsensusFlow.vue";
-import FamilyLayoutKanban from "../FamilyLayouts/FamilyLayoutKanban.vue";
-import FamilyLayoutTimeline from "../FamilyLayouts/FamilyLayoutTimeline.vue";
-import FamilyLayoutVote from "../FamilyLayouts/FamilyLayoutVote.vue";
+import FamilyLayoutTree from '../FamilyLayouts/FamilyLayoutTree.vue'
+import FamilyLayoutCards from '../FamilyLayouts/FamilyLayoutCards.vue'
+import FamilyLayoutPaired from '../FamilyLayouts/FamilyLayoutPaired.vue'
+import FamilyLayoutConsensusFlow from '../FamilyLayouts/FamilyLayoutConsensusFlow.vue'
+import FamilyLayoutKanban from '../FamilyLayouts/FamilyLayoutKanban.vue'
+import FamilyLayoutTimeline from '../FamilyLayouts/FamilyLayoutTimeline.vue'
+import FamilyLayoutVote from '../FamilyLayouts/FamilyLayoutVote.vue'
 
 // Import option cards and modals
-import OptionAddModal from "../Modals/OptionAddModal.vue";
-import OptionDetailModal from "../Modals/OptionDetailModal.vue";
+import OptionAddModal from '../Modals/OptionAddModal.vue'
+import OptionDetailModal from '../Modals/OptionDetailModal.vue'
 
 // Import all helpers
 import {
@@ -268,53 +215,51 @@ import {
   getOptionsCountByFamily,
   getFamilyOptionsByTarget,
   getOptionTypesForFamily,
-} from "../../helpers/modules/InquiryOptionHelper";
+} from '../../helpers/modules/InquiryOptionHelper'
 
-import { toItems } from "../../helpers/modules/itemHelpers";
+import { toItems } from '../../helpers/modules/itemHelpers'
 
 const props = defineProps<{
-  hasVisibleFamilies?: boolean;
-}>();
+  hasVisibleFamilies?: boolean
+}>()
 
 // Stores
-const inquiryStore = useInquiryStore();
-const optionsStore = useOptionsStore();
-const sessionStore = useSessionStore();
-const engineStore = useSupportEngineStore();
+const inquiryStore = useInquiryStore()
+const optionsStore = useOptionsStore()
+const sessionStore = useSessionStore()
+const engineStore = useSupportEngineStore()
 
-const route = useRoute();
+const route = useRoute()
 
 // State
-const activeFamily = ref<string>("");
-const showAddOptionModal = ref(false);
-const showOptionDetail = ref(false);
-const canManageVote = ref(true);
-const selectedOptionTypeKey = ref<string | null>(null);
-const selectedParentId = ref<number | null>(null);
-const selectedOptionId = ref<number | null>(null);
+const activeFamily = ref<string>('')
+const showAddOptionModal = ref(false)
+const showOptionDetail = ref(false)
+const canManageVote = ref(true)
+const selectedOptionTypeKey = ref<string | null>(null)
+const selectedParentId = ref<number | null>(null)
+const selectedOptionId = ref<number | null>(null)
 
 // Modal state for dynamic actions
-const currentActionKey = ref<string | null>(null);
-const currentActionData = ref<unknown>(null);
-const currentActionComponent = ref<Component | null>(null);
-const showActionComponent = ref(false);
+const currentActionKey = ref<string | null>(null)
+const currentActionData = ref<unknown>(null)
+const currentActionComponent = ref<Component | null>(null)
+const showActionComponent = ref(false)
 
 // Refs to dynamic layout components
-const currentFamilyLayoutRef = ref<InstanceType<
-  typeof FamilyLayoutVote
-> | null>(null);
+const currentFamilyLayoutRef = ref<InstanceType<typeof FamilyLayoutVote> | null>(null)
 
 // Cache for dynamically imported components
-const modalComponentCache = new Map<string, Component>();
+const modalComponentCache = new Map<string, Component>()
 
 // Computed
-const isReadOnly = computed(() => route.name === "publicInquiry");
+const isReadOnly = computed(() => route.name === 'publicInquiry')
 
 // Target type - this component is for options
-const targetType = computed(() => "option" as const);
+const targetType = computed(() => 'option' as const)
 
 // App settings for layout components
-const appSettings = computed(() => sessionStore.appSettings);
+const appSettings = computed(() => sessionStore.appSettings)
 
 // Layout component registry
 const layoutComponents: Record<string, Component> = {
@@ -326,376 +271,360 @@ const layoutComponents: Record<string, Component> = {
   timeline: markRaw(FamilyLayoutTimeline),
   vote: markRaw(FamilyLayoutVote),
   default: markRaw(FamilyLayoutCards),
-};
+}
 
 // Helper methods using the imported functions
-const getFamilyIconHelper = (familyKey: string) =>
-  getFamilyIconComponent(familyKey);
-const getFamilyColorHelper = (familyKey: string) =>
-  importedGetFamilyColor(familyKey);
+const getFamilyIconHelper = (familyKey: string) => getFamilyIconComponent(familyKey)
+const getFamilyColorHelper = (familyKey: string) => importedGetFamilyColor(familyKey)
 const getOptionTypeIconHelper = (optionTypeKey: string) =>
-  getOptionTypeIconComponent(optionTypeKey, allOptionTypes.value);
+  getOptionTypeIconComponent(optionTypeKey, allOptionTypes.value)
 
 // Check if the vote family has an active engine
 const hasActiveEngineForActiveFamily = computed(() => {
-  if (activeFamilyData.value?.key !== "vote") return true;
-  const engines = engineStore.engines;
-  return engines.length > 0;
-});
+  if (activeFamilyData.value?.key !== 'vote') return true
+  const engines = engineStore.engines
+  return engines.length > 0
+})
 
-const unifiedItems = computed<Item[]>(() =>
-  toItems(familyItems.value as (Option | Inquiry)[]),
-);
+const unifiedItems = computed<Item[]>(() => toItems(familyItems.value as (Option | Inquiry)[]))
 
 // Check if we should show create option buttons based on family features
 const showCreateOptionButtons = computed(() => {
-  const family = activeFamilyData.value;
-  if (!family) return false;
-  const allowCreation = true;
+  const family = activeFamilyData.value
+  if (!family) return false
+  const allowCreation = true
 
   // For vote family, additionally check if there's an active engine
-  if (family.key === "vote") {
-    return (
-      allowCreation &&
-      hasActiveEngineForActiveFamily.value &&
-      inquiryStore.permissions.edit
-    );
+  if (family.key === 'vote') {
+    return allowCreation && hasActiveEngineForActiveFamily.value && inquiryStore.permissions.edit
   }
 
-  return allowCreation;
-});
+  return allowCreation
+})
 
 const getActionIcon = (icon: string | Component): Component => {
-  if (typeof icon === "string") {
-    return InquiryOptionIcons[icon] || InquiryOptionIcons.File;
+  if (typeof icon === 'string') {
+    return InquiryOptionIcons[icon] || InquiryOptionIcons.File
   }
-  return icon;
-};
+  return icon
+}
 
 const loadActionComponent = async (
   familyKey: string,
-  actionKey: string,
+  actionKey: string
 ): Promise<Component | null> => {
-  const cacheKey = `${familyKey}-${actionKey}`;
+  const cacheKey = `${familyKey}-${actionKey}`
 
   if (modalComponentCache.has(cacheKey)) {
-    return modalComponentCache.get(cacheKey)!;
+    return modalComponentCache.get(cacheKey)!
   }
 
   try {
-    let component: Component | null = null;
+    let component: Component | null = null
 
     // For vote family, always use ActionVue.vue
-    if (familyKey === "vote") {
-      const module = await import(`./Actions/ActionVote.vue`);
-      component = markRaw(module.default || module);
+    if (familyKey === 'vote') {
+      const module = await import(`./Actions/ActionVote.vue`)
+      component = markRaw(module.default || module)
     }
     // For structure family, use ActionStructure.vue
-    else if (familyKey === "structure") {
-      const module = await import(`./Actions/ActionStructure.vue`);
-      component = markRaw(module.default || module);
-    } else if (familyKey === "proposal") {
-      const module = await import(`./Actions/ActionProposal.vue`);
-      component = markRaw(module.default || module);
+    else if (familyKey === 'structure') {
+      const module = await import(`./Actions/ActionStructure.vue`)
+      component = markRaw(module.default || module)
+    } else if (familyKey === 'proposal') {
+      const module = await import(`./Actions/ActionProposal.vue`)
+      component = markRaw(module.default || module)
     }
     // For other families, try to load individual action modals
     else {
       const componentName = `${actionKey
-        .split("_")
+        .split('_')
         .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join("")}Modal`;
+        .join('')}Modal`
 
-      const module = await import(`./Actions/${componentName}.vue`);
-      component = markRaw(module.default || module);
+      const module = await import(`./Actions/${componentName}.vue`)
+      component = markRaw(module.default || module)
     }
 
     if (component) {
-      modalComponentCache.set(cacheKey, component);
-      return component;
+      modalComponentCache.set(cacheKey, component)
+      return component
     }
 
-    return null;
+    return null
   } catch (error) {
     console.error(
       `Failed to load action component for family "${familyKey}" action "${actionKey}":`,
-      error,
-    );
-    return null;
+      error
+    )
+    return null
   }
-};
+}
 
 const handleFamilyAction = async (action: Action) => {
-  const familyKey = activeFamilyData.value?.key;
+  const familyKey = activeFamilyData.value?.key
 
   if (!familyKey) {
-    console.warn("No active family found");
-    return;
+    console.warn('No active family found')
+    return
   }
 
-  const actionComponent = await loadActionComponent(familyKey, action.key);
+  const actionComponent = await loadActionComponent(familyKey, action.key)
 
   if (actionComponent) {
-    currentActionComponent.value = actionComponent;
-    currentActionKey.value = action.key;
-    currentActionData.value = action.data || {};
-    showActionComponent.value = true;
-    return;
+    currentActionComponent.value = actionComponent
+    currentActionKey.value = action.key
+    currentActionData.value = action.data || {}
+    showActionComponent.value = true
+    return
   }
 
   if (action.handler) {
-    await action.handler(action.data);
-    return;
+    await action.handler(action.data)
+    return
   }
 
-  console.warn(`No handler or component defined for action: ${action.key}`);
-};
+  console.warn(`No handler or component defined for action: ${action.key}`)
+}
 
 const closeActionComponent = () => {
-  showActionComponent.value = false;
-  currentActionComponent.value = null;
-  currentActionKey.value = null;
-  currentActionData.value = null;
-};
+  showActionComponent.value = false
+  currentActionComponent.value = null
+  currentActionKey.value = null
+  currentActionData.value = null
+}
 
 const handleActionCompleted = (result: unknown) => {
   if (result?.refreshOptions) {
-    optionsStore.load(inquiryStore.id);
+    optionsStore.load(inquiryStore.id)
   }
-  closeActionComponent();
-};
+  closeActionComponent()
+}
 
 // Computed for families and options
 const allInquiryTypes = computed<InquiryType[]>(
-  () => sessionStore.appSettings?.inquiryTypeTab || [],
-);
+  () => sessionStore.appSettings?.inquiryTypeTab || []
+)
 
 const allOptionTypes = computed<OptionType[]>(
-  () => sessionStore.appSettings?.inquiryOptionTypeTab || [],
-);
+  () => sessionStore.appSettings?.inquiryOptionTypeTab || []
+)
 
 const familiesWithOptions = computed(() => {
-  const inquiryTypeKey = inquiryStore.type;
+  const inquiryTypeKey = inquiryStore.type
 
-  if (
-    !inquiryTypeKey ||
-    !allInquiryTypes.value?.length ||
-    !allOptionTypes.value?.length
-  ) {
-    return [];
+  if (!inquiryTypeKey || !allInquiryTypes.value?.length || !allOptionTypes.value?.length) {
+    return []
   }
 
   const families = getFamiliesWithOptionTypes(
     inquiryTypeKey,
     allInquiryTypes.value,
-    allOptionTypes.value,
-  );
+    allOptionTypes.value
+  )
 
   return families.map((family) => ({
     ...family,
-    name: t("agora", family.name),
-    label: t("agora", family.label),
-    description: t("agora", family.description),
+    name: t('agora', family.name),
+    label: t('agora', family.label),
+    description: t('agora', family.description),
     layout_ux: family.layout_ux || getLayoutForFamily(family.key),
     isOfficial: family.isOfficial || false,
     features: family.features || {},
-  }));
-});
+  }))
+})
 
 // Handle vote-specific actions
 const handleConfigureEngine = () => {
   // console.log('Configure voting engine')
-};
+}
 
 const handleAddToVote = () => {
   // console.log('Add options to vote')
-};
+}
 
 const activeFamilyData = computed(() => {
-  if (!activeFamily.value) return null;
-  return familiesWithOptions.value.find((f) => f.key === activeFamily.value);
-});
+  if (!activeFamily.value) return null
+  return familiesWithOptions.value.find((f) => f.key === activeFamily.value)
+})
 
 const currentFamilyLayout = computed(() => {
-  if (!activeFamilyData.value) return layoutComponents.default;
-  const layoutKey = activeFamilyData.value.layout_ux || "default";
-  return layoutComponents[layoutKey] || layoutComponents.default;
-});
+  if (!activeFamilyData.value) return layoutComponents.default
+  const layoutKey = activeFamilyData.value.layout_ux || 'default'
+  return layoutComponents[layoutKey] || layoutComponents.default
+})
 
 // Use helper for family counts
 const familyCounts = computed(() =>
-  getOptionsCountByFamily(optionsStore.options, allOptionTypes.value),
-);
+  getOptionsCountByFamily(optionsStore.options, allOptionTypes.value)
+)
 
 /**
  * Get all items (options) that belong to the current inquiry
  * and match the active family's option types
  */
 const familyItems = computed(() => {
-  if (!activeFamilyData.value) return [];
+  if (!activeFamilyData.value) return []
 
   // For option-only layouts (cards, consensus, paired, tree) - use filtered options
-  const optionOnlyFamilies = ["cards", "consensus_flow:", "paired", "tree"];
+  const optionOnlyFamilies = ['cards', 'consensus_flow:', 'paired', 'tree']
   if (optionOnlyFamilies.includes(activeFamilyData.value.key)) {
     return getFamilyOptionsByTarget(
       optionsStore.options,
       allOptionTypes.value,
       activeFamilyData.value.key,
-      inquiryStore.id,
-    );
+      inquiryStore.id
+    )
   }
 
   // For generic layouts (vote, kanban, timeline) - use all options for this inquiry
-  return optionsStore.getOptionsByTargetId(inquiryStore.id);
-});
+  return optionsStore.getOptionsByTargetId(inquiryStore.id)
+})
 
 /**
  * Get all option types that belong to the current family
  * (from the full option types tab, not filtered by inquiry)
  */
 const familyOptionTypes = computed(() => {
-  if (!activeFamilyData.value) return [];
+  if (!activeFamilyData.value) return []
 
-  const familyKey = activeFamilyData.value.key || "debate";
+  const familyKey = activeFamilyData.value.key || 'debate'
 
   // Get ALL option types for this family from the full option types list
-  return getOptionTypesForFamily(familyKey, allOptionTypes.value);
-});
+  return getOptionTypesForFamily(familyKey, allOptionTypes.value)
+})
 
 const setActiveFamily = (familyKey: string) => {
-  activeFamily.value = familyKey;
-};
+  activeFamily.value = familyKey
+}
 
 const openAddOptionModal = (optionTypeKey: string, parentId?: number) => {
-  if (isReadOnly.value) return;
-  if (!showCreateOptionButtons.value) return;
+  if (isReadOnly.value) return
+  if (!showCreateOptionButtons.value) return
 
   if (!optionTypeKey) {
-    console.error("Cannot open add option modal: optionTypeKey is undefined");
-    return;
+    console.error('Cannot open add option modal: optionTypeKey is undefined')
+    return
   }
-  selectedOptionTypeKey.value = optionTypeKey;
-  selectedParentId.value = parentId || null;
-  showAddOptionModal.value = true;
-};
+  selectedOptionTypeKey.value = optionTypeKey
+  selectedParentId.value = parentId || null
+  showAddOptionModal.value = true
+}
 
 const closeAddOptionModal = () => {
-  showAddOptionModal.value = false;
-  selectedOptionTypeKey.value = null;
-  selectedParentId.value = null;
-};
+  showAddOptionModal.value = false
+  selectedOptionTypeKey.value = null
+  selectedParentId.value = null
+}
 
 const openOptionDetail = (option: Item | Option) => {
-  if (isReadOnly.value) return;
+  if (isReadOnly.value) return
 
   // Only options open the detail modal here; inquiries have their own flow.
-  const kind = (option as any).kind;
-  if (kind && kind !== "option") {
-    return;
+  const kind = (option as any).kind
+  if (kind && kind !== 'option') {
+    return
   }
 
-  selectedOptionId.value = option.id;
-  showOptionDetail.value = true;
-};
+  selectedOptionId.value = option.id
+  showOptionDetail.value = true
+}
 
 const closeOptionDetail = () => {
-  showOptionDetail.value = false;
-  selectedOptionId.value = null;
-};
+  showOptionDetail.value = false
+  selectedOptionId.value = null
+}
 
 // Use helper for checking option type family
 const handleOptionCreated = async (newOption: Option) => {
-  optionsStore.options.push(newOption);
-  closeAddOptionModal();
+  optionsStore.options.push(newOption)
+  closeAddOptionModal()
 
   // Use helper to check if option belongs to vote family
-  if (isOptionTypeInFamily(newOption.type, "vote", allOptionTypes.value)) {
-    const activeEngine = engineStore.getCurrentEngine();
+  if (isOptionTypeInFamily(newOption.type, 'vote', allOptionTypes.value)) {
+    const activeEngine = engineStore.getCurrentEngine()
     if (activeEngine && !activeEngine.target_ids.includes(newOption.id)) {
-      const newTargetIds = [...activeEngine.target_ids, newOption.id];
+      const newTargetIds = [...activeEngine.target_ids, newOption.id]
       await engineStore.updateEngine(activeEngine.id, {
         target_ids: newTargetIds,
-      });
+      })
     }
   }
-};
+}
 
 const handleOptionUpdated = (updatedOption: Option) => {
-  const index = optionsStore.options.findIndex(
-    (opt) => opt.id === updatedOption.id,
-  );
+  const index = optionsStore.options.findIndex((opt) => opt.id === updatedOption.id)
   if (index >= 0) {
-    optionsStore.options[index] = updatedOption;
+    optionsStore.options[index] = updatedOption
   }
-};
+}
 
 const handleOptionDeleted = (deletedOptionId: number) => {
-  const index = optionsStore.options.findIndex(
-    (opt) => opt.id === deletedOptionId,
-  );
+  const index = optionsStore.options.findIndex((opt) => opt.id === deletedOptionId)
   if (index >= 0) {
-    optionsStore.options.splice(index, 1);
+    optionsStore.options.splice(index, 1)
   }
-  closeOptionDetail();
-};
+  closeOptionDetail()
+}
 
 // Event handlers for generic layouts (kanban, timeline, vote)
 const handleItemsUpdated = () => {
-  optionsStore.load(inquiryStore.id);
-};
+  optionsStore.load(inquiryStore.id)
+}
 
 const handleItemDeleted = (itemId: number) => {
-  const index = optionsStore.options.findIndex((opt) => opt.id === itemId);
+  const index = optionsStore.options.findIndex((opt) => opt.id === itemId)
   if (index >= 0) {
-    optionsStore.options.splice(index, 1);
+    optionsStore.options.splice(index, 1)
   }
-};
+}
 
 const handleRemoveFromTimeline = (itemId: number, updatedLayouts: string[]) => {
-  const option = optionsStore.options.find((opt) => opt.id === itemId);
+  const option = optionsStore.options.find((opt) => opt.id === itemId)
   if (option) {
     option.miscFields = {
       ...option.miscFields,
       force_layouts: updatedLayouts,
-    };
+    }
     // Update the option in the store
-    const index = optionsStore.options.findIndex((opt) => opt.id === itemId);
+    const index = optionsStore.options.findIndex((opt) => opt.id === itemId)
     if (index >= 0) {
-      optionsStore.options[index] = option;
+      optionsStore.options[index] = option
     }
   }
-};
+}
 
 const handleEventDrop = (eventData: unknown) => {
   // Handle event drop in timeline
-  console.log("Event dropped:", eventData);
-};
+  console.log('Event dropped:', eventData)
+}
 
 const handleDateSelect = (dateInfo: unknown) => {
   // Handle date selection in timeline
-  console.log("Date selected:", dateInfo);
-};
+  console.log('Date selected:', dateInfo)
+}
 
 const handleEventReceive = (eventInfo: unknown) => {
   // Handle event receive in timeline
-  console.log("Event received:", eventInfo);
-};
+  console.log('Event received:', eventInfo)
+}
 
 // Initialize
 onMounted(() => {
   if (familiesWithOptions.value.length > 0) {
-    activeFamily.value = familiesWithOptions.value[0].key;
+    activeFamily.value = familiesWithOptions.value[0].key
   }
-});
+})
 
 watch(
   () => inquiryStore.type,
   () => {
-    activeFamily.value = "";
+    activeFamily.value = ''
     if (familiesWithOptions.value.length > 0) {
-      activeFamily.value = familiesWithOptions.value[0].key;
+      activeFamily.value = familiesWithOptions.value[0].key
     }
-  },
-);
+  }
+)
 </script>
 
 <style scoped lang="scss">

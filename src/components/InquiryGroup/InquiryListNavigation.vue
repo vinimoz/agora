@@ -6,7 +6,7 @@
 <template>
   <div class="inquiry-navigation-list">
     <div class="nav-header">
-      <span class="nav-title">{{ t("agora", "Items") }}</span>
+      <span class="nav-title">{{ t('agora', 'Items') }}</span>
       <span class="nav-count">{{ props.inquiries.length }}</span>
     </div>
     <div class="nav-list">
@@ -17,10 +17,7 @@
         @click="handleClick(inquiry)"
       >
         <div class="nav-item-icon">
-          <component
-            :is="getTypeIcon(inquiry.type)"
-            :size="16"
-          />
+          <component :is="getTypeIcon(inquiry.type)" :size="16" />
         </div>
         <div class="nav-item-content">
           <span class="nav-item-title">{{ inquiry.title }}</span>
@@ -28,10 +25,7 @@
             {{ inquiry.owner?.displayName || inquiry.ownedGroup }}
           </span>
         </div>
-        <span
-          v-if="inquiry.status?.countComments"
-          class="nav-item-badge"
-        >
+        <span v-if="inquiry.status?.countComments" class="nav-item-badge">
           {{ inquiry.status.countComments }}
         </span>
       </div>
@@ -40,29 +34,29 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "@nextcloud/l10n";
-import { getInquiryTypeData } from "../../helpers/modules/InquiryHelper";
-import { useSessionStore } from "../../stores/session";
-import type { Inquiry } from "../../Types";
+import { t } from '@nextcloud/l10n'
+import { getInquiryTypeData } from '../../helpers/modules/InquiryHelper'
+import { useSessionStore } from '../../stores/session'
+import type { Inquiry } from '../../Types'
 
 const props = defineProps<{
-  inquiries: Inquiry[];
-}>();
+  inquiries: Inquiry[]
+}>()
 
 const emit = defineEmits<{
-  click: [inquiry: Inquiry];
-}>();
+  click: [inquiry: Inquiry]
+}>()
 
-const sessionStore = useSessionStore();
+const sessionStore = useSessionStore()
 
 function getTypeIcon(type: string) {
-  const types = sessionStore.appSettings?.inquiryTypeTab || [];
-  const data = getInquiryTypeData(type, types);
-  return data?.icon || "div";
+  const types = sessionStore.appSettings?.inquiryTypeTab || []
+  const data = getInquiryTypeData(type, types)
+  return data?.icon || 'div'
 }
 
 function handleClick(inquiry: Inquiry) {
-  emit("click", inquiry);
+  emit('click', inquiry)
 }
 </script>
 

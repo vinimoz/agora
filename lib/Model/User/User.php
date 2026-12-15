@@ -73,13 +73,11 @@ class User extends UserBase
 	    if ($this->getIsInGroup(self::GROUP_MODERATOR))    { $roles[] = 'moderator'; }
 	    if ($this->getIsInGroup(self::GROUP_OFFICIAL))     { $roles[] = 'official'; }
 	    if ($this->getIsInGroup(self::GROUP_GROUP_EDITOR)) { $roles[] = 'groupEditor'; }
-	    if ($this->getIsInGroup(self::GROUP_LEGISLATIVE))  { $roles[] = 'legislative'; }
 	    return $roles;
     }
 
     public function isModerator(): bool   { return in_array('moderator',   $this->getRoles(), true); }
     public function isOfficial(): bool    { return in_array('official',    $this->getRoles(), true); }
-    public function isLegislative(): bool { return in_array('legislative', $this->getRoles(), true); }
     public function isGroupEditor(): bool { return in_array('groupEditor', $this->getRoles(), true); }
 
 

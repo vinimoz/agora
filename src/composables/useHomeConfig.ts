@@ -3,17 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { computed } from "vue";
-import { useSessionStore } from "../stores/session";
-import { getHomeTemplate } from "./homeDefaults";
-import {
-  ORGANIZATION_TYPES,
-  type OrganizationType,
-} from "../Types/experience.types";
-import type { HomeConfig, HomeConfigData } from "../Types/appSettings.types.ts";
+import { computed } from 'vue'
+import { useSessionStore } from '../stores/session'
+import { getHomeTemplate } from './homeDefaults'
+import { ORGANIZATION_TYPES, type OrganizationType } from '../Types/experience.types'
+import type { HomeConfig, HomeConfigData } from '../Types/appSettings.types.ts'
 
 export function useHomeConfig() {
-  const session = useSessionStore();
+  const session = useSessionStore()
 
   /**
    * Active organization type, sourced from session.appSettings.organization.type.
@@ -21,20 +18,15 @@ export function useHomeConfig() {
    * before the DB-backed home config lands) or when the value is invalid.
    */
   const organizationType = computed<OrganizationType>(() => {
-    const candidate = session.appSettings?.organizationType;
-    if (
-      candidate &&
-      (ORGANIZATION_TYPES as readonly string[]).includes(candidate)
-    ) {
-      return candidate as OrganizationType;
+    const candidate = session.appSettings?.organizationType
+    if (candidate && (ORGANIZATION_TYPES as readonly string[]).includes(candidate)) {
+      return candidate as OrganizationType
     }
-    return "municipality";
-  });
+    return 'municipality'
+  })
 
   /** The selected template — useful for admin previews ("what would a university see?") */
-  const template = computed<HomeConfig>(() =>
-    getHomeTemplate(organizationType.value),
-  );
+  const template = computed<HomeConfig>(() => getHomeTemplate(organizationType.value))
 
   /**
    * Final merged config, resolution order:
@@ -54,9 +46,9 @@ export function useHomeConfig() {
   const config = computed<HomeConfig>(() => {
     // `AppSettings.home` is typed as `HomeConfig` for backwards compatibility,
     // but at runtime the server returns a `HomeConfigData` blob.
-    const override = session.appSettings?.home as HomeConfigData | undefined;
-    const tpl = template.value;
-    if (!override) return tpl;
+    const override = session.appSettings?.home as HomeConfigData | undefined
+    const tpl = template.value
+    if (!override) return tpl
 
     return {
       sections: override.sections ?? tpl.sections,
@@ -67,17 +59,18 @@ export function useHomeConfig() {
       // leaking into the returned HomeConfig.
       hero: {
         ...tpl.hero,
-	entityName:    override.hero?.entityName    ?? tpl.hero.entityName,
-  tagline:       override.hero?.tagline       ?? tpl.hero.tagline,
-  title:         override.hero?.title         ?? tpl.hero.title,
-  subtitle:      override.hero?.subtitle      ?? tpl.hero.subtitle,
-  showWeather:   override.hero?.showWeather   ?? tpl.hero.showWeather,
-  weather:       override.hero?.weather       ?? tpl.hero.weather,
-  backgroundUrl: override.hero?.imageUrl      ?? tpl.hero.backgroundUrl,
+        entityName: override.hero?.entityName ?? tpl.hero.entityName,
+        tagline: override.hero?.tagline ?? tpl.hero.tagline,
+        title: override.hero?.title ?? tpl.hero.title,
+        subtitle: override.hero?.subtitle ?? tpl.hero.subtitle,
+        showWeather: override.hero?.showWeather ?? tpl.hero.showWeather,
+        weather: override.hero?.weather ?? tpl.hero.weather,
+        backgroundUrl: override.hero?.imageUrl ?? tpl.hero.backgroundUrl,
 
-	actions: override.hero?.actions !== undefined
-  	? override.hero.actions as HeroAction[]
-  	: tpl.hero.actions,
+        actions:
+          override.hero?.actions !== undefined
+            ? (override.hero.actions as HeroAction[])
+            : tpl.hero.actions,
       },
 
       // ── Promo ───────────────────────────────────────────────────────
@@ -89,10 +82,7 @@ export function useHomeConfig() {
         // HomeConfigData: `cta: {label?, url?}` → HomeConfig: `cta: string`
         cta: override.promo?.cta?.label ?? tpl.promo.cta,
         // HomeConfigData: `image` (filename) or `imageUrl` (resolved URL)
-        imageUrl:
-          override.promo?.imageUrl ??
-          override.promo?.image ??
-          tpl.promo.imageUrl,
+        imageUrl: override.promo?.imageUrl ?? override.promo?.image ?? tpl.promo.imageUrl,
       },
 
       // ── Relevance ───────────────────────────────────────────────────
@@ -111,8 +101,8 @@ export function useHomeConfig() {
         ...tpl.sectionLabels,
         ...override.sectionLabels,
       },
-    };
-  });
+    }
+  })
 
-  return { config, template, organizationType };
+  return { config, template, organizationType }
 }

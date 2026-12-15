@@ -1,60 +1,31 @@
-/** * SPDX-FileCopyrightText: 2026 Nextcloud contributors *
-SPDX-License-Identifier: AGPL-3.0-or-later */
+/** * SPDX-FileCopyrightText: 2026 Nextcloud contributors * SPDX-License-Identifier:
+AGPL-3.0-or-later */
 
 <template>
   <div class="book-display">
-    <div
-      v-if="inquiry"
-      class="book-container"
-    >
+    <div v-if="inquiry" class="book-container">
       <!-- Reading progress -->
-      <div
-        class="reading-progress"
-        :style="{ width: readingProgress + '%' }"
-      />
+      <div class="reading-progress" :style="{ width: readingProgress + '%' }" />
 
       <!-- Navigation breadcrumb -->
       <div class="book-navigation">
-        <button
-          class="nav-btn"
-          @click="goBack"
-        >
-          <component
-            :is="Icons.ArrowLeft"
-            :size="18"
-          />
-          <span>{{ t("agora", "Back") }}</span>
+        <button class="nav-btn" @click="goBack">
+          <component :is="Icons.ArrowLeft" :size="18" />
+          <span>{{ t('agora', 'Back') }}</span>
         </button>
 
         <div class="book-location">
           <span v-if="parentGroup">{{ parentGroup.name }}</span>
-          <span
-            v-if="parentGroup"
-            class="separator"
-          >/</span>
+          <span v-if="parentGroup" class="separator">/</span>
           <span class="current">{{ inquiry.title }}</span>
         </div>
 
         <div class="book-actions">
-          <button
-            class="action-btn"
-            :title="t('agora', 'Fullscreen')"
-            @click="toggleFullscreen"
-          >
-            <component
-              :is="Icons.Fullscreen"
-              :size="18"
-            />
+          <button class="action-btn" :title="t('agora', 'Fullscreen')" @click="toggleFullscreen">
+            <component :is="Icons.Fullscreen" :size="18" />
           </button>
-          <button
-            class="action-btn"
-            :title="t('agora', 'Table of Contents')"
-            @click="toggleTOC"
-          >
-            <component
-              :is="Icons.Menu"
-              :size="18"
-            />
+          <button class="action-btn" :title="t('agora', 'Table of Contents')" @click="toggleTOC">
+            <component :is="Icons.Menu" :size="18" />
           </button>
         </div>
       </div>
@@ -81,26 +52,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
         </article>
 
         <!-- Page navigation -->
-        <div
-          v-if="sortedInquiries.length > 1"
-          class="book-pagination"
-        >
+        <div v-if="sortedInquiries.length > 1" class="book-pagination">
           <button
             class="page-btn"
             :disabled="!prevInquiry"
             @click="prevInquiry && navigateTo(prevInquiry.id)"
           >
-            <component
-              :is="Icons.ArrowLeft"
-              :size="16"
-            />
-            <span
-              v-if="prevInquiry"
-              class="page-title"
-            >
+            <component :is="Icons.ArrowLeft" :size="16" />
+            <span v-if="prevInquiry" class="page-title">
               {{ prevInquiry.title }}
             </span>
-            <span v-else>{{ t("agora", "Previous") }}</span>
+            <span v-else>{{ t('agora', 'Previous') }}</span>
           </button>
 
           <span class="page-indicator">
@@ -112,37 +74,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
             :disabled="!nextInquiry"
             @click="nextInquiry && navigateTo(nextInquiry.id)"
           >
-            <span
-              v-if="nextInquiry"
-              class="page-title"
-            >
+            <span v-if="nextInquiry" class="page-title">
               {{ nextInquiry.title }}
             </span>
-            <span v-else>{{ t("agora", "Next") }}</span>
-            <component
-              :is="Icons.ArrowRight"
-              :size="16"
-            />
+            <span v-else>{{ t('agora', 'Next') }}</span>
+            <component :is="Icons.ArrowRight" :size="16" />
           </button>
         </div>
       </div>
 
       <!-- Table of Contents sidebar -->
       <transition name="toc-slide">
-        <div
-          v-if="showTOC"
-          class="book-toc"
-        >
+        <div v-if="showTOC" class="book-toc">
           <div class="toc-header">
-            <h4>{{ t("agora", "Contents") }}</h4>
-            <button
-              class="close-btn"
-              @click="showTOC = false"
-            >
-              <component
-                :is="Icons.Close"
-                :size="16"
-              />
+            <h4>{{ t('agora', 'Contents') }}</h4>
+            <button class="close-btn" @click="showTOC = false">
+              <component :is="Icons.Close" :size="16" />
             </button>
           </div>
           <div class="toc-items">
@@ -154,11 +101,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
               @click="navigateTo(item.id)"
             >
               <span class="toc-index">{{ idx + 1 }}</span>
-              <component
-                :is="getTocIcon(item)"
-                :size="14"
-                class="toc-icon"
-              />
+              <component :is="getTocIcon(item)" :size="14" class="toc-icon" />
               <span class="toc-title">{{ item.title }}</span>
             </div>
           </div>
@@ -166,89 +109,75 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
       </transition>
     </div>
 
-    <div
-      v-else
-      class="empty-state"
-    >
-      <component
-        :is="Icons.BookOpen"
-        :size="48"
-        class="empty-icon"
-      />
-      <h3>{{ t("agora", "Nothing selected") }}</h3>
+    <div v-else class="empty-state">
+      <component :is="Icons.BookOpen" :size="48" class="empty-icon" />
+      <h3>{{ t('agora', 'Nothing selected') }}</h3>
       <p>
-        {{
-          t(
-            "agora",
-            "Select an item from the table of contents to read it like a book",
-          )
-        }}
+        {{ t('agora', 'Select an item from the table of contents to read it like a book') }}
       </p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, type Component } from "vue";
-import { t } from "@nextcloud/l10n";
-import { InquiryGeneralIcons as Icons } from "../../utils/icons";
-import InquiryRichHTML from "./InquiryRichHTML.vue";
-import type { Item, Inquiry, InquiryGroup } from "../../Types";
+import { ref, computed, type Component } from 'vue'
+import { t } from '@nextcloud/l10n'
+import { InquiryGeneralIcons as Icons } from '../../utils/icons'
+import InquiryRichHTML from './InquiryRichHTML.vue'
+import type { Item, Inquiry, InquiryGroup } from '../../Types'
 
 interface Props {
-  inquiry: Inquiry | null;
-  inquiries?: Inquiry[];
-  groups?: InquiryGroup[];
-  parentGroup?: InquiryGroup | null;
+  inquiry: Inquiry | null
+  inquiries?: Inquiry[]
+  groups?: InquiryGroup[]
+  parentGroup?: InquiryGroup | null
 }
 
-const props = defineProps<Props>();
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
-  navigate: [inquiryId: number];
-  back: [];
-}>();
+  navigate: [inquiryId: number]
+  back: []
+}>()
 
-const showTOC = ref(false);
-const isFullscreen = ref(false);
+const showTOC = ref(false)
+const isFullscreen = ref(false)
 
 // Flat, ordered list of inquiries used for prev/next & progress.
 const sortedInquiries = computed<Inquiry[]>(() => {
-  const list = props.inquiries?.filter(Boolean) ?? [];
-  return [...list].sort((a, b) => (a.title || "").localeCompare(b.title || ""));
-});
+  const list = props.inquiries?.filter(Boolean) ?? []
+  return [...list].sort((a, b) => (a.title || '').localeCompare(b.title || ''))
+})
 
 const currentIndex = computed(() =>
-  sortedInquiries.value.findIndex((i) => i.id === props.inquiry?.id),
-);
+  sortedInquiries.value.findIndex((i) => i.id === props.inquiry?.id)
+)
 
 const prevInquiry = computed<Inquiry | null>(() => {
-  const i = currentIndex.value;
-  return i > 0 ? sortedInquiries.value[i - 1] : null;
-});
+  const i = currentIndex.value
+  return i > 0 ? sortedInquiries.value[i - 1] : null
+})
 
 const nextInquiry = computed<Inquiry | null>(() => {
-  const i = currentIndex.value;
-  return i >= 0 && i < sortedInquiries.value.length - 1
-    ? sortedInquiries.value[i + 1]
-    : null;
-});
+  const i = currentIndex.value
+  return i >= 0 && i < sortedInquiries.value.length - 1 ? sortedInquiries.value[i + 1] : null
+})
 
 const readingProgress = computed(() => {
-  const total = sortedInquiries.value.length;
-  if (total <= 1) return 100;
-  return Math.round(((currentIndex.value + 1) / total) * 100);
-});
+  const total = sortedInquiries.value.length
+  if (total <= 1) return 100
+  return Math.round(((currentIndex.value + 1) / total) * 100)
+})
 
 // Simple flat TOC — groups no longer complicate navigation.
 const tableOfContents = computed(() => {
   return sortedInquiries.value.map((inq) => ({
     id: inq.id,
     title: inq.title,
-    type: "inquiry",
+    type: 'inquiry',
     icon: getInquiryIcon(inq),
-  }));
-});
+  }))
+})
 
 function getInquiryIcon(inquiry: Inquiry): Component {
   const iconMap: Record<string, Component> = {
@@ -261,40 +190,40 @@ function getInquiryIcon(inquiry: Inquiry): Component {
     meeting: Icons.Users,
     document: Icons.Document,
     proposal: Icons.Scale,
-  };
-  return iconMap[inquiry.type?.toLowerCase()] || Icons.File;
+  }
+  return iconMap[inquiry.type?.toLowerCase()] || Icons.File
 }
 
 function getTocIcon(item: Item): Component {
-  return item.icon || Icons.File;
+  return item.icon || Icons.File
 }
 
 function navigateTo(id: number | string) {
-  if (typeof id === "number") {
-    emit("navigate", id);
-    showTOC.value = false;
+  if (typeof id === 'number') {
+    emit('navigate', id)
+    showTOC.value = false
   }
 }
 
 function goBack() {
-  emit("back");
+  emit('back')
 }
 
 function toggleFullscreen() {
-  isFullscreen.value = !isFullscreen.value;
+  isFullscreen.value = !isFullscreen.value
   if (isFullscreen.value) {
-    document.documentElement.requestFullscreen?.();
+    document.documentElement.requestFullscreen?.()
   } else {
-    document.exitFullscreen?.();
+    document.exitFullscreen?.()
   }
 }
 
 function toggleTOC() {
-  showTOC.value = !showTOC.value;
+  showTOC.value = !showTOC.value
 }
 
 function handleInquiryClick(inquiry: Inquiry) {
-  emit("navigate", inquiry.id);
+  emit('navigate', inquiry.id)
 }
 </script>
 
@@ -452,7 +381,7 @@ function handleInquiryClick(inquiry: Inquiry) {
   :deep(p),
   :deep(li),
   :deep(blockquote) {
-    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
     font-size: 17px;
     line-height: 1.75;
     color: var(--color-main-text);

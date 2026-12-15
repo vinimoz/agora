@@ -4,18 +4,14 @@
 -->
 
 <script setup lang="ts">
-import ActivityItem from "./ActivityItem.vue";
-import { useActivityStore } from "../../stores/activity.ts";
+import ActivityItem from './ActivityItem.vue'
+import { useActivityStore } from '../../stores/activity.ts'
 
-const activityStore = useActivityStore();
+const activityStore = useActivityStore()
 </script>
 
 <template>
-  <TransitionGroup
-    name="list"
-    class="activities"
-    tag="ul"
-  >
+  <TransitionGroup name="list" class="activities" tag="ul">
     <ActivityItem
       v-for="item in activityStore.getActivitiesForInquiry"
       :key="item.activity_id"

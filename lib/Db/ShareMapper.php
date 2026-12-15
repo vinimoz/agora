@@ -59,6 +59,24 @@ class ShareMapper extends QBMapper
 
         return $this->findEntities($qb);
     }
+
+public function findByInquiryAndUserSimple(int $inquiryId, string $userId): ?Share
+{
+    $qb = $this->db->getQueryBuilder();
+    $qb->select('*')
+        ->from($this->getTableName())
+        ->where($qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
+        ->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+        ->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+        ->setMaxResults(1);
+
+    try {
+        return $this->findEntity($qb);
+    } catch (\OCP\AppFramework\Db\DoesNotExistException) {
+        return null;
+    }
+}
+
     /**
      * @throws       \OCP\AppFramework\Db\DoesNotExistException if not found
      * @return       Share[]

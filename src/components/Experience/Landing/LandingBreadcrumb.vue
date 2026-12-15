@@ -3,49 +3,36 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-  <nav
-    class="landing-breadcrumb"
-    :aria-label="t('agora', 'Breadcrumb')"
-  >
-    <button
-      type="button"
-      class="crumb crumb--home"
-      @click="goHome"
-    >
-      <component
-        :is="Icons.Home"
-        :size="14"
-      />
-      <span>{{ t("agora", "Home") }}</span>
+  <nav class="landing-breadcrumb" :aria-label="t('agora', 'Breadcrumb')">
+    <button type="button" class="crumb crumb--home" @click="goHome">
+      <component :is="Icons.Home" :size="14" />
+      <span>{{ t('agora', 'Home') }}</span>
     </button>
 
     <template v-if="label">
-      <span
-        class="crumb-separator"
-        aria-hidden="true"
-      >›</span>
+      <span class="crumb-separator" aria-hidden="true">›</span>
       <span class="crumb crumb--current">{{ label }}</span>
     </template>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { useRouter } from "vue-router";
-import { t } from "@nextcloud/l10n";
-import { InquiryGeneralIcons as Icons } from "../../../utils/icons";
+import { useRouter } from 'vue-router'
+import { t } from '@nextcloud/l10n'
+import { InquiryGeneralIcons as Icons } from '../../../utils/icons'
 
 defineProps<{
   /**
    * Human-readable label of the current landing section.
    * Leave empty to show only the Home button.
    */
-  label?: string;
-}>();
+  label?: string
+}>()
 
-const router = useRouter();
+const router = useRouter()
 
 function goHome() {
-  router.push({ name: "home" });
+  router.push({ name: 'home' })
 }
 </script>
 

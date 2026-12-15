@@ -5,24 +5,18 @@
 
 <template>
   <div class="tree-item">
-    <div
-      class="tree-node"
-      :style="'margin-left: ' + level * 20 + 'px'"
-    >
+    <div class="tree-node" :style="'margin-left: ' + level * 20 + 'px'">
       <span class="tree-label">{{ item.name }}</span>
       <div class="tree-actions">
         <NcButton @click="editItem">
-          {{ t("agora", "Edit") }}
+          {{ t('agora', 'Edit') }}
         </NcButton>
         <NcButton @click="deleteItem">
-          {{ t("agora", "Delete") }}
+          {{ t('agora', 'Delete') }}
         </NcButton>
       </div>
     </div>
-    <div
-      v-if="children.length > 0"
-      class="tree-children"
-    >
+    <div v-if="children.length > 0" class="tree-children">
       <TreeItem
         v-for="child in children"
         :key="child.id"
@@ -38,20 +32,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcButton from "@nextcloud/vue/components/NcButton";
+import { computed } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
 
 type Item = {
-  id: number;
-  name: string;
-  children?: Item[];
-};
+  id: number
+  name: string
+  children?: Item[]
+}
 
 const props = defineProps({
   item: {
     type: Object as Item,
-    default: () => ({ id: 0, name: "" }),
+    default: () => ({ id: 0, name: '' }),
   },
   items: {
     type: Array as Item[],
@@ -63,23 +57,21 @@ const props = defineProps({
   },
   type: {
     type: String,
-    default: "default",
+    default: 'default',
   },
-});
+})
 
-const emit = defineEmits(["edit", "delete"]);
+const emit = defineEmits(['edit', 'delete'])
 
-const children = computed(() =>
-  props.items.filter((i) => i.parentId === props.item.id),
-);
+const children = computed(() => props.items.filter((i) => i.parentId === props.item.id))
 
 const editItem = () => {
-  emit("edit", props.item, props.type);
-};
+  emit('edit', props.item, props.type)
+}
 
 const deleteItem = () => {
-  emit("delete", props.item.id, props.type);
-};
+  emit('delete', props.item.id, props.type)
+}
 </script>
 
 <style scoped>

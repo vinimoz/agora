@@ -27,6 +27,38 @@ class UserRelationMapper extends QBMapper
 	}
 
 	/**
+ * Fetch a single user relation entity, so callers can read metadata
+ * (e.g. participationLevel bitmask).
+ *
+ * @return UserRelation|null null when no matching row exists
+ */
+public function findByTargetAndUser(
+    string $targetType,
+    int $targetId,
+    string $userId,
+    string $relationType,
+): ?UserRelation {
+    $qb = $this->db->getQueryBuilder();
+    $qb->select('*')
+        ->from(UserRelation::TABLE)
+        ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+        ->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)))
+        ->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+        ->andWhere($qb->expr()->eq('relation_type', $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR)))
+        ->setMaxResults(1);
+
+    $result = $qb->executeQuery();
+    $rows   = $result->fetchAll();
+    $result->closeCursor();
+
+    if (empty($rows)) {
+        return null;
+    }
+
+    return UserRelation::fromRow($rows[0]);
+}
+
+	/**
 	 * Get all user IDs for a specific target with a specific relation type
 	 * 
 	 * @return string[] List of user IDs
@@ -141,7 +173,7 @@ class UserRelationMapper extends QBMapper
 	 * @param array|null $metadata Optional metadata to store
 	 * @return int Number of inserted relations
 	 */
-	public function setUsersForTarget(string $targetType, int $targetId, string $relationType, array $userIds, ?array $metadata = null): int
+	public function setUsersForTarget(string $targetType, int $targetId, string $relationType, array $userIds, ?array $metadata = null, ?array $levels = null,): int
 	{
 		$this->deleteUsersForTarget($targetType, $targetId, $relationType);
 
@@ -151,12 +183,13 @@ class UserRelationMapper extends QBMapper
 
 		$inserted = 0;
 		$now = time();
+		$levels ??= [];
 
 		foreach ($userIds as $userId) {
 			if (empty($userId)) {
 				continue;
 			}
-
+			$level = (int) ($levels[$userId] ?? 0);
 			$qb = $this->db->getQueryBuilder();
 			$qb->insert(UserRelation::TABLE)
 				->values([
@@ -165,6 +198,7 @@ class UserRelationMapper extends QBMapper
 					'relation_type' => $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR),
 					'user_id' => $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR),
 					'created_at' => $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT),
+					 'participation_level' => $qb->createNamedParameter($level, IQueryBuilder::PARAM_INT),
 					'metadata' => $qb->createNamedParameter(
 						$metadata !== null ? json_encode($metadata, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
 						IQueryBuilder::PARAM_STR
@@ -256,6 +290,32 @@ class UserRelationMapper extends QBMapper
 	}
 
 	/**
+	 * Level map for participation rows of a target: userId => level.
+	 * Only returns rows whose participation_level > 0.
+	 *
+	 * @return array<string,int>
+	 */
+	public function getParticipationLevelsByTarget(string $targetType, int $targetId, string $relationType = UserRelation::RELATION_PARTICIPATION): array
+	{
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('user_id', 'participation_level')
+     ->from(UserRelation::TABLE)
+     ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)))
+     ->andWhere($qb->expr()->eq('relation_type', $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR)));
+
+		$result = $qb->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+
+		$levels = [];
+		foreach ($rows as $row) {
+			$levels[(string) $row['user_id']] = (int) $row['participation_level'];
+		}
+		return $levels;
+	}
+
+	/**
 	 * Add a single user relation
 	 * 
 	 * @param string $targetType Target type
@@ -265,7 +325,7 @@ class UserRelationMapper extends QBMapper
 	 * @param array|null $metadata Optional metadata
 	 * @return bool True if inserted, false if already exists or invalid
 	 */
-	public function addUserRelation(string $targetType, int $targetId, string $relationType, string $userId, ?array $metadata = null): bool
+	public function addUserRelation(string $targetType, int $targetId, string $relationType, string $userId, ?array $metadata = null, int $level = 0 ): bool
 	{
 		if (empty($userId) || $this->hasUserForTarget($targetType, $targetId, $relationType, $userId)) {
 			return false;
@@ -273,18 +333,19 @@ class UserRelationMapper extends QBMapper
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(UserRelation::TABLE)
-			->values([
-				'target_type' => $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR),
-				'target_id' => $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT),
-				'relation_type' => $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR),
-				'user_id' => $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR),
-				'created_at' => $qb->createNamedParameter(time(), IQueryBuilder::PARAM_INT),
-				'metadata' => $qb->createNamedParameter(
-					$metadata !== null ? json_encode($metadata, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
-					IQueryBuilder::PARAM_STR
-				),
-			])
-			->executeStatement();
+     ->values([
+	     'target_type' => $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR),
+	     'target_id' => $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT),
+	     'relation_type' => $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR),
+	     'user_id' => $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR),
+	     'created_at' => $qb->createNamedParameter(time(), IQueryBuilder::PARAM_INT),
+	     'participation_level' => $qb->createNamedParameter($level, IQueryBuilder::PARAM_INT),
+	     'metadata' => $qb->createNamedParameter(
+		     $metadata !== null ? json_encode($metadata, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
+		     IQueryBuilder::PARAM_STR
+	     ),
+     ])
+     ->executeStatement();
 
 		return true;
 	}
@@ -302,10 +363,10 @@ class UserRelationMapper extends QBMapper
 	{
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete(UserRelation::TABLE)
-			->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('relation_type', $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)));
+     ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)))
+     ->andWhere($qb->expr()->eq('relation_type', $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)));
 
 		return $qb->executeStatement();
 	}
@@ -321,9 +382,9 @@ class UserRelationMapper extends QBMapper
 	{
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('relation_type', 'user_id')
-			->from(UserRelation::TABLE)
-			->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)));
+     ->from(UserRelation::TABLE)
+     ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)));
 
 		$result = $qb->executeQuery();
 		$rows = $result->fetchAll();

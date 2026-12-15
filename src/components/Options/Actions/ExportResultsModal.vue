@@ -4,26 +4,18 @@
 -->
 
 <template>
-  <NcModal
-    :show="show"
-    size="normal"
-    @close="handleClose"
-  >
+  <NcModal :show="show" size="normal" @close="handleClose">
     <div class="modal-content">
       <div class="export-header">
-        <component
-          :is="InquiryGeneralIcons.Export"
-          :size="48"
-          class="header-icon"
-        />
-        <h2>{{ t("agora", "Export results") }}</h2>
+        <component :is="InquiryGeneralIcons.Export" :size="48" class="header-icon" />
+        <h2>{{ t('agora', 'Export results') }}</h2>
         <p>
-          {{ t("agora", "Export voting results in your preferred format") }}
+          {{ t('agora', 'Export voting results in your preferred format') }}
         </p>
       </div>
 
       <div class="form-group">
-        <label>{{ t("agora", "Export format") }}</label>
+        <label>{{ t('agora', 'Export format') }}</label>
         <NcSelect
           v-model="exportFormat"
           :options="exportFormats"
@@ -32,42 +24,26 @@
       </div>
 
       <div class="form-group">
-        <label>{{ t("agora", "Options") }}</label>
+        <label>{{ t('agora', 'Options') }}</label>
         <div class="checkbox-group">
-          <NcCheckboxRadioSwitch
-            v-model="includeMetadata"
-            type="switch"
-          >
-            {{ t("agora", "Include metadata") }}
+          <NcCheckboxRadioSwitch v-model="includeMetadata" type="switch">
+            {{ t('agora', 'Include metadata') }}
           </NcCheckboxRadioSwitch>
-          <NcCheckboxRadioSwitch
-            v-model="includeTimestamps"
-            type="switch"
-          >
-            {{ t("agora", "Include timestamps") }}
+          <NcCheckboxRadioSwitch v-model="includeTimestamps" type="switch">
+            {{ t('agora', 'Include timestamps') }}
           </NcCheckboxRadioSwitch>
         </div>
       </div>
 
       <div class="modal-actions">
-        <NcButton
-          type="tertiary"
-          @click="handleClose"
-        >
-          {{ t("agora", "Cancel") }}
+        <NcButton type="tertiary" @click="handleClose">
+          {{ t('agora', 'Cancel') }}
         </NcButton>
-        <NcButton
-          type="primary"
-          :loading="exporting"
-          @click="exportResults"
-        >
+        <NcButton type="primary" :loading="exporting" @click="exportResults">
           <template #icon>
-            <component
-              :is="InquiryGeneralIcons.Download"
-              :size="20"
-            />
+            <component :is="InquiryGeneralIcons.Download" :size="20" />
           </template>
-          {{ t("agora", "Export") }}
+          {{ t('agora', 'Export') }}
         </NcButton>
       </div>
     </div>
@@ -75,40 +51,40 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { t } from "@nextcloud/l10n";
-import { showSuccess, showError } from "@nextcloud/dialogs";
-import NcModal from "@nextcloud/vue/components/NcModal";
-import NcButton from "@nextcloud/vue/components/NcButton";
-import NcSelect from "@nextcloud/vue/components/NcSelect";
-import NcCheckboxRadioSwitch from "@nextcloud/vue/components/NcCheckboxRadioSwitch";
-import { InquiryGeneralIcons } from "../../../utils/icons.ts";
+import { ref } from 'vue'
+import { t } from '@nextcloud/l10n'
+import { showSuccess, showError } from '@nextcloud/dialogs'
+import NcModal from '@nextcloud/vue/components/NcModal'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import NcSelect from '@nextcloud/vue/components/NcSelect'
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
+import { InquiryGeneralIcons } from '../../../utils/icons.ts'
 
 interface Props {
-  show: boolean;
+  show: boolean
   // inquiryId: number
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const props = defineProps<Props>();
+const props = defineProps<Props>()
 const emit = defineEmits<{
-  close: [];
-  exported: [];
-}>();
+  close: []
+  exported: []
+}>()
 
-const exporting = ref(false);
-const exportFormat = ref("csv");
-const includeMetadata = ref(true);
-const includeTimestamps = ref(true);
+const exporting = ref(false)
+const exportFormat = ref('csv')
+const includeMetadata = ref(true)
+const includeTimestamps = ref(true)
 
 const exportFormats = [
-  { value: "csv", label: "CSV" },
-  { value: "json", label: "JSON" },
-  { value: "pdf", label: "PDF" },
-];
+  { value: 'csv', label: 'CSV' },
+  { value: 'json', label: 'JSON' },
+  { value: 'pdf', label: 'PDF' },
+]
 
 const exportResults = async () => {
-  exporting.value = true;
+  exporting.value = true
 
   try {
     // TODO: Call actual export API
@@ -120,26 +96,28 @@ const exportResults = async () => {
     // })
 
     // Simulate API call
-   // await new Promise(resolve => setTimeout(resolve, 1000))
-    
+    // await new Promise(resolve => setTimeout(resolve, 1000))
+
     // TRANSLATORS {format} is the export format in capitals, e.g. "CSV"
-    showInfo(t('agora', 'Exporting results as {format} is not available yet', { 
-      format: exportFormat.value.toUpperCase() 
-    }))
-    
+    showInfo(
+      t('agora', 'Exporting results as {format} is not available yet', {
+        format: exportFormat.value.toUpperCase(),
+      })
+    )
+
     emit('exported')
     handleClose()
   } catch (error) {
-    console.error("Export failed:", error);
-    showError(t("agora", "Failed to export results"));
+    console.error('Export failed:', error)
+    showError(t('agora', 'Failed to export results'))
   } finally {
-    exporting.value = false;
+    exporting.value = false
   }
-};
+}
 
 const handleClose = () => {
-  emit("close");
-};
+  emit('close')
+}
 </script>
 
 <style scoped lang="scss">

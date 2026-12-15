@@ -4,10 +4,7 @@
 -->
 
 <template>
-  <div
-    class="tree-branch"
-    :style="{ paddingLeft: `${depth * 20}px` }"
-  >
+  <div class="tree-branch" :style="{ paddingLeft: `${depth * 20}px` }">
     <!-- Node -->
     <div
       class="tree-node"
@@ -25,63 +22,37 @@
         class="toggle-btn"
         @click.stop="emit('toggle', node.id)"
       >
-        <component
-          :is="expanded ? Icons.ChevronDown : Icons.ChevronRight"
-          :size="16"
-        />
+        <component :is="expanded ? Icons.ChevronDown : Icons.ChevronRight" :size="16" />
       </button>
-      <span
-        v-else
-        class="toggle-placeholder"
-      />
+      <span v-else class="toggle-placeholder" />
 
       <!-- Icon -->
-      <div
-        class="node-icon"
-        :class="getTypeClass(node.type)"
-      >
-        <component
-          :is="getTypeIcon(node.type)"
-          :size="16"
-        />
+      <div class="node-icon" :class="getTypeClass(node.type)">
+        <component :is="getTypeIcon(node.type)" :size="16" />
       </div>
 
       <!-- Content -->
       <div class="node-content">
         <div class="node-title">
           {{ node.title }}
-          <span
-            v-if="node.status?.countComments"
-            class="comment-badge"
-          >
-            <component
-              :is="Icons.MessageSquare"
-              :size="12"
-            />
+          <span v-if="node.status?.countComments" class="comment-badge">
+            <component :is="Icons.MessageSquare" :size="12" />
             {{ node.status.countComments }}
           </span>
         </div>
-        <div
-          v-if="node.description"
-          class="node-description"
-        >
+        <div v-if="node.description" class="node-description">
           {{ truncateText(stripHtml(node.description), 80) }}
         </div>
         <div class="node-meta">
           <span class="node-type-label">{{ getTypeLabel(node.type) }}</span>
-          <span class="node-author">{{
-            node.owner?.displayName || node.ownedGroup
-          }}</span>
+          <span class="node-author">{{ node.owner?.displayName || node.ownedGroup }}</span>
           <span class="node-date">{{ formatTime(node.status?.created) }}</span>
         </div>
       </div>
     </div>
 
     <!-- Children -->
-    <div
-      v-if="expanded && node.children.length > 0"
-      class="tree-children"
-    >
+    <div v-if="expanded && node.children.length > 0" class="tree-children">
       <TreeBranch
         v-for="child in node.children"
         :key="child.id"
@@ -97,70 +68,70 @@
 </template>
 
 <script setup lang="ts">
-import { InquiryGeneralIcons as Icons } from "../../utils/icons";
-import { getInquiryTypeData } from "../../helpers/modules/InquiryHelper";
-import { useSessionStore } from "../../stores/session";
-import type { Inquiry } from "../../Types";
+import { InquiryGeneralIcons as Icons } from '../../utils/icons'
+import { getInquiryTypeData } from '../../helpers/modules/InquiryHelper'
+import { useSessionStore } from '../../stores/session'
+import type { Inquiry } from '../../Types'
 
 const props = defineProps<{
-  node: Inquiry & { children: Inquiry[] };
-  depth: number;
-  expanded: boolean;
-  selectedId: number | null;
-}>();
+  node: Inquiry & { children: Inquiry[] }
+  depth: number
+  expanded: boolean
+  selectedId: number | null
+}>()
 
 const emit = defineEmits<{
-  toggle: [id: number];
-  select: [node: Inquiry];
-}>();
+  toggle: [id: number]
+  select: [node: Inquiry]
+}>()
 
-const sessionStore = useSessionStore();
+const sessionStore = useSessionStore()
 
 function getTypeIcon(type: string) {
-  const types = sessionStore.appSettings?.inquiryTypeTab || [];
-  const data = getInquiryTypeData(type, types);
-  return data?.icon || Icons.FolderMultiple;
+  const types = sessionStore.appSettings?.inquiryTypeTab || []
+  const data = getInquiryTypeData(type, types)
+  return data?.icon || Icons.FolderMultiple
 }
 
 function getTypeLabel(type: string): string {
-  const types = sessionStore.appSettings?.inquiryTypeTab || [];
-  const data = getInquiryTypeData(type, types);
-  return data?.label || type || "Unknown";
+  const types = sessionStore.appSettings?.inquiryTypeTab || []
+  const data = getInquiryTypeData(type, types)
+  return data?.label || type || 'Unknown'
 }
 
 function getTypeClass(type: string): string {
-  return `type-${type?.toLowerCase() || "default"}`;
+  return `type-${type?.toLowerCase() || 'default'}`
 }
 
 function isChildExpanded(): boolean {
   // Children expansion state is managed by parent via expandedNodes Set
-  return false; // This will be overridden by the parent's expanded state
+  return false // This will be overridden by the parent's expanded state
 }
 
 function truncateText(text: string, max: number): string {
-  if (!text) return "";
-  if (text.length <= max) return text;
-  return `${text.substring(0, max)}…`;
+  if (!text) return ''
+  if (text.length <= max) return text
+  return `${text.substring(0, max)}…`
 }
 
 function stripHtml(html: string): string {
-  if (!html) return "";
-  const div = document.createElement("div");
-  div.innerHTML = html;
-  return div.textContent || div.innerText || "";
+  if (!html) return ''
+  const div = document.createElement('div')
+  div.innerHTML = html
+  return div.textContent || div.innerText || ''
 }
 
 function formatTime(timestamp?: number): string {
-  if (!timestamp) return "";
+  if (!timestamp) return ''
   try {
-    return new Date(timestamp * 1000).toLocaleDateString();
+    return new Date(timestamp * 1000).toLocaleDateString()
   } catch {
-    return "";
+    return ''
   }
 }
 
 function handleClick() {
-  emit("select", props.node);
+  emit('select', props.node)
 }
 </script>
 

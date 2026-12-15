@@ -4,57 +4,49 @@
 -->
 
 <script setup lang="ts">
-import { RouterLink } from "vue-router";
-import { computed } from "vue";
-import { DateTime } from "luxon";
-import { t } from "@nextcloud/l10n";
-import NcAvatar from "@nextcloud/vue/components/NcAvatar";
-import NcCounterBubble from "@nextcloud/vue/components/NcCounterBubble";
-import { SupportFeature } from "../Base/index.ts";
-import {
-  canComment,
-  canSupport,
-  createInquiryContext,
-} from "../../utils/permissions.ts";
-import NcPopover from "@nextcloud/vue/components/NcPopover";
-import {
-  InquiryGeneralIcons,
-  BadgeIcons,
-  StatusIcons,
-} from "../../utils/icons.ts";
+import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { DateTime } from 'luxon'
+import { t } from '@nextcloud/l10n'
+import NcAvatar from '@nextcloud/vue/components/NcAvatar'
+import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
+import { SupportFeature } from '../Base/index.ts'
+import { canComment, canSupport, createInquiryContext } from '../../utils/permissions.ts'
+import NcPopover from '@nextcloud/vue/components/NcPopover'
+import { InquiryGeneralIcons, BadgeIcons, StatusIcons } from '../../utils/icons.ts'
 
-import { type Inquiry } from "../../stores/inquiry";
-import { useSessionStore } from "../../stores/session.ts";
-import { getInquiryTypeData } from "../../helpers/modules/InquiryHelper.ts";
+import { type Inquiry } from '../../stores/inquiry'
+import { useSessionStore } from '../../stores/session.ts'
+import { getInquiryTypeData } from '../../helpers/modules/InquiryHelper.ts'
 
-const sessionStore = useSessionStore();
+const sessionStore = useSessionStore()
 
 interface Props {
-  inquiry: Inquiry;
-  featured?: boolean;
-  activeId?: number | null;
-  interactionAction?: string;
-  size?: "small" | "normal" | "large";
-  compact?: boolean;
-  noLink?: boolean;
-  gridView?: boolean;
+  inquiry: Inquiry
+  featured?: boolean
+  activeId?: number | null
+  interactionAction?: string
+  size?: 'small' | 'normal' | 'large'
+  compact?: boolean
+  noLink?: boolean
+  gridView?: boolean
   // showIcon?: boolean;
-  showCover?: boolean;
+  showCover?: boolean
   // showMeta?: boolean;
-  showAuthor?: boolean;
-  showDescription?: boolean;
-  showExpiry?: boolean;
-  showType?: boolean;
-  showStatus?: boolean;
-  showSupport?: boolean;
-  showComment?: boolean;
-  showParticipants?: boolean;
+  showAuthor?: boolean
+  showDescription?: boolean
+  showExpiry?: boolean
+  showType?: boolean
+  showStatus?: boolean
+  showSupport?: boolean
+  showComment?: boolean
+  showParticipants?: boolean
 }
 
 const {
   inquiry,
   noLink = false,
-  interactionAction = "open",
+  interactionAction = 'open',
   activeId = null,
   gridView = false,
   // showIcon = true,
@@ -66,223 +58,185 @@ const {
   showSupport = true,
   showParticipants = true,
   featured = false,
-  size = "normal",
+  size = 'normal',
   compact = false,
-} = defineProps<Props>();
+} = defineProps<Props>()
 
-const emit = defineEmits<{ click: [inquiry: Inquiry] }>();
+const emit = defineEmits<{ click: [inquiry: Inquiry] }>()
 
 function onCardClick(e: MouseEvent) {
   // Let action buttons / slot content handle their own clicks
   if (
-    (e.target as HTMLElement).closest(
-      ".actions, .compact-actions, button, [data-no-card-click]",
-    )
+    (e.target as HTMLElement).closest('.actions, .compact-actions, button, [data-no-card-click]')
   ) {
-    return;
+    return
   }
-  emit("click", inquiry);
+  emit('click', inquiry)
 }
 
 const isSelectOnly = computed(
-  () =>
-    interactionAction === "select" ||
-    (interactionAction === "navigate" && noLink),
-);
+  () => interactionAction === 'select' || (interactionAction === 'navigate' && noLink)
+)
 
 // Context for permissions
-const context = computed(() =>
-  createInquiryContext(inquiry, sessionStore.appSettings),
-);
+const context = computed(() => createInquiryContext(inquiry, sessionStore.appSettings))
 
 function htmlToFirstLine(html: string): string {
-  const tempDiv = document.createElement("div");
-  tempDiv.innerHTML = html;
+  const tempDiv = document.createElement('div')
+  tempDiv.innerHTML = html
 
-  let text = tempDiv.textContent || tempDiv.innerText || "";
+  let text = tempDiv.textContent || tempDiv.innerText || ''
 
-  text = text.replace(/\s+/g, " ").trim();
+  text = text.replace(/\s+/g, ' ').trim()
 
-  const firstLine = text.split(/\r?\n/)[0];
+  const firstLine = text.split(/\r?\n/)[0]
 
-  return firstLine;
+  return firstLine
 }
 
 const timeExpirationRelative = computed(() => {
   if (inquiry.configuration.expire) {
-    return DateTime.fromMillis(
-      inquiry.configuration.expire * 1000,
-    ).toRelative();
+    return DateTime.fromMillis(inquiry.configuration.expire * 1000).toRelative()
   }
-  return t("agora", "never");
-});
+  return t('agora', 'never')
+})
 
 const timeCreatedRelative = computed(
-  () =>
-    DateTime.fromMillis(inquiry.status.created * 1000).toRelative() as string,
-);
+  () => DateTime.fromMillis(inquiry.status.created * 1000).toRelative() as string
+)
 
 const safeDescription = computed(() => {
   if (inquiry.status.isArchived) {
-    return t("agora", "Archived {relativeTime}", {
-      relativeTime: DateTime.fromMillis(
-        inquiry.status.archivedDate * 1000,
-      ).toRelative() as string,
-    });
+    return t('agora', 'Archived {relativeTime}', {
+      relativeTime: DateTime.fromMillis(inquiry.status.archivedDate * 1000).toRelative() as string,
+    })
   }
 
-  return t("agora", "Started {relativeTime} from {ownerName}", {
+  return t('agora', 'Started {relativeTime} from {ownerName}', {
     ownerName: inquiry.owner.displayName,
     relativeTime: timeCreatedRelative.value,
-  });
-});
+  })
+})
 
 const formatDate = (timestamp: number) =>
-  DateTime.fromMillis(timestamp * 1000).toLocaleString(DateTime.DATE_SHORT);
+  DateTime.fromMillis(timestamp * 1000).toLocaleString(DateTime.DATE_SHORT)
 
-const formatVoteDate = (
-  dateString: string,
-  locale: string = navigator.language,
-) => {
-  if (!dateString) return "";
+const formatVoteDate = (dateString: string, locale: string = navigator.language) => {
+  if (!dateString) return ''
 
-  const cleaned = dateString.replace(/^"+|"+$/g, "");
+  const cleaned = dateString.replace(/^"+|"+$/g, '')
 
-  const date = new Date(cleaned);
+  const date = new Date(cleaned)
 
-  return date.toLocaleDateString(locale);
-};
+  return date.toLocaleDateString(locale)
+}
 
 const inquiryStatus = computed(
-  () => inquiry.status.inquiryStatus || inquiry.getInquiryStatus?.(inquiry.id),
-);
+  () => inquiry.status.inquiryStatus || inquiry.getInquiryStatus?.(inquiry.id)
+)
 
 const inquiryStatusIcon = computed(() => {
   const statusItem = sessionStore.appSettings.inquiryStatusTab.find(
-    (item) =>
-      item.inquiryType === inquiry.type &&
-      item.statusKey === inquiry.status.inquiryStatus,
-  );
+    (item) => item.inquiryType === inquiry.type && item.statusKey === inquiry.status.inquiryStatus
+  )
 
   if (!statusItem) {
-    return StatusIcons.Draft;
+    return StatusIcons.Draft
   }
 
-  return (
-    StatusIcons[statusItem.icon as keyof typeof StatusIcons] ||
-    StatusIcons.Draft
-  );
-});
+  return StatusIcons[statusItem.icon as keyof typeof StatusIcons] || StatusIcons.Draft
+})
 
 const inquiryStatusLabel = computed(() => {
   const statusItem = sessionStore.appSettings.inquiryStatusTab.find(
-    (item) =>
-      item.inquiryType === inquiry.type &&
-      item.statusKey === inquiry.status.inquiryStatus,
-  );
+    (item) => item.inquiryType === inquiry.type && item.statusKey === inquiry.status.inquiryStatus
+  )
 
   if (!statusItem) {
-    return t("agora", "Draft");
+    return t('agora', 'Draft')
   }
 
-  return statusItem.label || t("agora", "Draft");
-});
+  return statusItem.label || t('agora', 'Draft')
+})
 
 const inquiryStatusInfo = computed(() => {
   if (!inquiryStatus.value || !sessionStore.appSettings?.inquiryStatusTab) {
-    return null;
+    return null
   }
 
   return sessionStore.appSettings.inquiryStatusTab.find(
-    (status) => status.status_key === inquiryStatus.value,
-  );
-});
+    (status) => status.status_key === inquiryStatus.value
+  )
+})
 
 // Moderation status computed properties
-const moderationStatus = computed(
-  () => inquiry.status.moderationStatus || null,
-);
+const moderationStatus = computed(() => inquiry.status.moderationStatus || null)
 
-const isModerationRejected = computed(
-  () => moderationStatus.value === "rejected",
-);
-const isModerationPending = computed(
-  () => moderationStatus.value === "pending",
-);
+const isModerationRejected = computed(() => moderationStatus.value === 'rejected')
+const isModerationPending = computed(() => moderationStatus.value === 'pending')
 
 // Get moderation status icon
 const moderationStatusIcon = computed(() => {
-  if (isModerationRejected.value) return StatusIcons.Error;
-  if (isModerationPending.value) return StatusIcons.Warning;
-  return null;
-});
+  if (isModerationRejected.value) return StatusIcons.Error
+  if (isModerationPending.value) return StatusIcons.Warning
+  return null
+})
 
 // Get moderation status label
 const moderationStatusLabel = computed(() => {
-  if (isModerationRejected.value) return t("agora", "Rejected");
-  if (isModerationPending.value) return t("agora", "Pending Review");
-  return null;
-});
+  if (isModerationRejected.value) return t('agora', 'Rejected')
+  if (isModerationPending.value) return t('agora', 'Pending Review')
+  return null
+})
 
 // Get moderation status description
 const moderationStatusDescription = computed(() => {
   if (isModerationRejected.value) {
     return inquiry.status.moderationReason
-      ? t("agora", "Rejected: {reason}", {
+      ? t('agora', 'Rejected: {reason}', {
           reason: inquiry.status.moderationReason,
         })
-      : t("agora", "This inquiry has been rejected");
+      : t('agora', 'This inquiry has been rejected')
   }
   if (isModerationPending.value) {
-    return t("agora", "This inquiry is pending moderation review");
+    return t('agora', 'This inquiry is pending moderation review')
   }
-  return null;
-});
+  return null
+})
 
 // Check if we should show moderation banner
-const showModerationBanner = computed(
-  () => isModerationRejected.value || isModerationPending.value,
-);
+const showModerationBanner = computed(() => isModerationRejected.value || isModerationPending.value)
 
 // Get inquiry type data using helper
 const inquiryTypeData = computed(() =>
-  getInquiryTypeData(
-    inquiry.type,
-    sessionStore.appSettings.inquiryTypeTab || [],
-    inquiry.type,
-  ),
-);
+  getInquiryTypeData(inquiry.type, sessionStore.appSettings.inquiryTypeTab || [], inquiry.type)
+)
 
 // Image URL function
-function getNextcloudPreviewUrl(
-  fileId: number,
-  x = 1920,
-  y = 1080,
-  autoScale = true,
-) {
-  const baseUrl = window.location.origin;
-  return `${baseUrl}/index.php/core/preview?fileId=${fileId}&x=${x}&y=${y}&a=${autoScale ? 1 : 0}`;
+function getNextcloudPreviewUrl(fileId: number, x = 1920, y = 1080, autoScale = true) {
+  const baseUrl = window.location.origin
+  return `${baseUrl}/index.php/core/preview?fileId=${fileId}&x=${x}&y=${y}&a=${autoScale ? 1 : 0}`
 }
 
 const currentCoverUrl = computed(() => {
   if (inquiry.coverId) {
-    return getNextcloudPreviewUrl(inquiry.coverId);
+    return getNextcloudPreviewUrl(inquiry.coverId)
   }
-  return null;
-});
+  return null
+})
 
 // Description for grid mode
 const gridDescription = computed(() => {
   if (inquiry.description) {
-    return htmlToFirstLine(inquiry.description);
+    return htmlToFirstLine(inquiry.description)
   }
-  return t("agora", "No description provided");
-});
+  return t('agora', 'No description provided')
+})
 
 // Citizen inquiry features
 const hasVotePeriod = computed(
-  () => inquiry.miscFields?.support_start && inquiry.miscFields?.support_end,
-);
+  () => inquiry.miscFields?.support_start && inquiry.miscFields?.support_end
+)
 </script>
 
 <template>
@@ -300,41 +254,21 @@ const hasVotePeriod = computed(
   >
     <!-- List Mode -->
     <template v-if="!gridView">
-      <div
-        v-if="showType"
-        class="item__type"
-        :title="inquiryTypeData.label"
-      >
-        <component
-          :is="inquiryTypeData.icon"
-          :title="inquiryTypeData.label"
-        />
+      <div v-if="showType" class="item__type" :title="inquiryTypeData.label">
+        <component :is="inquiryTypeData.icon" :title="inquiryTypeData.label" />
         {{ inquiryTypeData.label }}
       </div>
 
-      <div
-        v-if="noLink"
-        class="item__title"
-        :class="{ closed: inquiry.status.isExpired }"
-      >
-        <div
-          class="title"
-          :title="inquiry.title"
-        >
+      <div v-if="noLink" class="item__title" :class="{ closed: inquiry.status.isExpired }">
+        <div class="title" :title="inquiry.title">
           {{ inquiry.title }}
         </div>
 
-        <div
-          v-if="showDescription"
-          class="description_line"
-        >
-          <component
-            :is="StatusIcons.Lock"
-            :size="16"
-          />
+        <div v-if="showDescription" class="description_line">
+          <component :is="StatusIcons.Lock" :size="16" />
           <div class="description">
             {{
-              t("agora", "No access to this inquiry of {ownerName}", {
+              t('agora', 'No access to this inquiry of {ownerName}', {
                 ownerName: inquiry.owner.displayName,
               })
             }}
@@ -385,19 +319,9 @@ const hasVotePeriod = computed(
       </div>
 
       <div class="badges">
-        <div
-          v-if="inquiry.parentId"
-          class="item__type"
-        >
-          <RouterLink
-            class="underline"
-            :to="`/inquiry/${inquiry.parentId}`"
-          >
-            <component
-              :is="StatusIcons.LinkIcon"
-              :size="20"
-              :title="`id:${inquiry.parentId}`"
-            />
+        <div v-if="inquiry.parentId" class="item__type">
+          <RouterLink class="underline" :to="`/inquiry/${inquiry.parentId}`">
+            <component :is="StatusIcons.LinkIcon" :size="20" :title="`id:${inquiry.parentId}`" />
           </RouterLink>
         </div>
 
@@ -420,11 +344,7 @@ const hasVotePeriod = computed(
             class="chip chip--status"
             :title="inquiryStatusLabel"
           >
-            <component
-              :is="inquiryStatusIcon"
-              :size="12"
-              class="icon"
-            />
+            <component :is="inquiryStatusIcon" :size="12" class="icon" />
             <span>{{ inquiryStatusLabel }}</span>
           </div>
         </div>
@@ -439,11 +359,7 @@ const hasVotePeriod = computed(
           }"
           :title="moderationStatusDescription"
         >
-          <component
-            :is="moderationStatusIcon"
-            :size="12"
-            class="icon"
-          />
+          <component :is="moderationStatusIcon" :size="12" class="icon" />
           <span>{{ moderationStatusLabel }}</span>
         </div>
 
@@ -456,21 +372,11 @@ const hasVotePeriod = computed(
             })
           "
         >
-          <component
-            :is="StatusIcons.ForumOutline"
-            :size="12"
-            class="icon"
-          />
-          <NcCounterBubble
-            :count="inquiry.status.countComments || 0"
-            :raw="true"
-          />
+          <component :is="StatusIcons.ForumOutline" :size="12" class="icon" />
+          <NcCounterBubble :count="inquiry.status.countComments || 0" :raw="true" />
         </div>
 
-        <div
-          v-if="showSupport && canSupport(context)"
-          class="chip chip--supports"
-        >
+        <div v-if="showSupport && canSupport(context)" class="chip chip--supports">
           <SupportFeature
             :key="inquiry.id + '-' + (inquiry.status?.countSupports ?? 0)"
             :item="inquiry"
@@ -491,15 +397,8 @@ const hasVotePeriod = computed(
             })
           "
         >
-          <component
-            :is="BadgeIcons.Participated"
-            :size="16"
-            class="icon"
-          />
-          <NcCounterBubble
-            :count="inquiry.status.countParticipants || 0"
-            :raw="true"
-          />
+          <component :is="BadgeIcons.Participated" :size="16" class="icon" />
+          <NcCounterBubble :count="inquiry.status.countParticipants || 0" :raw="true" />
         </div>
 
         <!-- User info section -->
@@ -531,11 +430,7 @@ const hasVotePeriod = computed(
           v-if="showExpiry && !hasVotePeriod && inquiry.configuration.expire"
           class="chip chip--expire"
         >
-          <component
-            :is="InquiryGeneralIcons.Expiration"
-            :size="12"
-            class="icon"
-          />
+          <component :is="InquiryGeneralIcons.Expiration" :size="12" class="icon" />
           <span class="chip-value">{{ timeExpirationRelative }}</span>
         </div>
       </div>
@@ -548,15 +443,9 @@ const hasVotePeriod = computed(
     <!-- Grid Mode -->
     <template v-else>
       <!-- Compact: minimal single-row card -->
-      <div
-        v-if="compact"
-        class="grid-card grid-card--compact"
-      >
+      <div v-if="compact" class="grid-card grid-card--compact">
         <div class="compact-body">
-          <NcPopover
-            placement="top"
-            :disabled="!inquiryTypeData.label && !inquiry.Description"
-          >
+          <NcPopover placement="top" :disabled="!inquiryTypeData.label && !inquiry.Description">
             <template #trigger>
               <RouterLink
                 v-if="!isSelectOnly && !noLink && !inquiry.status.isArchived"
@@ -565,15 +454,12 @@ const hasVotePeriod = computed(
               >
                 {{ inquiry.title }}
               </RouterLink>
-              <span
-                v-else
-                class="compact-title"
-              >{{ inquiry.title }}</span>
+              <span v-else class="compact-title">{{ inquiry.title }}</span>
             </template>
 
             <strong>{{ inquiryTypeData.label }}</strong>
             <template v-if="inquiry.description">
-              <br>
+              <br />
               <span>{{ gridDescription }}</span>
             </template>
           </NcPopover>
@@ -581,11 +467,7 @@ const hasVotePeriod = computed(
 
         <div class="compact-meta">
           <span
-            v-if="
-              showComment &&
-                canComment(context) &&
-                inquiry.status.countComments > 0
-            "
+            v-if="showComment && canComment(context) && inquiry.status.countComments > 0"
             class="compact-count"
             :title="
               t('agora', '{count} comments', {
@@ -593,11 +475,7 @@ const hasVotePeriod = computed(
               })
             "
           >
-            <component
-              :is="StatusIcons.ForumOutline"
-              :size="14"
-              class="icon"
-            />
+            <component :is="StatusIcons.ForumOutline" :size="14" class="icon" />
             <span>{{ inquiry.status.countComments || 0 }}</span>
           </span>
 
@@ -610,11 +488,7 @@ const hasVotePeriod = computed(
               })
             "
           >
-            <component
-              :is="StatusIcons.ThumbsUp"
-              :size="14"
-              class="icon"
-            />
+            <component :is="StatusIcons.ThumbsUp" :size="14" class="icon" />
             <span>{{ inquiry.status.countSupports || 0 }}</span>
           </span>
         </div>
@@ -634,18 +508,12 @@ const hasVotePeriod = computed(
           />
         </div>
 
-        <div
-          v-if="$slots.actions"
-          class="compact-actions"
-        >
+        <div v-if="$slots.actions" class="compact-actions">
           <slot name="actions" />
         </div>
       </div>
 
-      <div
-        v-else
-        class="grid-card"
-      >
+      <div v-else class="grid-card">
         <!-- Moderation Banner for Grid View -->
         <div
           v-if="showModerationBanner"
@@ -656,34 +524,17 @@ const hasVotePeriod = computed(
           }"
           :title="moderationStatusDescription"
         >
-          <component
-            :is="moderationStatusIcon"
-            :size="16"
-            class="icon"
-          />
+          <component :is="moderationStatusIcon" :size="16" class="icon" />
           <span>{{ moderationStatusLabel }}</span>
-          <span
-            v-if="isModerationRejected && inquiry.status.moderationReason"
-            class="reason"
-          >
+          <span v-if="isModerationRejected && inquiry.status.moderationReason" class="reason">
             {{ inquiry.status.moderationReason }}
           </span>
         </div>
 
         <!-- Cover Image with User Avatar + Expiration -->
-        <div
-          class="grid-cover-container"
-          :class="{ 'no-cover': !currentCoverUrl }"
-        >
-          <div
-            v-if="showCover && currentCoverUrl"
-            class="grid-cover"
-          >
-            <img
-              :src="currentCoverUrl"
-              :alt="inquiry.title"
-              class="cover-image"
-            >
+        <div class="grid-cover-container" :class="{ 'no-cover': !currentCoverUrl }">
+          <div v-if="showCover && currentCoverUrl" class="grid-cover">
+            <img :src="currentCoverUrl" :alt="inquiry.title" class="cover-image" />
           </div>
 
           <!-- User Avatar top left -->
@@ -717,20 +568,13 @@ const hasVotePeriod = computed(
               })
             "
           >
-            <component
-              :is="InquiryGeneralIcons.Expiration"
-              :size="14"
-              class="icon"
-            />
+            <component :is="InquiryGeneralIcons.Expiration" :size="14" class="icon" />
             <span>{{ timeExpirationRelative }}</span>
           </div>
         </div>
 
         <!-- Content -->
-        <div
-          class="grid-content"
-          :class="{ 'no-cover': !currentCoverUrl }"
-        >
+        <div class="grid-content" :class="{ 'no-cover': !currentCoverUrl }">
           <!-- Type + Title -->
           <div class="first-line">
             <div class="type-title">
@@ -756,10 +600,7 @@ const hasVotePeriod = computed(
                   {{ inquiry.title }}
                 </h3>
               </RouterLink>
-              <h3
-                v-else
-                class="grid-title"
-              >
+              <h3 v-else class="grid-title">
                 {{ inquiry.title }}
               </h3>
             </div>
@@ -769,10 +610,7 @@ const hasVotePeriod = computed(
           </div>
 
           <!-- Description -->
-          <div
-            v-if="showDescription"
-            class="description-line"
-          >
+          <div v-if="showDescription" class="description-line">
             <p class="grid-description">
               {{ gridDescription }}
             </p>
@@ -783,10 +621,7 @@ const hasVotePeriod = computed(
             <!-- Second Line: Parent Link + Participated + Comments + Supports -->
             <div class="second-line">
               <div class="left-items">
-                <div
-                  v-if="inquiry.parentId"
-                  class="meta-chip meta-chip--transparent parent-link"
-                >
+                <div v-if="inquiry.parentId" class="meta-chip meta-chip--transparent parent-link">
                   <RouterLink :to="`/inquiry/${inquiry.parentId}`">
                     <component
                       :is="StatusIcons.LinkIcon"
@@ -797,10 +632,7 @@ const hasVotePeriod = computed(
                 </div>
 
                 <div
-                  v-if="
-                    inquiry.type !== 'official' &&
-                      inquiry.status.countParticipants > 0
-                  "
+                  v-if="inquiry.type !== 'official' && inquiry.status.countParticipants > 0"
                   class="meta-chip meta-chip--participants"
                   :title="
                     t('agora', '{count} participants', {
@@ -808,15 +640,8 @@ const hasVotePeriod = computed(
                     })
                   "
                 >
-                  <component
-                    :is="BadgeIcons.Participated"
-                    :size="14"
-                    class="icon"
-                  />
-                  <NcCounterBubble
-                    :count="inquiry.status.countParticipants || 0"
-                    :raw="true"
-                  />
+                  <component :is="BadgeIcons.Participated" :size="14" class="icon" />
+                  <NcCounterBubble :count="inquiry.status.countParticipants || 0" :raw="true" />
                 </div>
               </div>
 
@@ -830,15 +655,8 @@ const hasVotePeriod = computed(
                     })
                   "
                 >
-                  <component
-                    :is="StatusIcons.ForumOutline"
-                    :size="14"
-                    class="icon"
-                  />
-                  <NcCounterBubble
-                    :count="inquiry.status.countComments || 0"
-                    :raw="true"
-                  />
+                  <component :is="StatusIcons.ForumOutline" :size="14" class="icon" />
+                  <NcCounterBubble :count="inquiry.status.countComments || 0" :raw="true" />
                 </div>
 
                 <SupportFeature
@@ -857,32 +675,17 @@ const hasVotePeriod = computed(
             <!-- Third Line: Dates or Vote Period -->
             <div class="third-line">
               <!-- Vote Period Boxes -->
-              <div
-                v-if="hasVotePeriod"
-                class="vote-period-container"
-              >
+              <div v-if="hasVotePeriod" class="vote-period-container">
                 <div class="vote-date-box start-date">
-                  <component
-                    :is="StatusIcons.Calendar"
-                    :size="12"
-                    class="icon"
-                  />
-                  <span class="vote-date-label">{{
-                    t("agora", "Start support:")
-                  }}</span>
+                  <component :is="StatusIcons.Calendar" :size="12" class="icon" />
+                  <span class="vote-date-label">{{ t('agora', 'Start support:') }}</span>
                   <span class="vote-date-value">{{
                     formatVoteDate(inquiry.miscFields.support_start)
                   }}</span>
                 </div>
                 <div class="vote-date-box end-date">
-                  <component
-                    :is="StatusIcons.Expiration"
-                    :size="12"
-                    class="icon"
-                  />
-                  <span class="vote-date-label">{{
-                    t("agora", "End support:")
-                  }}</span>
+                  <component :is="StatusIcons.Expiration" :size="12" class="icon" />
+                  <span class="vote-date-label">{{ t('agora', 'End support:') }}</span>
                   <span class="vote-date-value">{{
                     formatVoteDate(inquiry.miscFields.support_end)
                   }}</span>
@@ -904,14 +707,8 @@ const hasVotePeriod = computed(
                       })
                     "
                   >
-                    <component
-                      :is="StatusIcons.Updated"
-                      :size="12"
-                      class="icon"
-                    />
-                    <span>{{
-                      formatDate(inquiry.status.lastInteraction)
-                    }}</span>
+                    <component :is="StatusIcons.Updated" :size="12" class="icon" />
+                    <span>{{ formatDate(inquiry.status.lastInteraction) }}</span>
                   </div>
 
                   <div
@@ -922,11 +719,7 @@ const hasVotePeriod = computed(
                       })
                     "
                   >
-                    <component
-                      :is="StatusIcons.Calendar"
-                      :size="12"
-                      class="icon"
-                    />
+                    <component :is="StatusIcons.Calendar" :size="12" class="icon" />
                     <span>{{ formatDate(inquiry.status.created) }}</span>
                   </div>
                 </div>
@@ -941,7 +734,7 @@ const hasVotePeriod = computed(
 
 <style lang="scss" scoped>
 // Import color module for modern color functions
-@use "sass:color";
+@use 'sass:color';
 $chip-bg: #ffffff;
 $chip-border: var(--color-border);
 $chip-radius: 999px;

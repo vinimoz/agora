@@ -4,18 +4,18 @@
 -->
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcButton from "@nextcloud/vue/components/NcButton";
-import NcActions from "@nextcloud/vue/components/NcActions";
-import NcActionButton from "@nextcloud/vue/components/NcActionButton";
-import { showError, showSuccess } from "@nextcloud/dialogs";
-import { InquiryOptionIcons } from "../../utils/icons.ts";
-import ItemCard from "./ItemCard.vue";
-import AddItemToFamily from "../Modals/AddItemToFamily.vue";
-import { OptionsAPI, InquiriesAPI } from "../../Api/index.ts";
-import { useOptionsStore } from "../../stores/options";
-import { useInquiriesStore } from "../../stores/inquiries";
+import { computed, ref } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import NcActions from '@nextcloud/vue/components/NcActions'
+import NcActionButton from '@nextcloud/vue/components/NcActionButton'
+import { showError, showSuccess } from '@nextcloud/dialogs'
+import { InquiryOptionIcons } from '../../utils/icons.ts'
+import ItemCard from './ItemCard.vue'
+import AddItemToFamily from '../Modals/AddItemToFamily.vue'
+import { OptionsAPI, InquiriesAPI } from '../../Api/index.ts'
+import { useOptionsStore } from '../../stores/options'
+import { useInquiriesStore } from '../../stores/inquiries'
 import type {
   Item,
   InquiryOptionType,
@@ -26,49 +26,48 @@ import type {
   KanbanColumn,
   KanbanPermissions,
   FamilyStatus,
-} from "../../Types/index.ts";
+} from '../../Types/index.ts'
 
-import { getItemsForFamily } from "../../helpers/modules/itemHelpers";
+import { getItemsForFamily } from '../../helpers/modules/itemHelpers'
 
 const props = defineProps<{
-  items: Item[];
-  parentId: number;
-  targetType: "option" | "inquiry";
-  optionTypes: InquiryOptionType[];
-  familyOptionTypes?: InquiryOptionType[];
-  family?: OptionFamily | InquiryFamily | null;
-  familyKey?: string;
-  isReadonly?: boolean;
-  appSettings?: Record<string, unknown>;
-  statusField?: KanbanStatusField;
-  kanbanMode?: KanbanMode;
-  kanbanColumns?: KanbanColumn[];
-  kanbanPermissions?: Partial<KanbanPermissions>;
-  kanbanFilters?: { types?: string[]; families?: string[] };
-}>();
+  items: Item[]
+  parentId: number
+  targetType: 'option' | 'inquiry'
+  optionTypes: InquiryOptionType[]
+  familyOptionTypes?: InquiryOptionType[]
+  family?: OptionFamily | InquiryFamily | null
+  familyKey?: string
+  isReadonly?: boolean
+  appSettings?: Record<string, unknown>
+  statusField?: KanbanStatusField
+  kanbanMode?: KanbanMode
+  kanbanColumns?: KanbanColumn[]
+  kanbanPermissions?: Partial<KanbanPermissions>
+  kanbanFilters?: { types?: string[]; families?: string[] }
+}>()
 
 const emit = defineEmits<{
-  addOption: [optionType: string, parentId?: number];
-  addInquiry: [inquiryType: string, parentId?: number];
-  openDetail: [item: Item];
-  updateItems: [];
+  addOption: [optionType: string, parentId?: number]
+  addInquiry: [inquiryType: string, parentId?: number]
+  openDetail: [item: Item]
+  updateItems: []
   statusChange: [
     payload: {
-      itemId: number;
-      field: KanbanStatusField;
-      oldValue: string;
-      newValue: string;
-      mode: KanbanMode;
+      itemId: number
+      field: KanbanStatusField
+      oldValue: string
+      newValue: string
+      mode: KanbanMode
     },
-  ];
-}>();
+  ]
+}>()
 
-const showAddModal = ref(false);
-const draggingItemId = ref<number | null>(null);
+const showAddModal = ref(false)
+const draggingItemId = ref<number | null>(null)
 
-const optionsStore = useOptionsStore();
-const inquiriesStore = useInquiriesStore();
-
+const optionsStore = useOptionsStore()
+const inquiriesStore = useInquiriesStore()
 
 // ---------------------------------------------------------------------------
 // Status field resolution + guard
@@ -76,33 +75,30 @@ const inquiriesStore = useInquiriesStore();
 
 const resolvedStatusField = computed<KanbanStatusField>(() => {
   const requested =
-    props.statusField ??
-    (props.targetType === "option" ? "optionStatus" : "inquiryStatus");
+    props.statusField ?? (props.targetType === 'option' ? 'optionStatus' : 'inquiryStatus')
 
   // Options have no publication/moderation axis — coerce to optionStatus.
-  if (props.targetType === "option" && requested !== "optionStatus") {
-    console.warn(
-      `[kanban] statusField "${requested}" is invalid for options; using "optionStatus"`,
-    );
-    return "optionStatus";
+  if (props.targetType === 'option' && requested !== 'optionStatus') {
+    console.warn(`[kanban] statusField "${requested}" is invalid for options; using "optionStatus"`)
+    return 'optionStatus'
   }
-  return requested;
-});
+  return requested
+})
 
-const resolvedMode = computed<KanbanMode>(() => props.kanbanMode ?? "status");
+const resolvedMode = computed<KanbanMode>(() => props.kanbanMode ?? 'status')
 
 const boardPermissions = computed<KanbanPermissions>(() => ({
   view: true,
   move: !props.isReadonly,
-  changeStatus: !props.isReadonly && resolvedMode.value === "status",
+  changeStatus: !props.isReadonly && resolvedMode.value === 'status',
   ...props.kanbanPermissions,
-}));
+}))
 
 /** Per-item: can the *user* move this card? */
 function canMoveItem(item: Item): boolean {
-  if (!boardPermissions.value.move) return false;
-  if (resolvedMode.value === "organization") return true; // visual only
-  return item.raw?.permissions?.edit === true;
+  if (!boardPermissions.value.move) return false
+  if (resolvedMode.value === 'organization') return true // visual only
+  return item.raw?.permissions?.edit === true
 }
 
 // ---------------------------------------------------------------------------
@@ -110,296 +106,279 @@ function canMoveItem(item: Item): boolean {
 // ---------------------------------------------------------------------------
 
 const INQUIRY_GENERIC: KanbanColumn[] = [
-  { value: "draft", label: t("agora", "Draft"), color: "#949494" },
-  { value: "active", label: t("agora", "Active"), color: "#3498db" },
-  { value: "closed", label: t("agora", "Closed"), color: "#7f8c8d" },
-  { value: "rejected", label: t("agora", "Rejected"), color: "#e74c3c" },
-  { value: "archived", label: t("agora", "Archived"), color: "#95a5a6" },
-];
+  { value: 'draft', label: t('agora', 'Draft'), color: '#949494' },
+  { value: 'active', label: t('agora', 'Active'), color: '#3498db' },
+  { value: 'closed', label: t('agora', 'Closed'), color: '#7f8c8d' },
+  { value: 'rejected', label: t('agora', 'Rejected'), color: '#e74c3c' },
+  { value: 'archived', label: t('agora', 'Archived'), color: '#95a5a6' },
+]
 
 const OPTION_GENERIC: KanbanColumn[] = [
-  { value: "draft", label: t("agora", "Draft"), color: "#949494" },
-  { value: "active", label: t("agora", "Active"), color: "#3498db" },
-  { value: "closed", label: t("agora", "Closed"), color: "#7f8c8d" },
-  { value: "archived", label: t("agora", "Archived"), color: "#95a5a6" },
-];
+  { value: 'draft', label: t('agora', 'Draft'), color: '#949494' },
+  { value: 'active', label: t('agora', 'Active'), color: '#3498db' },
+  { value: 'closed', label: t('agora', 'Closed'), color: '#7f8c8d' },
+  { value: 'archived', label: t('agora', 'Archived'), color: '#95a5a6' },
+]
 
 const PUBLICATION_STATUSES: KanbanColumn[] = [
-  { value: "draft", label: t("agora", "Draft"), color: "#949494" },
-  { value: "pending", label: t("agora", "Pending"), color: "#f39c12" },
-  { value: "published", label: t("agora", "Published"), color: "#27ae60" },
-  { value: "archived", label: t("agora", "Archived"), color: "#7f8c8d" },
-  { value: "deleted", label: t("agora", "Deleted"), color: "#e74c3c" },
-];
+  { value: 'draft', label: t('agora', 'Draft'), color: '#949494' },
+  { value: 'pending', label: t('agora', 'Pending'), color: '#f39c12' },
+  { value: 'published', label: t('agora', 'Published'), color: '#27ae60' },
+  { value: 'archived', label: t('agora', 'Archived'), color: '#7f8c8d' },
+  { value: 'deleted', label: t('agora', 'Deleted'), color: '#e74c3c' },
+]
 
 const MODERATION_STATUSES: KanbanColumn[] = [
-  { value: "draft", label: t("agora", "Draft"), color: "#949494" },
-  { value: "pending", label: t("agora", "Pending"), color: "#f39c12" },
-  { value: "accepted", label: t("agora", "Accepted"), color: "#27ae60" },
-  { value: "rejected", label: t("agora", "Rejected"), color: "#e74c3c" },
-];
+  { value: 'draft', label: t('agora', 'Draft'), color: '#949494' },
+  { value: 'pending', label: t('agora', 'Pending'), color: '#f39c12' },
+  { value: 'accepted', label: t('agora', 'Accepted'), color: '#27ae60' },
+  { value: 'rejected', label: t('agora', 'Rejected'), color: '#e74c3c' },
+]
 
 const changeStatus = async (itemId: number, newStatus: string) => {
-  const item = kanbanItems.value.find((i) => i.id === itemId);
-  if (!item) return;
+  const item = kanbanItems.value.find((i) => i.id === itemId)
+  if (!item) return
 
-  const oldValue = getItemStatusValue(item);
-  if (oldValue === newStatus) return;
+  const oldValue = getItemStatusValue(item)
+  if (oldValue === newStatus) return
 
-  if (resolvedMode.value === "organization") {
-    emit("statusChange", {
+  if (resolvedMode.value === 'organization') {
+    emit('statusChange', {
       itemId,
       field: resolvedStatusField.value,
       oldValue,
       newValue: newStatus,
-      mode: "organization",
-    });
-    showSuccess(t("agora", "Card moved (visual only — status not changed)"));
-    return;
+      mode: 'organization',
+    })
+    showSuccess(t('agora', 'Card moved (visual only — status not changed)'))
+    return
   }
 
-  const field = resolvedStatusField.value;
+  const field = resolvedStatusField.value
 
   try {
-    if (field === "optionStatus") {
-      if (props.targetType !== "option") {
-        showError(
-          t("agora", "This board cannot change option status on items."),
-        );
-        return;
+    if (field === 'optionStatus') {
+      if (props.targetType !== 'option') {
+        showError(t('agora', 'This board cannot change option status on items.'))
+        return
       }
-      await OptionsAPI.setOptionStatus(itemId, newStatus);
+      await OptionsAPI.setOptionStatus(itemId, newStatus)
       // ← the missing piece: patch the plural store so reactivity fires
       optionsStore.$patch((state: any) => {
-        const opt = state.options.find((o: any) => o.id === itemId);
-        if (opt?.status) opt.status.optionStatus = newStatus;
-      });
-    } else if (field === "inquiryStatus") {
-      if (props.targetType !== "inquiry") {
-        showError(
-          t("agora", "This board cannot change inquiry status items."),
-        );
-        return;
+        const opt = state.options.find((o: any) => o.id === itemId)
+        if (opt?.status) opt.status.optionStatus = newStatus
+      })
+    } else if (field === 'inquiryStatus') {
+      if (props.targetType !== 'inquiry') {
+        showError(t('agora', 'This board cannot change inquiry status items.'))
+        return
       }
-      await InquiriesAPI.updateInquiryStatus(itemId, newStatus);
+      await InquiriesAPI.updateInquiryStatus(itemId, newStatus)
       inquiriesStore.$patch((state: any) => {
-        const inq = state.inquiries.find((i: any) => i.id === itemId);
-        if (inq?.status) inq.status.inquiryStatus = newStatus;
-      });
-    } else if (field === "moderationStatus") {
-      if (props.targetType !== "inquiry") {
-        showError(
-          t("agora", "This board cannot change moderation status on items."),
-        );
-        return;
+        const inq = state.inquiries.find((i: any) => i.id === itemId)
+        if (inq?.status) inq.status.inquiryStatus = newStatus
+      })
+    } else if (field === 'moderationStatus') {
+      if (props.targetType !== 'inquiry') {
+        showError(t('agora', 'This board cannot change moderation status on items.'))
+        return
       }
       // Requires moderation rights — check on the item
       if (!item.raw?.permissions?.edit) {
-        showError(
-          t("agora", "You do not have permission to moderate this item."),
-        );
-        return;
+        showError(t('agora', 'You do not have permission to moderate this item.'))
+        return
       }
-      await InquiriesAPI.updateModerationStatus(itemId, newStatus);
+      await InquiriesAPI.updateModerationStatus(itemId, newStatus)
       inquiriesStore.$patch((state: any) => {
-        const inq = state.inquiries.find((i: any) => i.id === itemId);
-        if (inq?.status) inq.status.moderationStatus = newStatus;
-      });
+        const inq = state.inquiries.find((i: any) => i.id === itemId)
+        if (inq?.status) inq.status.moderationStatus = newStatus
+      })
     } else {
-      showError(
-        t("agora", "Changing {field} is not yet supported.", { field }),
-      );
-      return;
+      showError(t('agora', 'Changing {field} is not yet supported.', { field }))
+      return
     }
 
-    emit("statusChange", {
+    emit('statusChange', {
       itemId,
       field,
       oldValue,
       newValue: newStatus,
-      mode: "status",
-    });
+      mode: 'status',
+    })
     showSuccess(
-      t("agora", "Item moved to {column}", {
+      t('agora', 'Item moved to {column}', {
         column: getStatusLabel(newStatus),
-      }),
-    );
-    emit("updateItems");
+      })
+    )
+    emit('updateItems')
   } catch (err) {
-    console.error("[kanban] status change failed", err);
-    showError(t("agora", "Item status could not be updated"));
+    console.error('[kanban] status change failed', err)
+    showError(t('agora', 'Item status could not be updated'))
   }
-};
+}
 
 /** Inquiry family statuses arrive as FamilyStatus[] (post type fix). */
 function normaliseFamilyStatuses(raw: unknown): KanbanColumn[] {
-  if (!Array.isArray(raw)) return [];
+  if (!Array.isArray(raw)) return []
   return raw
     .map((s): KanbanColumn | null => {
-      if (typeof s === "string") {
-        const idx = s.indexOf(":");
+      if (typeof s === 'string') {
+        const idx = s.indexOf(':')
         return idx >= 0
           ? { value: s.slice(0, idx), label: s.slice(idx + 1) }
-          : { value: s, label: s };
+          : { value: s, label: s }
       }
-      if (s && typeof s === "object" && "value" in s) {
-        const fs = s as FamilyStatus;
+      if (s && typeof s === 'object' && 'value' in s) {
+        const fs = s as FamilyStatus
         return {
           value: String(fs.value),
           label: String(fs.label ?? fs.value),
           color: fs.color,
-        };
+        }
       }
-      return null;
+      return null
     })
-    .filter((c): c is KanbanColumn => c !== null);
+    .filter((c): c is KanbanColumn => c !== null)
 }
 
 /** Option-type statuses arrive as "value:Label" strings (InitDbDefault). */
 function normaliseTypeStatuses(raw: string[] | undefined): KanbanColumn[] {
-  if (!Array.isArray(raw)) return [];
+  if (!Array.isArray(raw)) return []
   return raw.map((s) => {
-    const idx = s.indexOf(":");
+    const idx = s.indexOf(':')
     return idx >= 0
-      ? { value: s.slice(0, idx), label: t("agora", s.slice(idx + 1)) }
+      ? { value: s.slice(0, idx), label: t('agora', s.slice(idx + 1)) }
       : {
           value: s,
-          label: s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-        };
-  });
+          label: s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        }
+  })
 }
-
 
 const statusColumns = computed<KanbanColumn[]>(() => {
   // 1. Explicit override always wins
-  if (props.kanbanColumns?.length) return props.kanbanColumns;
+  if (props.kanbanColumns?.length) return props.kanbanColumns
 
-  const field = resolvedStatusField.value;
+  const field = resolvedStatusField.value
 
   // 2. Orthogonal inquiry axes
-  if (field === "publicationStatus") return PUBLICATION_STATUSES;
-  if (field === "moderationStatus") return MODERATION_STATUSES;
+  if (field === 'publicationStatus') return PUBLICATION_STATUSES
+  if (field === 'moderationStatus') return MODERATION_STATUSES
 
   // 3. Inquiry workflow — family.statuses → generic
-  if (field === "inquiryStatus") {
+  if (field === 'inquiryStatus') {
     const fromFamily = normaliseFamilyStatuses(
-      (props.family as InquiryFamily | null | undefined)?.statuses,
-    );
-    return fromFamily.length ? fromFamily : INQUIRY_GENERIC;
+      (props.family as InquiryFamily | null | undefined)?.statuses
+    )
+    return fromFamily.length ? fromFamily : INQUIRY_GENERIC
   }
 
   // 4. Option workflow — SINGLE type only, never aggregated, never family
-  if (field === "optionStatus") {
-    const typeFilter = props.kanbanFilters?.types;
+  if (field === 'optionStatus') {
+    const typeFilter = props.kanbanFilters?.types
     if (typeFilter?.length === 1) {
-      const typeInfo = props.optionTypes.find(
-        (t) => t.option_type === typeFilter[0],
-      );
-      const cols = normaliseTypeStatuses(typeInfo?.statuses);
-      if (cols.length) return cols;
+      const typeInfo = props.optionTypes.find((t) => t.option_type === typeFilter[0])
+      const cols = normaliseTypeStatuses(typeInfo?.statuses)
+      if (cols.length) return cols
     }
     // Mixed-type board → generic set
-    return OPTION_GENERIC;
+    return OPTION_GENERIC
   }
 
-  return INQUIRY_GENERIC;
-});
+  return INQUIRY_GENERIC
+})
 
-const columnCount = computed(() => Math.max(statusColumns.value.length, 1));
+const columnCount = computed(() => Math.max(statusColumns.value.length, 1))
 
 // ---------------------------------------------------------------------------
 // Item filtering
 // ---------------------------------------------------------------------------
 
 const effectiveFamilyKey = computed(() => {
-  if (props.familyKey) return props.familyKey;
-  if (props.targetType === "inquiry") {
-    return (
-      (props.family as InquiryFamily | null | undefined)?.family_type ?? ""
-    );
+  if (props.familyKey) return props.familyKey
+  if (props.targetType === 'inquiry') {
+    return (props.family as InquiryFamily | null | undefined)?.family_type ?? ''
   }
-  return (props.family as OptionFamily | null | undefined)?.family_type ?? "";
-});
+  return (props.family as OptionFamily | null | undefined)?.family_type ?? ''
+})
 
 const kanbanItems = computed<Item[]>(() => {
-  const key = effectiveFamilyKey.value;
+  const key = effectiveFamilyKey.value
 
   // Inquiries: family-specific filtering only
-  if (props.targetType === "inquiry") {
-    return key ? getItemsForFamily(props.items, key) : props.items;
+  if (props.targetType === 'inquiry') {
+    return key ? getItemsForFamily(props.items, key) : props.items
   }
 
   // Options: historical fallback when family yields nothing
-  let list = key ? getItemsForFamily(props.items, key) : props.items;
-  if (!list.length && props.items.length) list = props.items;
+  let list = key ? getItemsForFamily(props.items, key) : props.items
+  if (!list.length && props.items.length) list = props.items
 
-  const filters = props.kanbanFilters;
+  const filters = props.kanbanFilters
   if (filters?.types?.length) {
-    list = list.filter((i) => filters.types!.includes(i.type));
+    list = list.filter((i) => filters.types!.includes(i.type))
   }
   if (filters?.families?.length) {
-    list = list.filter((i) => filters.families!.includes(i.family));
+    list = list.filter((i) => filters.families!.includes(i.family))
   }
-  return list;
-});
+  return list
+})
 
 // ---------------------------------------------------------------------------
 // Status read (per field)
 // ---------------------------------------------------------------------------
 
 function getItemStatusValue(item: Item): string {
-  const s = item.raw?.status as Record<string, unknown> | undefined;
+  const s = item.raw?.status as Record<string, unknown> | undefined
   switch (resolvedStatusField.value) {
-    case "publicationStatus":
-      return typeof s?.publicationStatus === "string"
-        ? s.publicationStatus
-        : "";
-    case "moderationStatus":
-      return typeof s?.moderationStatus === "string" ? s.moderationStatus : "";
-    case "inquiryStatus":
-      return typeof s?.inquiryStatus === "string" ? s.inquiryStatus : "";
-    case "optionStatus":
-      return typeof s?.optionStatus === "string" ? s.optionStatus : "";
+    case 'publicationStatus':
+      return typeof s?.publicationStatus === 'string' ? s.publicationStatus : ''
+    case 'moderationStatus':
+      return typeof s?.moderationStatus === 'string' ? s.moderationStatus : ''
+    case 'inquiryStatus':
+      return typeof s?.inquiryStatus === 'string' ? s.inquiryStatus : ''
+    case 'optionStatus':
+      return typeof s?.optionStatus === 'string' ? s.optionStatus : ''
     default:
-      return item.statusKey ?? "";
+      return item.statusKey ?? ''
   }
 }
 
 const getItemsByStatus = (status: string): Item[] =>
-  kanbanItems.value.filter((i) => getItemStatusValue(i) === status);
+  kanbanItems.value.filter((i) => getItemStatusValue(i) === status)
 
 const getStatusLabel = (status: string): string =>
-  statusColumns.value.find((s) => s.value === status)?.label || status;
+  statusColumns.value.find((s) => s.value === status)?.label || status
 
 const getStatusColor = (status: string): string =>
-  statusColumns.value.find((s) => s.value === status)?.color || "#949494";
+  statusColumns.value.find((s) => s.value === status)?.color || '#949494'
 
 // ---------------------------------------------------------------------------
 // Orthogonal-axis badges
 // ---------------------------------------------------------------------------
 
 function badgesFor(item: Item): Array<{ value: string; label: string }> {
-  const s = item.raw?.status as Record<string, unknown> | undefined;
-  const field = resolvedStatusField.value;
-  const out: Array<{ value: string; label: string }> = [];
+  const s = item.raw?.status as Record<string, unknown> | undefined
+  const field = resolvedStatusField.value
+  const out: Array<{ value: string; label: string }> = []
 
   if (
-    props.targetType === "inquiry" &&
-    field !== "publicationStatus" &&
-    typeof s?.publicationStatus === "string" &&
+    props.targetType === 'inquiry' &&
+    field !== 'publicationStatus' &&
+    typeof s?.publicationStatus === 'string' &&
     s.publicationStatus
   ) {
-    out.push({ value: s.publicationStatus, label: s.publicationStatus });
+    out.push({ value: s.publicationStatus, label: s.publicationStatus })
   }
   if (
-    props.targetType === "inquiry" &&
-    field !== "moderationStatus" &&
-    typeof s?.moderationStatus === "string" &&
+    props.targetType === 'inquiry' &&
+    field !== 'moderationStatus' &&
+    typeof s?.moderationStatus === 'string' &&
     s.moderationStatus
   ) {
-    out.push({ value: s.moderationStatus, label: s.moderationStatus });
+    out.push({ value: s.moderationStatus, label: s.moderationStatus })
   }
-  return out;
+  return out
 }
 
 // ---------------------------------------------------------------------------
@@ -408,24 +387,24 @@ function badgesFor(item: Item): Array<{ value: string; label: string }> {
 
 function handleDragStart(e: DragEvent, item: Item) {
   if (!canMoveItem(item)) {
-    e.preventDefault();
-    return;
+    e.preventDefault()
+    return
   }
-  draggingItemId.value = item.id;
-  e.dataTransfer?.setData("text/plain", String(item.id));
-  if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+  draggingItemId.value = item.id
+  e.dataTransfer?.setData('text/plain', String(item.id))
+  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
 }
 
 function handleDragEnd() {
-  draggingItemId.value = null;
+  draggingItemId.value = null
 }
 
 async function handleDrop(e: DragEvent, newStatus: string) {
-  e.preventDefault();
-  if (!boardPermissions.value.move) return;
-  const raw = e.dataTransfer?.getData("text/plain");
-  if (!raw) return;
-  await changeStatus(Number.parseInt(raw, 10), newStatus);
+  e.preventDefault()
+  if (!boardPermissions.value.move) return
+  const raw = e.dataTransfer?.getData('text/plain')
+  if (!raw) return
+  await changeStatus(Number.parseInt(raw, 10), newStatus)
 }
 
 // ---------------------------------------------------------------------------
@@ -434,17 +413,11 @@ async function handleDrop(e: DragEvent, newStatus: string) {
 </script>
 
 <template>
-  <div
-    v-if="!boardPermissions.view"
-    class="kanban-layout kanban-forbidden"
-  >
-    <p>{{ t("agora", "You do not have access to this board.") }}</p>
+  <div v-if="!boardPermissions.view" class="kanban-layout kanban-forbidden">
+    <p>{{ t('agora', 'You do not have access to this board.') }}</p>
   </div>
 
-  <div
-    v-else
-    class="kanban-layout"
-  >
+  <div v-else class="kanban-layout">
     <div class="kanban-actions">
       <NcButton
         v-if="!isReadonly"
@@ -453,12 +426,9 @@ async function handleDrop(e: DragEvent, newStatus: string) {
         @click="showAddModal = true"
       >
         <template #icon>
-          <component
-            :is="InquiryOptionIcons.Plus"
-            :size="18"
-          />
+          <component :is="InquiryOptionIcons.Plus" :size="18" />
         </template>
-        {{ t("agora", "Add to board") }}
+        {{ t('agora', 'Add to board') }}
       </NcButton>
     </div>
 
@@ -485,14 +455,9 @@ async function handleDrop(e: DragEvent, newStatus: string) {
         @drop="handleDrop($event, status.value)"
       >
         <div class="header-content">
-          <span
-            class="status-badge"
-            :style="{ backgroundColor: status.color || '#949494' }"
-          />
+          <span class="status-badge" :style="{ backgroundColor: status.color || '#949494' }" />
           <span class="status-label">{{ status.label }}</span>
-          <span class="item-count">{{
-            getItemsByStatus(status.value).length
-          }}</span>
+          <span class="item-count">{{ getItemsByStatus(status.value).length }}</span>
         </div>
       </div>
     </div>
@@ -522,16 +487,14 @@ async function handleDrop(e: DragEvent, newStatus: string) {
             @dragstart="handleDragStart($event, item)"
             @dragend="handleDragEnd"
           >
-            <div
-              v-if="badgesFor(item).length"
-              class="item-badges"
-            >
+            <div v-if="badgesFor(item).length" class="item-badges">
               <span
                 v-for="b in badgesFor(item)"
                 :key="b.value"
                 class="badge"
                 :class="`badge-${b.value}`"
-              >{{ b.label }}</span>
+                >{{ b.label }}</span
+              >
             </div>
 
             <ItemCard
@@ -547,12 +510,10 @@ async function handleDrop(e: DragEvent, newStatus: string) {
             <div class="item-footer">
               <span class="item-id">#{{ item.id }}</span>
               <div class="item-actions">
-                <NcActions
-                  v-if="canMoveItem(item) && boardPermissions.changeStatus"
-                >
+                <NcActions v-if="canMoveItem(item) && boardPermissions.changeStatus">
                   <NcActionButton
                     v-for="target in statusColumns.filter(
-                      (s) => s.value !== getItemStatusValue(item),
+                      (s) => s.value !== getItemStatusValue(item)
                     )"
                     :key="target.value"
                     @click="changeStatus(item.id, target.value)"
@@ -561,14 +522,11 @@ async function handleDrop(e: DragEvent, newStatus: string) {
                       <div
                         class="status-dot-small"
                         :style="{
-                          backgroundColor:
-                            target.color || getStatusColor(target.value),
+                          backgroundColor: target.color || getStatusColor(target.value),
                         }"
                       />
                     </template>
-                    {{
-                      t("agora", "Move to {column}", { column: target.label })
-                    }}
+                    {{ t('agora', 'Move to {column}', { column: target.label }) }}
                   </NcActionButton>
                 </NcActions>
               </div>
@@ -582,12 +540,9 @@ async function handleDrop(e: DragEvent, newStatus: string) {
             @drop="handleDrop($event, status.value)"
           >
             <div class="empty-icon">
-              <component
-                :is="InquiryOptionIcons.Board"
-                :size="32"
-              />
+              <component :is="InquiryOptionIcons.Board" :size="32" />
             </div>
-            <p>{{ t("agora", "No items in this column") }}</p>
+            <p>{{ t('agora', 'No items in this column') }}</p>
           </div>
         </div>
       </div>

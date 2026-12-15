@@ -18,6 +18,7 @@ use OCA\Agora\Dto\InquiryDto;
 use OCA\Agora\Db\UserMapper;
 use OCA\Agora\Db\SupportMapper;
 use OCA\Agora\Service\TrendingService;
+use OCA\Agora\Service\ParticipationResolver;
 use OCA\Agora\Service\ParticipationService;
 use OCA\Agora\Event\InquiryArchivedEvent;
 use OCA\Agora\Event\InquiryCloseEvent;
@@ -44,6 +45,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Search\ISearchQuery;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
+use OCA\Agora\Dto\InquiryReadDto;
 
 class InquiryService
 {
@@ -61,30 +63,44 @@ class InquiryService
 		private SettingsService $settings,
 		private TrendingService $trendingService,
 		private ParticipationService $participationService,
+		private ParticipationResolver $participationResolver,
 		private IGroupManager $groupManager,
 		private OptionService $optionService,
 		private LoggerInterface $logger,
 	) {}
 
+	public function toReadDto(Inquiry $inquiry): InquiryReadDto
+	{
+		$user = $this->userSession->getCurrentUser();
+
+		return InquiryReadDto::fromInquiry(
+			$inquiry,
+			$this->participationResolver,
+			$this->userSession->getCurrentUserId(),
+			isSystemModerator: $user?->getIsModerator() ?? false,
+			isSystemAdmin:     $user?->getIsAdmin() ?? false,
+		);
+	}
+
 	/**
 	 * Get list of inquiries
 	 */
 
-public function listInquiries(): array
-{
-    $inquiryList = $this->inquiryMapper->findForMe($this->userSession->getCurrentUserId());
+	public function listInquiries(): array
+	{
+		$inquiryList = $this->inquiryMapper->findForMe($this->userSession->getCurrentUserId());
 
-    // Keep the regular list consistent with the detail view for every user,
-    // including administrators. Administrative listings are handled separately.
-    return array_values(
-        array_filter(
-            $inquiryList,
-            function (Inquiry $inquiry): bool {
-                return $inquiry->getIsAllowed(Inquiry::PERMISSION_INQUIRY_VIEW);
-            }
-        )
-    );
-}
+		// Keep the regular list consistent with the detail view for every user,
+		// including administrators. Administrative listings are handled separately.
+		return array_values(
+			array_filter(
+				$inquiryList,
+				function (Inquiry $inquiry): bool {
+					return $inquiry->getIsAllowed(Inquiry::PERMISSION_INQUIRY_VIEW);
+				}
+		)
+		);
+	}
 
 	public function get(int $inquiryId, $lightweight = false)
 	{
@@ -440,23 +456,6 @@ public function listInquiries(): array
 			$this->inquiry->request(Inquiry::PERMISSION_INQUIRY_EDIT);
 		}
 
-		$inquiryConfiguration = $dto->configuration ?? [];
-
-		// Validate values
-		if (isset($inquiryConfiguration['showResults']) && !in_array($inquiryConfiguration['showResults'], $this->getValidShowResults())) {
-			throw new InvalidShowResultsException('Invalid value for prop showResults');
-		}
-
-		if (isset($inquiryConfiguration['title']) && !$inquiryConfiguration['title']) {
-			throw new EmptyTitleException('Title must not be empty');
-		}
-
-		// Set the expiry time to the actual servertime to avoid an
-		// expiry misinterpration when using permission checks
-		if (isset($inquiryConfiguration['expire']) && $inquiryConfiguration['expire'] < 0) {
-			$inquiryConfiguration['expire'] = time();
-		}
-
 		$timestamp = time();
 
 		// Update only provided fields
@@ -468,10 +467,11 @@ public function listInquiries(): array
 			$this->inquiry->setDescription($dto->description);
 		}
 
+		if ($dto->parentId !== null)    { $this->inquiry->setParentId($dto->parentId); }
+if ($dto->locationId !== null)  { $this->inquiry->setLocationId($dto->locationId); }
+if ($dto->categoryId !== null)  { $this->inquiry->setCategoryId($dto->categoryId); }
+
 		$this->inquiry->setLastInteraction($timestamp);
-		$this->inquiry->setParentId($dto->parentId);
-		$this->inquiry->setLocationId($dto->locationId);
-		$this->inquiry->setCategoryId($dto->categoryId);
 		$this->inquiry = $this->inquiryMapper->update($this->inquiry);
 
 		// Update misc fields if provided
@@ -694,31 +694,37 @@ public function listInquiries(): array
 	/**
 	 * Get inquiry with trending scores included
 	 */
-	/**
-	 * Get inquiry with trending scores included
-	 */
-	public function getWithTrending(int $inquiryId): array
-	{
-		$inquiry = $this->get($inquiryId);
+	
+	    public function getWithTrending(int $inquiryId): array
+    {
+        $inquiry = $this->get($inquiryId);
+        $dto     = $this->toReadDto($inquiry);
 
-		// Trending is independent of supportFeature — always include it.
-		$trendingScores = $this->trendingService->getTrendingScoresWithFallback($inquiryId);
+        // Keep shape identical to InquiryController::getFullInquiry()
+        $dto->isShared   = $inquiry->getIsShared();
+        $dto->shares     = [];   // not fetched here; empty is correct for this path
+        // participationPolicies already set by fromInquiry() when user has edit
 
-		$inquiryData = $inquiry->jsonSerialize();
-		$inquiryData['trending'] = $trendingScores;
+        $inquiryData = $inquiry->jsonSerialize();
+        $inquiryData['effectivePermissions']  = $dto->effectivePermissions;
+        $inquiryData['participationPolicies'] = $dto->participationPolicies;
+        $inquiryData['isShared']              = $dto->isShared;
+        $inquiryData['shares']                = $dto->shares;
 
-		// Add trending scores to each option
-		if (isset($inquiryData['childs']) && is_array($inquiryData['childs'])) {
-			foreach ($inquiryData['childs'] as &$option) {
-				if (isset($option['id']) && isset($trendingScores[$option['id']])) {
-					$option['trendingScore'] = $trendingScores[$option['id']]['score']
-						?? $trendingScores[$option['id']];
-				}
-			}
-		}
+        $trendingScores = $this->trendingService->getTrendingScoresWithFallback($inquiryId);
+        $inquiryData['trending'] = $trendingScores;
 
-		return $inquiryData;
-	}
+        if (isset($inquiryData['childs']) && is_array($inquiryData['childs'])) {
+            foreach ($inquiryData['childs'] as &$option) {
+                if (isset($option['id']) && isset($trendingScores[$option['id']])) {
+                    $option['trendingScore'] = $trendingScores[$option['id']]['score']
+                        ?? $trendingScores[$option['id']];
+                }
+            }
+        }
+
+        return $inquiryData;
+	    }
 
 	/**
 	 * Move to archive or restore
@@ -959,86 +965,86 @@ public function listInquiries(): array
 	 * Run a moderation/status action on an inquiry.
 	 */
 	public function applyAction(int $inquiryId, string $action): Inquiry
-{
-    $inquiry = $this->inquiryMapper->get($inquiryId, withRoles: true);
-    if (!$inquiry) {
-        throw new \Exception('Inquiry not found');
-    }
+	{
+		$inquiry = $this->inquiryMapper->get($inquiryId, withRoles: true);
+		if (!$inquiry) {
+			throw new \Exception('Inquiry not found');
+		}
 
-    $inquiry->request(Inquiry::PERMISSION_INQUIRY_VIEW);   // ← ADD (main)
+		$inquiry->request(Inquiry::PERMISSION_INQUIRY_VIEW);   // ← ADD (main)
 
-    $user = $this->userSession->getCurrentUser();
-    $selfAccept = !$this->appSettings->getUseModeration()
-        || ($user->getIsOfficial() && $this->appSettings->getOfficialBypassModeration());
+		$user = $this->userSession->getCurrentUser();
+		$selfAccept = !$this->appSettings->getUseModeration()
+			|| ($user->getIsOfficial() && $this->appSettings->getOfficialBypassModeration());
 
-    $allowed = match ($action) {
-        'save_draft', 'submit_for_moderate' => $inquiry->getIsAllowed(Inquiry::PERMISSION_INQUIRY_EDIT),
-        'submit_for_accepted' => $user->getIsModerator()
-            || ($selfAccept && $inquiry->getIsAllowed(Inquiry::PERMISSION_INQUIRY_EDIT)),
-        'submit_for_rejected' => $user->getIsModerator(),
-        default => true,
-    };
-    if (!$allowed) {
-        throw new ForbiddenException('denied action ' . $action);
-    }
+		$allowed = match ($action) {
+			'save_draft', 'submit_for_moderate' => $inquiry->getIsAllowed(Inquiry::PERMISSION_INQUIRY_EDIT),
+			'submit_for_accepted' => $user->getIsModerator()
+			|| ($selfAccept && $inquiry->getIsAllowed(Inquiry::PERMISSION_INQUIRY_EDIT)),
+			'submit_for_rejected' => $user->getIsModerator(),
+			default => true,
+		};
+		if (!$allowed) {
+			throw new ForbiddenException('denied action ' . $action);
+		}
 
-    $timestamp = time();
+		$timestamp = time();
 
-    switch ($action) {
-        case 'save_draft':
-            $inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PENDING);
-            $inquiry->setInquiryStatus('waiting_approval');
-            $inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PENDING);
-            $inquiry->setLastInteraction($timestamp);
-            $inquiry = $this->inquiryMapper->update($inquiry);
-            break;
+		switch ($action) {
+		case 'save_draft':
+			$inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PENDING);
+			$inquiry->setInquiryStatus('waiting_approval');
+			$inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PENDING);
+			$inquiry->setLastInteraction($timestamp);
+			$inquiry = $this->inquiryMapper->update($inquiry);
+			break;
 
-        case 'submit_for_moderate':
-            $inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PENDING);
-            $inquiry->setInquiryStatus('waiting_approval');
-            $inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PENDING);
-            $inquiry->setLastInteraction($timestamp);
-            $inquiry = $this->inquiryMapper->update($inquiry);
-            break;
+		case 'submit_for_moderate':
+			$inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PENDING);
+			$inquiry->setInquiryStatus('waiting_approval');
+			$inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PENDING);
+			$inquiry->setLastInteraction($timestamp);
+			$inquiry = $this->inquiryMapper->update($inquiry);
+			break;
 
-        case 'submit_for_accepted':
-            $inquiry->setVisibility(Inquiry::VISIBILITY_EVERYONE);
-            $inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PUBLISHED);
-            $inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PUBLISHED);
-            $inquiry->setLastInteraction($timestamp);
+		case 'submit_for_accepted':
+			$inquiry->setVisibility(Inquiry::VISIBILITY_EVERYONE);
+			$inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PUBLISHED);
+			$inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PUBLISHED);
+			$inquiry->setLastInteraction($timestamp);
 
-            // ← Preserve the creator's chosen status if it is still valid
-            //   for this inquiry type (fix from main).
-            $statuses = $this->inquiryStatusMapper->findByInquiryType($inquiry->getType());
-            $validKeys = array_map(fn ($s) => $s->getStatusKey(), $statuses);
-            $currentStatus = $inquiry->getInquiryStatus();
+			// ← Preserve the creator's chosen status if it is still valid
+			//   for this inquiry type (fix from main).
+			$statuses = $this->inquiryStatusMapper->findByInquiryType($inquiry->getType());
+			$validKeys = array_map(fn ($s) => $s->getStatusKey(), $statuses);
+			$currentStatus = $inquiry->getInquiryStatus();
 
-            if (empty($currentStatus) || !in_array($currentStatus, $validKeys, true)) {
-                if (!empty($statuses)) {
-                    usort($statuses, fn ($a, $b) => $a->getSortOrder() <=> $b->getSortOrder());
-                    $firstStatus = $statuses[0] ?? null;
-                    if ($firstStatus !== null) {
-                        $inquiry->setInquiryStatus($firstStatus->getStatusKey());
-                    }
-                }
-            }
-            $inquiry = $this->inquiryMapper->update($inquiry);
-            break;
+			if (empty($currentStatus) || !in_array($currentStatus, $validKeys, true)) {
+				if (!empty($statuses)) {
+					usort($statuses, fn ($a, $b) => $a->getSortOrder() <=> $b->getSortOrder());
+					$firstStatus = $statuses[0] ?? null;
+					if ($firstStatus !== null) {
+						$inquiry->setInquiryStatus($firstStatus->getStatusKey());
+					}
+				}
+			}
+			$inquiry = $this->inquiryMapper->update($inquiry);
+			break;
 
-        case 'submit_for_rejected':
-            $inquiry->setVisibility(Inquiry::VISIBILITY_PRIVATE);
-            $inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_DRAFT);
-            $inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_REJECTED);
-            $inquiry->setInquiryStatus('rejected');
-            $inquiry->setLastInteraction($timestamp);
-            $inquiry = $this->inquiryMapper->update($inquiry);
-            break;
+		case 'submit_for_rejected':
+			$inquiry->setVisibility(Inquiry::VISIBILITY_PRIVATE);
+			$inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_DRAFT);
+			$inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_REJECTED);
+			$inquiry->setInquiryStatus('rejected');
+			$inquiry->setLastInteraction($timestamp);
+			$inquiry = $this->inquiryMapper->update($inquiry);
+			break;
 
-        default:
-            throw new \InvalidArgumentException("Unknown action '$action'");
-    }
+		default:
+			throw new \InvalidArgumentException("Unknown action '$action'");
+		}
 
-    return $inquiry;
-}
+		return $inquiry;
+	}
 
 }

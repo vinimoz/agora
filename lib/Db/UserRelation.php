@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Agora\Db;
 
 use OCP\AppFramework\Db\Entity;
+use OCA\Agora\Db\Trait\HasParticipationLevel;
 
 /**
  * @method int getId()
@@ -22,6 +23,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setRelationType(string $value)
  * @method string getUserId()
  * @method void setUserId(string $value)
+ * @method         int getParticipationLevel()
+ * @method         void setParticipationLevel(int $value)
  * @method int getCreatedAt()
  * @method void setCreatedAt(int $value)
  * @method array|null getMetadata()
@@ -37,17 +40,7 @@ class UserRelation extends Entity
 	public const RELATION_MODERATOR = 'moderator';
 	public const RELATION_MANAGER = 'manager';
 
-	// Permission flags
-public const PARTICIPATION_NONE = 0;
-
-public const PARTICIPATION_VOTE = 1;       // 0b001
-public const PARTICIPATION_COMMENT = 2;    // 0b010
-public const PARTICIPATION_OPTION = 4;     // 0b100
-
-public const PARTICIPATION_VOTE_COMMENT = 3; // 0b011
-
-public const PARTICIPATION_ALL = 7;          // 0b111
-
+	use HasParticipationLevel;
 
     // Target types constants
 public const TARGET_INQUIRY = 'inquiry';
@@ -62,6 +55,7 @@ public const TARGET_INQUIRY_GROUP = 'inquiry_group';
     protected string $relationType = '';
     protected string $userId = '';
     protected int $createdAt = 0;
+    protected int $participationLevel = 0;
     protected ?array $metadata = null;
 
     public function __construct()
@@ -70,7 +64,21 @@ public const TARGET_INQUIRY_GROUP = 'inquiry_group';
         $this->addType('targetId', 'integer');
         $this->addType('relationType', 'string');
         $this->addType('userId', 'string');
+	$this->addType('participationLevel', 'integer');
         $this->addType('createdAt', 'integer');
         $this->addType('metadata', 'json');
     }
+
+      public function getParticipationLevel(): int
+    {
+        return (int) ($this->participationLevel ?? 0);
+    }
+
+    public function setParticipationLevel(int $level): void
+    {
+	    $this->validateParticipationLevel($level);
+		$this->markFieldUpdated('participationLevel');
+        $this->participationLevel=$level;
+    }
+
 }

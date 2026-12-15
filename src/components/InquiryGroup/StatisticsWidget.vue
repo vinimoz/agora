@@ -1,21 +1,13 @@
-SPDX-FileCopyrightText: 2026 Nextcloud contributors SPDX-License-Identifier:
-AGPL-3.0-or-later -->
+SPDX-FileCopyrightText: 2026 Nextcloud contributors SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <template>
   <div class="statistics-widget">
     <!-- Header -->
     <div class="stat-header">
-      <component
-        :is="Icons.BarChart"
-        :size="20"
-        class="stat-icon"
-      />
-      <h3>{{ t("agora", "Statistics") }}</h3>
-      <span
-        v-if="lastUpdated"
-        class="stat-updated"
-      >
-        {{ t("agora", "Updated") }} {{ formatTime(lastUpdated) }}
+      <component :is="Icons.BarChart" :size="20" class="stat-icon" />
+      <h3>{{ t('agora', 'Statistics') }}</h3>
+      <span v-if="lastUpdated" class="stat-updated">
+        {{ t('agora', 'Updated') }} {{ formatTime(lastUpdated) }}
       </span>
     </div>
 
@@ -27,17 +19,10 @@ AGPL-3.0-or-later -->
           {{ totalInquiries }}
         </div>
         <div class="stat-label">
-          <component
-            :is="Icons.ClipboardList"
-            :size="14"
-          />
-          {{ t("agora", "Total Items") }}
+          <component :is="Icons.ClipboardList" :size="14" />
+          {{ t('agora', 'Total Items') }}
         </div>
-        <div
-          v-if="trends.total"
-          class="stat-trend"
-          :class="trends.total.direction"
-        >
+        <div v-if="trends.total" class="stat-trend" :class="trends.total.direction">
           {{ trends.total.value }}%
         </div>
       </div>
@@ -48,11 +33,8 @@ AGPL-3.0-or-later -->
           {{ activeCount }}
         </div>
         <div class="stat-label">
-          <component
-            :is="Icons.CheckCircle"
-            :size="14"
-          />
-          {{ t("agora", "Active") }}
+          <component :is="Icons.CheckCircle" :size="14" />
+          {{ t('agora', 'Active') }}
         </div>
         <div class="stat-progress">
           <div
@@ -68,11 +50,8 @@ AGPL-3.0-or-later -->
           {{ totalComments }}
         </div>
         <div class="stat-label">
-          <component
-            :is="Icons.MessageSquare"
-            :size="14"
-          />
-          {{ t("agora", "Comments") }}
+          <component :is="Icons.MessageSquare" :size="14" />
+          {{ t('agora', 'Comments') }}
         </div>
       </div>
 
@@ -82,11 +61,8 @@ AGPL-3.0-or-later -->
           {{ totalParticipants }}
         </div>
         <div class="stat-label">
-          <component
-            :is="Icons.Users"
-            :size="14"
-          />
-          {{ t("agora", "Participants") }}
+          <component :is="Icons.Users" :size="14" />
+          {{ t('agora', 'Participants') }}
         </div>
       </div>
 
@@ -96,52 +72,31 @@ AGPL-3.0-or-later -->
           {{ totalSupports }}
         </div>
         <div class="stat-label">
-          <component
-            :is="Icons.ThumbUp"
-            :size="14"
-          />
-          {{ t("agora", "Supports") }}
+          <component :is="Icons.ThumbUp" :size="14" />
+          {{ t('agora', 'Supports') }}
         </div>
       </div>
 
       <!-- Engagement Rate -->
       <div class="stat-card">
-        <div class="stat-value">
-          {{ engagementRate }}%
-        </div>
+        <div class="stat-value">{{ engagementRate }}%</div>
         <div class="stat-label">
-          <component
-            :is="Icons.TrendingUp"
-            :size="14"
-          />
-          {{ t("agora", "Engagement") }}
+          <component :is="Icons.TrendingUp" :size="14" />
+          {{ t('agora', 'Engagement') }}
         </div>
         <div class="stat-progress">
-          <div
-            class="progress-bar engagement"
-            :style="{ width: `${engagementRate}%` }"
-          />
+          <div class="progress-bar engagement" :style="{ width: `${engagementRate}%` }" />
         </div>
       </div>
     </div>
 
     <!-- Distribution Chart -->
-    <div
-      v-if="typeDistribution.length > 0"
-      class="distribution-section"
-    >
-      <h4>{{ t("agora", "By Type") }}</h4>
+    <div v-if="typeDistribution.length > 0" class="distribution-section">
+      <h4>{{ t('agora', 'By Type') }}</h4>
       <div class="distribution-bars">
-        <div
-          v-for="item in typeDistribution"
-          :key="item.type"
-          class="distribution-item"
-        >
+        <div v-for="item in typeDistribution" :key="item.type" class="distribution-item">
           <span class="dist-label">
-            <component
-              :is="getTypeIcon(item.type)"
-              :size="12"
-            />
+            <component :is="getTypeIcon(item.type)" :size="12" />
             {{ item.label }}
           </span>
           <div class="dist-bar-container">
@@ -157,11 +112,8 @@ AGPL-3.0-or-later -->
     </div>
 
     <!-- Status Distribution -->
-    <div
-      v-if="statusDistribution.length > 0"
-      class="distribution-section"
-    >
-      <h4>{{ t("agora", "By Status") }}</h4>
+    <div v-if="statusDistribution.length > 0" class="distribution-section">
+      <h4>{{ t('agora', 'By Status') }}</h4>
       <div class="status-pills">
         <span
           v-for="item in statusDistribution"
@@ -178,91 +130,86 @@ AGPL-3.0-or-later -->
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { t } from "@nextcloud/l10n";
-import { InquiryGeneralIcons as Icons } from "../../utils/icons";
-import { getInquiryTypeData } from "../../helpers/modules/InquiryHelper";
-import { useSessionStore } from "../../stores/session";
-import type { Inquiry } from "../../Types";
+import { computed } from 'vue'
+import { t } from '@nextcloud/l10n'
+import { InquiryGeneralIcons as Icons } from '../../utils/icons'
+import { getInquiryTypeData } from '../../helpers/modules/InquiryHelper'
+import { useSessionStore } from '../../stores/session'
+import type { Inquiry } from '../../Types'
 
 const props = defineProps<{
-  inquiries: Inquiry[];
-  groupId?: number;
-}>();
+  inquiries: Inquiry[]
+  groupId?: number
+}>()
 
-const sessionStore = useSessionStore();
+const sessionStore = useSessionStore()
 
 // Computed stats
-const totalInquiries = computed(() => props.inquiries.length);
+const totalInquiries = computed(() => props.inquiries.length)
 
-const trends = computed(() => ({}));
+const trends = computed(() => ({}))
 
 const activeCount = computed(
   () =>
-    props.inquiries.filter(
-      (i) => i.status?.inquiryStatus === "active" && !i.status?.isArchived,
-    ).length,
-);
+    props.inquiries.filter((i) => i.status?.inquiryStatus === 'active' && !i.status?.isArchived)
+      .length
+)
 
 const totalComments = computed(() =>
-  props.inquiries.reduce((sum, i) => sum + (i.status?.countComments || 0), 0),
-);
+  props.inquiries.reduce((sum, i) => sum + (i.status?.countComments || 0), 0)
+)
 
 const totalParticipants = computed(() =>
-  props.inquiries.reduce(
-    (sum, i) => sum + (i.status?.countParticipants || 0),
-    0,
-  ),
-);
+  props.inquiries.reduce((sum, i) => sum + (i.status?.countParticipants || 0), 0)
+)
 
 const totalSupports = computed(() =>
-  props.inquiries.reduce((sum, i) => sum + (i.status?.countSupports || 0), 0),
-);
+  props.inquiries.reduce((sum, i) => sum + (i.status?.countSupports || 0), 0)
+)
 
 const engagementRate = computed(() => {
-  if (totalInquiries.value === 0) return 0;
+  if (totalInquiries.value === 0) return 0
   const engaged = props.inquiries.filter(
-    (i) =>
-      (i.status?.countComments || 0) > 0 || (i.status?.countSupports || 0) > 0,
-  ).length;
-  return Math.round((engaged / totalInquiries.value) * 100);
-});
+    (i) => (i.status?.countComments || 0) > 0 || (i.status?.countSupports || 0) > 0
+  ).length
+  return Math.round((engaged / totalInquiries.value) * 100)
+})
 
 const typeDistribution = computed(() => {
-  const types = sessionStore.appSettings?.inquiryTypeTab || [];
-  const counts: Record<string, number> = {};
+  const types = sessionStore.appSettings?.inquiryTypeTab || []
+  const counts: Record<string, number> = {}
 
   props.inquiries.forEach((inquiry) => {
-    const type = inquiry.type || "default";
-    counts[type] = (counts[type] || 0) + 1;
-  });
+    const type = inquiry.type || 'default'
+    counts[type] = (counts[type] || 0) + 1
+  })
 
   return Object.entries(counts)
     .map(([type, count]) => {
-      const data = getInquiryTypeData(type, types);
+      const data = getInquiryTypeData(type, types)
       return {
         type,
         label: data?.label || type,
         count,
         percentage: Math.round((count / totalInquiries.value) * 100),
-      };
+      }
     })
-    .sort((a, b) => b.count - a.count);
-});
+    .sort((a, b) => b.count - a.count)
+})
 
 const statusDistribution = computed(() => {
-  const counts: Record<string, number> = {};
+  const counts: Record<string, number> = {}
   const labels: Record<string, string> = {
-    active: t("agora", "Active"),
-    closed: t("agora", "Closed"),
-    draft: t("agora", "Draft"),
-    waiting_approval: t("agora", "Pending"),
-  };
+    active: t('agora', 'Active'),
+    closed: t('agora', 'Closed'),
+    draft: t('agora', 'Draft'),
+    waiting_approval: t('agora', 'Pending'),
+  }
 
   props.inquiries.forEach((inquiry) => {
-    const status = inquiry.status?.inquiryStatus || "draft";
-    counts[status] = (counts[status] || 0) + 1;
-  });
+    const status = inquiry.status?.inquiryStatus || 'draft'
+    counts[status] = (counts[status] || 0) + 1
+  })
 
   return Object.entries(counts)
     .map(([status, count]) => ({
@@ -270,27 +217,25 @@ const statusDistribution = computed(() => {
       label: labels[status] || status,
       count,
     }))
-    .sort((a, b) => b.count - a.count);
-});
+    .sort((a, b) => b.count - a.count)
+})
 
 const lastUpdated = computed(() => {
-  const timestamps = props.inquiries.map(
-    (i) => i.status?.lastInteraction || i.status?.created || 0,
-  );
-  return timestamps.length > 0 ? Math.max(...timestamps) : null;
-});
+  const timestamps = props.inquiries.map((i) => i.status?.lastInteraction || i.status?.created || 0)
+  return timestamps.length > 0 ? Math.max(...timestamps) : null
+})
 
 function getTypeIcon(type: string) {
-  const types = sessionStore.appSettings?.inquiryTypeTab || [];
-  const data = getInquiryTypeData(type, types);
-  return data?.icon || Icons.FolderMultiple;
+  const types = sessionStore.appSettings?.inquiryTypeTab || []
+  const data = getInquiryTypeData(type, types)
+  return data?.icon || Icons.FolderMultiple
 }
 
 function formatTime(timestamp: number): string {
   try {
-    return new Date(timestamp * 1000).toLocaleString();
+    return new Date(timestamp * 1000).toLocaleString()
   } catch {
-    return "";
+    return ''
   }
 }
 </script>
@@ -414,11 +359,7 @@ function formatTime(timestamp: number): string {
       transition: width 0.6s ease;
 
       &.engagement {
-        background: linear-gradient(
-          90deg,
-          var(--color-primary-element),
-          var(--color-success)
-        );
+        background: linear-gradient(90deg, var(--color-primary-element), var(--color-success));
       }
     }
   }

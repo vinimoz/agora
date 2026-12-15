@@ -31,16 +31,11 @@
     <!-- ========================================== -->
     <!-- CANVAS VIEW - Primary debate experience   -->
     <!-- ========================================== -->
-    <div
-      v-if="currentView === 'canvas'"
-      class="debate-canvas"
-    >
+    <div v-if="currentView === 'canvas'" class="debate-canvas">
       <!-- Question at the top -->
       <div class="debate-question">
         <h2>{{ debateQuestion }}</h2>
-        <span class="debate-phase">{{
-          debatePhase || t("agora", "Active")
-        }}</span>
+        <span class="debate-phase">{{ debatePhase || t('agora', 'Active') }}</span>
       </div>
 
       <!-- Debate Axis with columns -->
@@ -52,20 +47,11 @@
         }"
       >
         <!-- FOR Column -->
-        <div
-          v-if="hasForPositions"
-          class="debate-column for-column"
-        >
+        <div v-if="hasForPositions" class="debate-column for-column">
           <div class="column-header">
-            <component
-              :is="InquiryOptionIcons.ThumbUp"
-              :size="20"
-              class="for-icon"
-            />
-            <h3>{{ getOptionTypeLabel("position_for") }}</h3>
-            <span class="column-count">{{
-              getOptionsByType("position_for").length
-            }}</span>
+            <component :is="InquiryOptionIcons.ThumbUp" :size="20" class="for-icon" />
+            <h3>{{ getOptionTypeLabel('position_for') }}</h3>
+            <span class="column-count">{{ getOptionsByType('position_for').length }}</span>
           </div>
 
           <div class="column-content">
@@ -93,27 +79,18 @@
               class="add-position-btn"
               @click="openAddOptionDialog('position_for')"
             >
-              <component
-                :is="InquiryOptionIcons.Plus"
-                :size="16"
-              />
-              {{ t("agora", "Add position") }}
+              <component :is="InquiryOptionIcons.Plus" :size="16" />
+              {{ t('agora', 'Add position') }}
             </button>
           </div>
         </div>
 
         <!-- Debate Axis Center - Only shown when pairs exist -->
-        <div
-          v-if="hasDetectedPairs"
-          class="debate-center"
-        >
+        <div v-if="hasDetectedPairs" class="debate-center">
           <!-- Balance Indicator -->
           <div class="balance-indicator">
             <div class="balance-bar">
-              <div
-                class="balance-fill for-fill"
-                :style="{ width: `${debateBalance.for}%` }"
-              />
+              <div class="balance-fill for-fill" :style="{ width: `${debateBalance.for}%` }" />
               <div
                 v-if="hasAgainstPositions"
                 class="balance-fill against-fill"
@@ -122,10 +99,10 @@
             </div>
             <div class="balance-stats">
               <span class="for-stats">{{
-                t("agora", "{count} for", { count: debateBalance.forCount })
+                t('agora', '{count} for', { count: debateBalance.forCount })
               }}</span>
               <span class="against-stats">{{
-                t("agora", "{count} against", {
+                t('agora', '{count} against', {
                   count: debateBalance.againstCount,
                 })
               }}</span>
@@ -135,83 +112,44 @@
           <!-- Metrics -->
           <div class="center-metrics">
             <div class="metric-item">
-              <component
-                :is="InquiryOptionIcons.Users"
-                :size="14"
-              />
+              <component :is="InquiryOptionIcons.Users" :size="14" />
               <span>{{ debateMetrics.participants }}</span>
             </div>
             <div class="metric-item">
-              <component
-                :is="InquiryOptionIcons.Comment"
-                :size="14"
-              />
+              <component :is="InquiryOptionIcons.Comment" :size="14" />
               <span>{{ debateMetrics.arguments }}</span>
             </div>
             <div class="metric-item">
-              <component
-                :is="InquiryOptionIcons.AlertCircle"
-                :size="14"
-              />
+              <component :is="InquiryOptionIcons.AlertCircle" :size="14" />
               <span>{{ debateMetrics.objections }}</span>
             </div>
           </div>
 
           <!-- Paired options info -->
-          <div
-            v-if="detectedPairs.length > 0"
-            class="paired-info"
-          >
+          <div v-if="detectedPairs.length > 0" class="paired-info">
             <div class="paired-info-header">
-              <component
-                :is="InquiryOptionIcons.Link"
-                :size="14"
-              />
-              <span>{{ t("agora", "Paired options") }}</span>
+              <component :is="InquiryOptionIcons.Link" :size="14" />
+              <span>{{ t('agora', 'Paired options') }}</span>
             </div>
             <div class="paired-info-content">
-              <div
-                v-for="pair in detectedPairs"
-                :key="pair.left + pair.right"
-                class="pair-item"
-              >
-                <span class="pair-left">{{
-                  getOptionTypeLabel(pair.left)
-                }}</span>
-                <component
-                  :is="InquiryOptionIcons.SwapHorizontal"
-                  :size="12"
-                  class="pair-icon"
-                />
-                <span class="pair-right">{{
-                  getOptionTypeLabel(pair.right)
-                }}</span>
+              <div v-for="pair in detectedPairs" :key="pair.left + pair.right" class="pair-item">
+                <span class="pair-left">{{ getOptionTypeLabel(pair.left) }}</span>
+                <component :is="InquiryOptionIcons.SwapHorizontal" :size="12" class="pair-icon" />
+                <span class="pair-right">{{ getOptionTypeLabel(pair.right) }}</span>
               </div>
             </div>
           </div>
         </div>
 
         <!-- If no pairs detected, show minimal center -->
-        <div
-          v-else
-          class="debate-center no-pairs"
-        />
+        <div v-else class="debate-center no-pairs" />
 
         <!-- AGAINST Column -->
-        <div
-          v-if="hasAgainstPositions"
-          class="debate-column against-column"
-        >
+        <div v-if="hasAgainstPositions" class="debate-column against-column">
           <div class="column-header">
-            <component
-              :is="InquiryOptionIcons.ThumbDown"
-              :size="20"
-              class="against-icon"
-            />
-            <h3>{{ getOptionTypeLabel("position_against") }}</h3>
-            <span class="column-count">{{
-              getOptionsByType("position_against").length
-            }}</span>
+            <component :is="InquiryOptionIcons.ThumbDown" :size="20" class="against-icon" />
+            <h3>{{ getOptionTypeLabel('position_against') }}</h3>
+            <span class="column-count">{{ getOptionsByType('position_against').length }}</span>
           </div>
 
           <div class="column-content">
@@ -239,27 +177,18 @@
               class="add-position-btn"
               @click="openAddOptionDialog('position_against')"
             >
-              <component
-                :is="InquiryOptionIcons.Plus"
-                :size="16"
-              />
-              {{ t("agora", "Add position") }}
+              <component :is="InquiryOptionIcons.Plus" :size="16" />
+              {{ t('agora', 'Add position') }}
             </button>
           </div>
         </div>
       </div>
 
       <!-- Unpaired options displayed horizontally at the bottom -->
-      <div
-        v-if="hasUnpairedOptions"
-        class="unpaired-options"
-      >
+      <div v-if="hasUnpairedOptions" class="unpaired-options">
         <div class="unpaired-header">
-          <component
-            :is="InquiryOptionIcons.Options"
-            :size="16"
-          />
-          <h4>{{ t("agora", "Neutral options") }}</h4>
+          <component :is="InquiryOptionIcons.Options" :size="16" />
+          <h4>{{ t('agora', 'Neutral options') }}</h4>
           <span class="unpaired-count">{{ unpairedOptions.length }}</span>
         </div>
         <div class="unpaired-grid">
@@ -285,36 +214,20 @@
       </div>
 
       <!-- Expanded View for selected option -->
-      <div
-        v-if="selectedOption && expandedOptionId === selectedOption.id"
-        class="expanded-view"
-      >
+      <div v-if="selectedOption && expandedOptionId === selectedOption.id" class="expanded-view">
         <div class="expanded-content">
           <div class="expanded-header">
-            <button
-              class="close-expanded"
-              @click="closeExpandedView"
-            >
-              <component
-                :is="InquiryOptionIcons.Close"
-                :size="20"
-              />
+            <button class="close-expanded" @click="closeExpandedView">
+              <component :is="InquiryOptionIcons.Close" :size="20" />
             </button>
             <div class="expanded-title">
               <component
-                :is="
-                  getOptionTypeIconComponent(
-                    selectedOption.type,
-                    allFamilyOptionTypes,
-                  )
-                "
+                :is="getOptionTypeIconComponent(selectedOption.type, allFamilyOptionTypes)"
                 :size="16"
               />
               <h4>{{ getOptionLabel(selectedOption) }}</h4>
             </div>
-            <span class="expanded-type">{{
-              getOptionTypeLabel(selectedOption.type)
-            }}</span>
+            <span class="expanded-type">{{ getOptionTypeLabel(selectedOption.type) }}</span>
           </div>
 
           <div class="expanded-body">
@@ -331,19 +244,11 @@
             </div>
 
             <!-- Child options displayed horizontally -->
-            <div
-              v-if="getChildrenCount(selectedOption.id) > 0"
-              class="child-options"
-            >
+            <div v-if="getChildrenCount(selectedOption.id) > 0" class="child-options">
               <div class="child-header">
-                <component
-                  :is="InquiryOptionIcons.MessageReplyText"
-                  :size="14"
-                />
-                <span>{{ t("agora", "Arguments & responses") }}</span>
-                <span class="child-count">{{
-                  getChildrenCount(selectedOption.id)
-                }}</span>
+                <component :is="InquiryOptionIcons.MessageReplyText" :size="14" />
+                <span>{{ t('agora', 'Arguments & responses') }}</span>
+                <span class="child-count">{{ getChildrenCount(selectedOption.id) }}</span>
               </div>
               <div class="child-grid">
                 <div
@@ -372,12 +277,9 @@
                 @click="addResponse(selectedOption)"
               >
                 <template #icon>
-                  <component
-                    :is="InquiryOptionIcons.Plus"
-                    :size="14"
-                  />
+                  <component :is="InquiryOptionIcons.Plus" :size="14" />
                 </template>
-                {{ t("agora", "Add argument") }}
+                {{ t('agora', 'Add argument') }}
               </NcButton>
             </div>
           </div>
@@ -388,27 +290,18 @@
     <!-- ========================================== -->
     <!-- EXPLORE VIEW - Tree navigation            -->
     <!-- ========================================== -->
-    <div
-      v-else-if="currentView === 'explore'"
-      class="explore-view"
-    >
+    <div v-else-if="currentView === 'explore'" class="explore-view">
       <div class="explore-container">
         <!-- Left: Tree Navigation -->
         <div class="explore-nav">
           <div class="nav-header">
-            <component
-              :is="InquiryOptionIcons.List"
-              :size="18"
-            />
-            <h4>{{ t("agora", "Debate Tree") }}</h4>
+            <component :is="InquiryOptionIcons.List" :size="18" />
+            <h4>{{ t('agora', 'Debate Tree') }}</h4>
           </div>
 
           <div class="nav-tree">
             <!-- Recursive tree rendering with all levels -->
-            <template
-              v-for="node in optionTree"
-              :key="node.id"
-            >
+            <template v-for="node in optionTree" :key="node.id">
               <DebateTreeNode
                 :node="node"
                 :selected-id="selectedOptionId"
@@ -423,15 +316,12 @@
         <div class="explore-detail">
           <div class="detail-header">
             <div class="detail-title">
-              <component
-                :is="InquiryOptionIcons.MessageReplyText"
-                :size="18"
-              />
+              <component :is="InquiryOptionIcons.MessageReplyText" :size="18" />
               <h4>
                 {{
                   selectedOption
                     ? getOptionLabel(selectedOption)
-                    : t("agora", "Select an option to inspect")
+                    : t('agora', 'Select an option to inspect')
                 }}
               </h4>
             </div>
@@ -445,12 +335,7 @@
               <!-- Type badge -->
               <div class="option-type-badge">
                 <component
-                  :is="
-                    getOptionTypeIconComponent(
-                      selectedOption.type,
-                      allFamilyOptionTypes,
-                    )
-                  "
+                  :is="getOptionTypeIconComponent(selectedOption.type, allFamilyOptionTypes)"
                   :size="14"
                 />
                 <span>{{ getOptionTypeLabel(selectedOption.type) }}</span>
@@ -480,11 +365,7 @@
                   <span class="response-count">{{ children.length }}</span>
                 </div>
 
-                <div
-                  v-for="child in children"
-                  :key="child.id"
-                  class="argument-wrapper"
-                >
+                <div v-for="child in children" :key="child.id" class="argument-wrapper">
                   <ItemCard
                     :item="child"
                     :parent-id="parentId"
@@ -497,35 +378,19 @@
               </div>
 
               <!-- Add response -->
-              <div
-                v-if="canAddChild(selectedOption)"
-                class="add-response-area"
-              >
-                <NcButton
-                  type="tertiary"
-                  size="small"
-                  @click="addResponse(selectedOption)"
-                >
+              <div v-if="canAddChild(selectedOption)" class="add-response-area">
+                <NcButton type="tertiary" size="small" @click="addResponse(selectedOption)">
                   <template #icon>
-                    <component
-                      :is="InquiryOptionIcons.Plus"
-                      :size="14"
-                    />
+                    <component :is="InquiryOptionIcons.Plus" :size="14" />
                   </template>
-                  {{ t("agora", "Add argument") }}
+                  {{ t('agora', 'Add argument') }}
                 </NcButton>
               </div>
             </template>
 
-            <div
-              v-else
-              class="empty-detail"
-            >
-              <component
-                :is="InquiryOptionIcons.ArrowRight"
-                :size="32"
-              />
-              <p>{{ t("agora", "Click an item in the debate tree") }}</p>
+            <div v-else class="empty-detail">
+              <component :is="InquiryOptionIcons.ArrowRight" :size="32" />
+              <p>{{ t('agora', 'Click an item in the debate tree') }}</p>
             </div>
           </div>
         </div>
@@ -535,69 +400,45 @@
     <!-- ========================================== -->
     <!-- ARGUMENT MAP VIEW - Navigable network     -->
     <!-- ========================================== -->
-    <div
-      v-else-if="currentView === 'map'"
-      class="map-view"
-    >
+    <div v-else-if="currentView === 'map'" class="map-view">
       <div class="map-container">
         <div class="map-header">
-          <h3>{{ t("agora", "Argument Map") }}</h3>
-          <p>{{ t("agora", "Hover for details, click to navigate") }}</p>
+          <h3>{{ t('agora', 'Argument Map') }}</h3>
+          <p>{{ t('agora', 'Hover for details, click to navigate') }}</p>
         </div>
 
         <div class="map-canvas">
           <div class="map-network">
             <!-- All root options as branches -->
-            <div
-              v-if="rootOptions.length > 0"
-              class="map-level branches-level"
-            >
-              <div
-                v-for="option in rootOptions"
-                :key="option.id"
-                class="map-branch"
-              >
+            <div v-if="rootOptions.length > 0" class="map-level branches-level">
+              <div v-for="option in rootOptions" :key="option.id" class="map-branch">
                 <div
                   class="map-node branch-node"
                   :class="{
                     'for-node': option.type === 'position_for',
                     'against-node': option.type === 'position_against',
                     'neutral-node':
-                      option.type !== 'position_for' &&
-                      option.type !== 'position_against',
+                      option.type !== 'position_for' && option.type !== 'position_against',
                     selected: selectedOptionId === option.id,
                   }"
                   @click="selectOption(option)"
                 >
                   <div class="node-content">
                     <component
-                      :is="
-                        getOptionTypeIconComponent(
-                          option.type,
-                          allFamilyOptionTypes,
-                        )
-                      "
+                      :is="getOptionTypeIconComponent(option.type, allFamilyOptionTypes)"
                       :size="16"
                       class="node-icon"
                     />
                     <span class="node-label">{{ getOptionLabel(option) }}</span>
-                    <span class="node-type">{{
-                      getOptionTypeLabel(option.type)
-                    }}</span>
-                    <span
-                      v-if="getChildrenCount(option.id) > 0"
-                      class="node-badge"
-                    >
+                    <span class="node-type">{{ getOptionTypeLabel(option.type) }}</span>
+                    <span v-if="getChildrenCount(option.id) > 0" class="node-badge">
                       {{ getChildrenCount(option.id) }}
                     </span>
                   </div>
                 </div>
 
                 <!-- Children nodes with ItemCard in compact mode -->
-                <div
-                  v-if="getChildrenCount(option.id) > 0"
-                  class="map-children"
-                >
+                <div v-if="getChildrenCount(option.id) > 0" class="map-children">
                   <div
                     v-for="child in getChildrenForOption(option.id)"
                     :key="child.id"
@@ -625,14 +466,9 @@
                     </div>
 
                     <!-- Grandchildren -->
-                    <div
-                      v-if="getChildrenCount(child.id) > 0"
-                      class="map-grandchildren"
-                    >
+                    <div v-if="getChildrenCount(child.id) > 0" class="map-grandchildren">
                       <div
-                        v-for="grandchild in getChildrenForOption(
-                          child.id,
-                        ).slice(0, 3)"
+                        v-for="grandchild in getChildrenForOption(child.id).slice(0, 3)"
                         :key="grandchild.id"
                         class="map-node grandchild-node"
                         :class="{
@@ -641,15 +477,10 @@
                         @click.stop="selectOption(grandchild)"
                       >
                         <div class="node-content tiny">
-                          <span class="node-label">{{
-                            getOptionLabel(grandchild)
-                          }}</span>
+                          <span class="node-label">{{ getOptionLabel(grandchild) }}</span>
                         </div>
                       </div>
-                      <div
-                        v-if="getChildrenCount(child.id) > 3"
-                        class="map-more"
-                      >
+                      <div v-if="getChildrenCount(child.id) > 3" class="map-more">
                         +{{ getChildrenCount(child.id) - 3 }}
                       </div>
                     </div>
@@ -659,17 +490,11 @@
             </div>
 
             <!-- Empty state -->
-            <div
-              v-if="rootOptions.length === 0"
-              class="map-empty"
-            >
-              <component
-                :is="InquiryOptionIcons.Graph"
-                :size="48"
-              />
-              <p>{{ t("agora", "No options to display") }}</p>
+            <div v-if="rootOptions.length === 0" class="map-empty">
+              <component :is="InquiryOptionIcons.Graph" :size="48" />
+              <p>{{ t('agora', 'No options to display') }}</p>
               <span class="map-hint">{{
-                t("agora", "Add an option to start building the argument map")
+                t('agora', 'Add an option to start building the argument map')
               }}</span>
             </div>
           </div>
@@ -678,23 +503,23 @@
         <div class="map-legend">
           <div class="legend-item">
             <span class="legend-color position-for" />
-            <span>{{ getOptionTypeLabel("position_for") }}</span>
+            <span>{{ getOptionTypeLabel('position_for') }}</span>
           </div>
           <div class="legend-item">
             <span class="legend-color position-against" />
-            <span>{{ getOptionTypeLabel("position_against") }}</span>
+            <span>{{ getOptionTypeLabel('position_against') }}</span>
           </div>
           <div class="legend-item">
             <span class="legend-color neutral" />
-            <span>{{ t("agora", "Other options") }}</span>
+            <span>{{ t('agora', 'Other options') }}</span>
           </div>
           <div class="legend-item">
             <span class="legend-color child" />
-            <span>{{ t("agora", "Arguments / Children") }}</span>
+            <span>{{ t('agora', 'Arguments / Children') }}</span>
           </div>
           <div class="legend-item">
             <span class="legend-color selected" />
-            <span>{{ t("agora", "Selected") }}</span>
+            <span>{{ t('agora', 'Selected') }}</span>
           </div>
         </div>
       </div>
@@ -703,89 +528,83 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcButton from "@nextcloud/vue/components/NcButton";
-import { InquiryOptionIcons } from "../../utils/icons.ts";
-import ItemCard from "./ItemCard.vue";
-import DebateHeader from "./DebateHeader.vue";
-import DebateToolbar from "./DebateToolbar.vue";
-import DebateTreeNode from "./DebateTreeNode.vue";
+import { ref, computed } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import { InquiryOptionIcons } from '../../utils/icons.ts'
+import ItemCard from './ItemCard.vue'
+import DebateHeader from './DebateHeader.vue'
+import DebateToolbar from './DebateToolbar.vue'
+import DebateTreeNode from './DebateTreeNode.vue'
 import {
   getOptionTypeIconComponent,
   getOptionTypeLabel,
   detectPairedOptionTypes,
   getRootOptionTypesForFamily,
   getOptionTypesForFamily,
-} from "../../helpers/modules/InquiryOptionHelper";
-import type {
-  InquiryOptionType,
-  Option,
-  OptionFamily,
-} from "../../Types/index.ts";
-import type { Item } from "../../Types/index.ts";
-import { getItemsForFamily } from "../../helpers/modules/itemHelpers";
+} from '../../helpers/modules/InquiryOptionHelper'
+import type { InquiryOptionType, Option, OptionFamily } from '../../Types/index.ts'
+import type { Item } from '../../Types/index.ts'
+import { getItemsForFamily } from '../../helpers/modules/itemHelpers'
 
 // ============================================
 // Props
 // ============================================
 
 const props = defineProps<{
-  items: Item[];
-  parentId: number;
-  targetType: "option" | "inquiry";
-  optionTypes: InquiryOptionType[];
-  familyOptionTypes?: InquiryOptionType[];
-  family?: OptionFamily | null;
-  familyKey?: string;
-  isReadonly?: boolean;
-  appSettings?: Record<string, unknown>;
+  items: Item[]
+  parentId: number
+  targetType: 'option' | 'inquiry'
+  optionTypes: InquiryOptionType[]
+  familyOptionTypes?: InquiryOptionType[]
+  family?: OptionFamily | null
+  familyKey?: string
+  isReadonly?: boolean
+  appSettings?: Record<string, unknown>
   // keep these debate-specific props
-  debateQuestion?: string;
-  debateStatus?: string;
-  debatePhase?: string;
-}>();
+  debateQuestion?: string
+  debateStatus?: string
+  debatePhase?: string
+}>()
 
 // ============================================
 const emit = defineEmits<{
-  addOption: [optionType: string, parentId?: number];
-  openDetail: [item: Item];
-}>();
+  addOption: [optionType: string, parentId?: number]
+  openDetail: [item: Item]
+}>()
 
 // ============================================
 // State
 // ============================================
 
-const currentView = ref<"canvas" | "explore" | "map">("canvas");
-const cardDisplayMode = ref<"normal" | "compact" | "list">("normal");
-const selectedOptionId = ref<number | null>(null);
-const expandedOptionId = ref<number | null>(null);
+const currentView = ref<'canvas' | 'explore' | 'map'>('canvas')
+const cardDisplayMode = ref<'normal' | 'compact' | 'list'>('normal')
+const selectedOptionId = ref<number | null>(null)
+const expandedOptionId = ref<number | null>(null)
 
 // Navigation history
-const navigationHistory = ref<Array<number>>([]);
-const showBackButton = computed(() => navigationHistory.value.length > 0);
+const navigationHistory = ref<Array<number>>([])
+const showBackButton = computed(() => navigationHistory.value.length > 0)
 
 // ============================================
 // Get ALL option types for this family (for icon lookups, child creation)
 // ============================================
 
-const familyKey = computed(
-  () => props.familyKey ?? props.family?.family_type ?? "",
-);
+const familyKey = computed(() => props.familyKey ?? props.family?.family_type ?? '')
 
 const familyOptions = computed(() => {
-  const key = familyKey.value;
-  let list = key ? getItemsForFamily(props.items, key) : props.items;
-  if (!list.length && props.items.length) list = props.items;
-  return list;
-});
+  const key = familyKey.value
+  let list = key ? getItemsForFamily(props.items, key) : props.items
+  if (!list.length && props.items.length) list = props.items
+  return list
+})
 
 const allFamilyOptionTypes = computed(() =>
   getOptionTypesForFamily(
-    props.familyKey || props.family?.family_type || "debate",
-    props.familyOptionTypes,
-  ),
-);
+    props.familyKey || props.family?.family_type || 'debate',
+    props.familyOptionTypes
+  )
+)
 
 // ============================================
 // Root Option Types - computed from familyOptionTypes
@@ -794,9 +613,9 @@ const allFamilyOptionTypes = computed(() =>
 const rootOptionTypes = computed(() =>
   getRootOptionTypesForFamily(
     allFamilyOptionTypes.value,
-    props.familyKey ?? props.family?.family_type,
-  ),
-);
+    props.familyKey ?? props.family?.family_type
+  )
+)
 
 // ============================================
 // Views Configuration
@@ -804,27 +623,27 @@ const rootOptionTypes = computed(() =>
 
 const availableViews = [
   {
-    key: "canvas",
-    label: t("agora", "Debate"),
+    key: 'canvas',
+    label: t('agora', 'Debate'),
     icon: InquiryOptionIcons.Scale,
   },
   {
-    key: "explore",
-    label: t("agora", "Explore"),
+    key: 'explore',
+    label: t('agora', 'Explore'),
     icon: InquiryOptionIcons.Columns,
   },
-  { key: "map", label: t("agora", "Map"), icon: InquiryOptionIcons.Graph },
-] as const;
+  { key: 'map', label: t('agora', 'Map'), icon: InquiryOptionIcons.Graph },
+] as const
 
 const displayModes = [
-  { key: "normal", label: t("agora", "Normal"), icon: InquiryOptionIcons.Grid },
+  { key: 'normal', label: t('agora', 'Normal'), icon: InquiryOptionIcons.Grid },
   {
-    key: "compact",
-    label: t("agora", "Compact"),
+    key: 'compact',
+    label: t('agora', 'Compact'),
     icon: InquiryOptionIcons.Collapse,
   },
-  { key: "list", label: t("agora", "List"), icon: InquiryOptionIcons.List },
-] as const;
+  { key: 'list', label: t('agora', 'List'), icon: InquiryOptionIcons.List },
+] as const
 
 // ============================================
 // Computed - Core Data
@@ -832,44 +651,35 @@ const displayModes = [
 
 // Detect paired option types
 const detectedPairs = computed(() =>
-  detectPairedOptionTypes(
-    props.optionTypes,
-    props.familyKey ?? props.family?.family_type,
-  ),
-);
+  detectPairedOptionTypes(props.optionTypes, props.familyKey ?? props.family?.family_type)
+)
 
-const hasDetectedPairs = computed(() => detectedPairs.value.length > 0);
+const hasDetectedPairs = computed(() => detectedPairs.value.length > 0)
 
 // Check if FOR and AGAINST positions exist
-const hasForPositions = computed(
-  () => getOptionsByType("position_for").length > 0,
-);
-const hasAgainstPositions = computed(
-  () => getOptionsByType("position_against").length > 0,
-);
+const hasForPositions = computed(() => getOptionsByType('position_for').length > 0)
+const hasAgainstPositions = computed(() => getOptionsByType('position_against').length > 0)
 
 // Check if user can add positions
 const canAddForPosition = computed(() =>
-  rootOptionTypes.value.some((t) => t.option_type === "position_for"),
-);
+  rootOptionTypes.value.some((t) => t.option_type === 'position_for')
+)
 
 const canAddAgainstPosition = computed(() =>
-  rootOptionTypes.value.some((t) => t.option_type === "position_against"),
-);
+  rootOptionTypes.value.some((t) => t.option_type === 'position_against')
+)
 
 // Root options (parentId === 0 or undefined)
 const rootOptions = computed(() =>
-  familyOptions.value.filter((opt) => !opt.parentId || opt.parentId === 0),
-);
+  familyOptions.value.filter((opt) => !opt.parentId || opt.parentId === 0)
+)
 
 // Unpaired options (everything else)
 const unpairedOptions = computed(() =>
-  rootOptions.value.filter(
-    (opt) => opt.type !== "position_for" && opt.type !== "position_against",
-  ),
-);
+  rootOptions.value.filter((opt) => opt.type !== 'position_for' && opt.type !== 'position_against')
+)
 
-const hasUnpairedOptions = computed(() => unpairedOptions.value.length > 0);
+const hasUnpairedOptions = computed(() => unpairedOptions.value.length > 0)
 
 // ============================================
 // Debate Metrics
@@ -878,135 +688,118 @@ const hasUnpairedOptions = computed(() => unpairedOptions.value.length > 0);
 // The bar counts positions written on each side, not supporters, so the
 // labels show those counts rather than a percentage.
 const debateBalance = computed(() => {
-  const forPositions = getOptionsByType("position_for");
-  const againstPositions = getOptionsByType("position_against");
-  const total = forPositions.length + againstPositions.length || 1;
+  const forPositions = getOptionsByType('position_for')
+  const againstPositions = getOptionsByType('position_against')
+  const total = forPositions.length + againstPositions.length || 1
 
   return {
     for: Math.round((forPositions.length / total) * 100),
     against: Math.round((againstPositions.length / total) * 100),
     forCount: forPositions.length,
     againstCount: againstPositions.length,
-  };
-});
+  }
+})
 
 const debateMetrics = computed(() => {
-  const allChildren = familyOptions.value.filter(
-    (opt) => opt.parentId && opt.parentId > 0,
-  );
-  const objections = familyOptions.value.filter(
-    (opt) => opt.type === "objection",
-  );
+  const allChildren = familyOptions.value.filter((opt) => opt.parentId && opt.parentId > 0)
+  const objections = familyOptions.value.filter((opt) => opt.type === 'objection')
 
   return {
     participants: new Set(familyOptions.value.map((opt) => opt.owner?.id)).size,
     arguments: allChildren.length,
     objections: objections.length,
-  };
-});
+  }
+})
 
 // ============================================
 // Option Tree for Explore View
 // ============================================
 
 interface OptionNode extends Option {
-  depth: number;
-  children: OptionNode[];
+  depth: number
+  children: OptionNode[]
 }
 
-const buildOptionTree = (
-  parentId: number | null = null,
-  depth: number = 0,
-): OptionNode[] => {
+const buildOptionTree = (parentId: number | null = null, depth: number = 0): OptionNode[] => {
   // Find children of the current parent
   const children = familyOptions.value.filter((opt) => {
     // Normalize parentId to number for comparison
-    const optParentId =
-      typeof opt.parentId === "string"
-        ? parseInt(opt.parentId, 10)
-        : opt.parentId;
+    const optParentId = typeof opt.parentId === 'string' ? parseInt(opt.parentId, 10) : opt.parentId
 
     if (parentId === null) {
       // Root level: include options with no parent (null, undefined, 0, or '0')
-      return (
-        optParentId === null || optParentId === undefined || optParentId === 0
-      );
+      return optParentId === null || optParentId === undefined || optParentId === 0
     }
     // Child level: exact match
-    return optParentId === parentId;
-  });
+    return optParentId === parentId
+  })
 
   return children.map((opt) => ({
     ...opt,
     depth,
     children: buildOptionTree(opt.id, depth + 1),
-  }));
-};
+  }))
+}
 
-const optionTree = computed(() => buildOptionTree(null));
+const optionTree = computed(() => buildOptionTree(null))
 
 // ============================================
 // Helper Functions
 // ============================================
 
 const getOptionsByType = (type: string): Item[] =>
-  familyOptions.value.filter((i) => i.type === type);
+  familyOptions.value.filter((i) => i.type === type)
 
 const getOptionLabel = (item: Item | null): string => {
-  if (!item) return "";
-  return (
-    item.title || getOptionTypeLabel(item.type, allFamilyOptionTypes.value)
-  );
-};
+  if (!item) return ''
+  return item.title || getOptionTypeLabel(item.type, allFamilyOptionTypes.value)
+}
 
 const getChildrenForOption = (optionId: number): Item[] => {
-  const item = familyOptions.value.find((i) => i.id === optionId);
-  if (!item) return [];
+  const item = familyOptions.value.find((i) => i.id === optionId)
+  if (!item) return []
 
-  const typeDef = props.optionTypes.find((t) => t.option_type === item.type);
-  if (!typeDef) return [];
+  const typeDef = props.optionTypes.find((t) => t.option_type === item.type)
+  if (!typeDef) return []
 
-  let allowedChildTypes: string[] = [];
-  if (typeof typeDef.allowed_response === "string") {
+  let allowedChildTypes: string[] = []
+  if (typeof typeDef.allowed_response === 'string') {
     try {
-      const parsed = JSON.parse(typeDef.allowed_response);
-      if (Array.isArray(parsed)) allowedChildTypes = parsed;
+      const parsed = JSON.parse(typeDef.allowed_response)
+      if (Array.isArray(parsed)) allowedChildTypes = parsed
     } catch {
       /* ignore */
     }
   } else if (Array.isArray(typeDef.allowed_response)) {
-    allowedChildTypes = typeDef.allowed_response;
+    allowedChildTypes = typeDef.allowed_response
   }
 
-  if (allowedChildTypes.length === 0) return [];
+  if (allowedChildTypes.length === 0) return []
 
   return familyOptions.value.filter(
-    (i) => i.parentId === optionId && allowedChildTypes.includes(i.type),
-  );
-};
+    (i) => i.parentId === optionId && allowedChildTypes.includes(i.type)
+  )
+}
 
 const selectedOption = computed<Item | null>(() => {
-  if (!selectedOptionId.value) return null;
-  return (
-    familyOptions.value.find((i) => i.id === selectedOptionId.value) || null
-  );
-});
+  if (!selectedOptionId.value) return null
+  return familyOptions.value.find((i) => i.id === selectedOptionId.value) || null
+})
 
-const getChildrenCount = (optionId: number): number =>
-  getChildrenForOption(optionId).length;
+const getChildrenCount = (optionId: number): number => getChildrenForOption(optionId).length
 
 const groupedChildren = computed(() => {
-  if (!selectedOptionId.value) return {};
-  const children = getChildrenForOption(selectedOptionId.value);
-  const groups: Record<string, Option[]> = {};
+  if (!selectedOptionId.value) return {}
+  const children = getChildrenForOption(selectedOptionId.value)
+  const groups: Record<string, Option[]> = {}
   for (const child of children) {
     if (!groups[child.type]) {
-      groups[child.type] = [];
+      groups[child.type] = []
     }
-    groups[child.type].push(child);
+    groups[child.type].push(child)
   }
-  return groups;
-});
+  return groups
+})
 
 // ============================================
 // Navigation Methods
@@ -1015,90 +808,90 @@ const selectOption = (option: Option) => {
   if (selectedOptionId.value === option.id) {
     // If already selected, toggle expanded view
     if (expandedOptionId.value === option.id) {
-      closeExpandedView();
+      closeExpandedView()
     } else {
-      expandedOptionId.value = option.id;
+      expandedOptionId.value = option.id
     }
-    return;
+    return
   }
 
   if (selectedOptionId.value) {
-    navigationHistory.value.push(selectedOptionId.value);
+    navigationHistory.value.push(selectedOptionId.value)
   }
-  selectedOptionId.value = option.id;
-  expandedOptionId.value = option.id;
-};
+  selectedOptionId.value = option.id
+  expandedOptionId.value = option.id
+}
 
 const closeExpandedView = () => {
-  expandedOptionId.value = null;
-};
+  expandedOptionId.value = null
+}
 
 const goBack = () => {
-  const last = navigationHistory.value.pop();
+  const last = navigationHistory.value.pop()
   if (last) {
-    selectedOptionId.value = last;
-    expandedOptionId.value = last;
+    selectedOptionId.value = last
+    expandedOptionId.value = last
   }
-};
+}
 
 const openDetail = (option: Option) => {
-  emit("openDetail", option);
-};
+  emit('openDetail', option)
+}
 
 // ============================================
 // Action Methods
 // ============================================
 
 const canAddChild = (option: Option) => {
-  const typeDef = props.optionTypes.find((t) => t.option_type === option.type);
-  if (!typeDef) return false;
+  const typeDef = props.optionTypes.find((t) => t.option_type === option.type)
+  if (!typeDef) return false
 
-  let allowedResponses: string[] = [];
-  if (typeof typeDef.allowed_response === "string") {
+  let allowedResponses: string[] = []
+  if (typeof typeDef.allowed_response === 'string') {
     try {
-      const parsed = JSON.parse(typeDef.allowed_response);
+      const parsed = JSON.parse(typeDef.allowed_response)
       if (Array.isArray(parsed)) {
-        allowedResponses = parsed;
+        allowedResponses = parsed
       }
     } catch {
       // ignore
     }
   } else if (Array.isArray(typeDef.allowed_response)) {
-    allowedResponses = typeDef.allowed_response;
+    allowedResponses = typeDef.allowed_response
   }
-  return allowedResponses.length > 0;
-};
+  return allowedResponses.length > 0
+}
 
 const openAddOptionDialog = (type: string, parentId?: number) => {
-  emit("addOption", type, parentId);
-};
+  emit('addOption', type, parentId)
+}
 
 const addResponse = (option: Option) => {
-  const typeDef = props.optionTypes.find((t) => t.option_type === option.type);
-  if (!typeDef) return;
+  const typeDef = props.optionTypes.find((t) => t.option_type === option.type)
+  if (!typeDef) return
 
-  let allowedResponses: string[] = [];
-  if (typeof typeDef.allowed_response === "string") {
+  let allowedResponses: string[] = []
+  if (typeof typeDef.allowed_response === 'string') {
     try {
-      const parsed = JSON.parse(typeDef.allowed_response);
+      const parsed = JSON.parse(typeDef.allowed_response)
       if (Array.isArray(parsed)) {
-        allowedResponses = parsed;
+        allowedResponses = parsed
       }
     } catch {
       // ignore
     }
   } else if (Array.isArray(typeDef.allowed_response)) {
-    allowedResponses = typeDef.allowed_response;
+    allowedResponses = typeDef.allowed_response
   }
 
-  const childType = allowedResponses[0] || "";
+  const childType = allowedResponses[0] || ''
   if (childType) {
     // Emit to parent
-    emit("addOption", childType, option.id);
+    emit('addOption', childType, option.id)
   }
-};
+}
 
-console.log(" ITEMS IN PAIRED ", props.items);
+console.log(' ITEMS IN PAIRED ', props.items)
 </script>
 
 <style scoped lang="scss">
@@ -1875,7 +1668,7 @@ $neutral-color: #6c757d;
               pointer-events: none;
 
               &::after {
-                content: "";
+                content: '';
                 position: absolute;
                 top: 100%;
                 left: 50%;

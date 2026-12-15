@@ -7,22 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <section class="news-widget">
     <header class="section-header">
       <div class="header-left">
-        <component
-          :is="Icons.Megaphone"
-          :size="20"
-          class="header-icon"
-        />
-        <h2>{{ title || t("agora", "Your news") }}</h2>
+        <component :is="Icons.Megaphone" :size="20" class="header-icon" />
+        <h2>{{ title || t('agora', 'Your news') }}</h2>
       </div>
     </header>
 
     <ul class="news-list">
-      <li
-        v-for="item in items"
-        :key="item.id"
-        class="news-item"
-        @click="emit('click', item)"
-      >
+      <li v-for="item in items" :key="item.id" class="news-item" @click="emit('click', item)">
         <div
           class="news-thumb"
           :style="{ backgroundImage: `url(${resolveCoverUrl(item.coverId)})` }"
@@ -40,71 +31,60 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </div>
       </li>
 
-      <li
-        v-if="items.length === 0"
-        class="news-empty"
-      >
-        <component
-          :is="Icons.Megaphone"
-          :size="32"
-        />
-        <p>{{ t("agora", "No news yet") }}</p>
+      <li v-if="items.length === 0" class="news-empty">
+        <component :is="Icons.Megaphone" :size="32" />
+        <p>{{ t('agora', 'No news yet') }}</p>
       </li>
     </ul>
 
-    <a
-      class="news-all-link"
-      @click="emit('viewAll')"
-    >
-      {{ t("agora", "See all news") }} →
-    </a>
+    <a class="news-all-link" @click="emit('viewAll')"> {{ t('agora', 'See all news') }} → </a>
   </section>
 </template>
 
 <script setup lang="ts">
-import { t } from "@nextcloud/l10n";
-import { InquiryGeneralIcons as Icons } from "../../../utils/icons";
-import newsPlaceholder from "../../../assets/img/news.png";
+import { t } from '@nextcloud/l10n'
+import { InquiryGeneralIcons as Icons } from '../../../utils/icons'
+import newsPlaceholder from '../../../assets/img/news.png'
 
 export interface NewsItem {
-  id: number;
-  title: string;
-  description: string;
-  created: string | number;
-  coverId?: number | string;
-  tag?: string;
-  tagColor?: string;
-  tagBg?: string;
+  id: number
+  title: string
+  description: string
+  created: string | number
+  coverId?: number | string
+  tag?: string
+  tagColor?: string
+  tagBg?: string
 }
 
 withDefaults(
   defineProps<{
-    items?: NewsItem[];
-    title?: string;
+    items?: NewsItem[]
+    title?: string
   }>(),
-  { items: () => [], title: "" },
-);
+  { items: () => [], title: '' }
+)
 
 const emit = defineEmits<{
-  click: [item: NewsItem];
-  viewAll: [];
-}>();
+  click: [item: NewsItem]
+  viewAll: []
+}>()
 
 function resolveCoverUrl(src?: number | string): string {
   // Sin cover → imagen por defecto del proyecto
-  if (src === undefined || src === null || src === "") {
-    return newsPlaceholder;
+  if (src === undefined || src === null || src === '') {
+    return newsPlaceholder
   }
 
-  const s = String(src);
+  const s = String(src)
 
-  if (/^https?:\/\//i.test(s) || s.startsWith("/")) return s;
+  if (/^https?:\/\//i.test(s) || s.startsWith('/')) return s
 
   if (/^\d+$/.test(s)) {
-    return `${window.location.origin}/index.php/core/preview?fileId=${s}&x=1200&y=400&a=1`;
+    return `${window.location.origin}/index.php/core/preview?fileId=${s}&x=1200&y=400&a=1`
   }
 
-  return s;
+  return s
 }
 </script>
 

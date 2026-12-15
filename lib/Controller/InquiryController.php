@@ -131,10 +131,13 @@ class InquiryController extends BaseController
 
     private function getFullInquiry(int $inquiryId, bool $withTimings = false): array
     {
+        
         $timerMicro['start'] = microtime(true);
+	$inquiry = $this->inquiryService->get($inquiryId, true);
+    
+	$inquiry->setMiscFields($this->inquiryMiscService->findByInquiryId($inquiryId));
 
-        $inquiry = $this->inquiryService->get($inquiryId, true);
-        $inquiry->setMiscFields($this->inquiryMiscService->findByInquiryId($inquiryId));
+
 
         $diffMicro['total'] = microtime(true) - $timerMicro['start'];
         $timerMicro['inquiry'] = microtime(true);
@@ -166,8 +169,13 @@ class InquiryController extends BaseController
         $supports = $this->supportService->getSupportsByInquiry($inquiryId);
         $timerMicro['supports'] = microtime(true);
 
-        $participation = $this->participationService->getPolicyWithRelations('inquiry', $inquiryId);
-        $timerMicro['participation'] = microtime(true);
+        $participations = $this->participationService->getPoliciesWithRelations('inquiry', $inquiryId);
+        $timerMicro['participations'] = microtime(true);
+	
+	$dto = $this->inquiryService->toReadDto($inquiry); 
+	$dto->shares     = $shares;
+	$dto->isShared   = count($shares) > 0;
+	$dto->participationPolicies = $participations;
 
         $diffMicro['inquiry'] = $timerMicro['inquiry'] - $timerMicro['start'];
         $diffMicro['options'] = $timerMicro['options'] - $timerMicro['inquiry'];
@@ -179,38 +187,27 @@ class InquiryController extends BaseController
         $diffMicro['supportEngine'] = $timerMicro['supportEngine'] - $timerMicro['inquiryLink'];
         $diffMicro['supportResult'] = $timerMicro['supportResult'] - $timerMicro['supportEngine'];
         $diffMicro['supports'] = $timerMicro['supports'] - $timerMicro['supportResult'];
-        $diffMicro['participation'] = $timerMicro['participation'] - $timerMicro['supports'];
 
         if ($withTimings) {
-            return [
-                'inquiry' => $inquiry,
-                'options' => $options,
-                'comments' => $comments,
-                'shares' => $shares,
-                'subscribed' => $subscribed,
-                'attachments' => $attachments,
-                'inquiryLink' => $inquiryLink,
-                'supportEngine' => $supportEngine,
-                'supportResult' => $supportResult,
-                'supports' => $supports,
-                'participation' => $participation,
-                'diffMicro' => $diffMicro,
-            ];
+            $this->logger->debug('getFull timings', ['app' => 'agora', 'diffMicro' => $diffMicro]);
         }
 
         return [
-            'inquiry' => $inquiry,
-            'options' => $options,
-            'comments' => $comments,
-            'shares' => $shares,
-            'subscribed' => $subscribed,
-            'attachments' => $attachments,
-            'inquiryLink' => $inquiryLink,
-            'supportEngine' => $supportEngine,
-            'supportResult' => $supportResult,
-            'supports' => $supports,
-            'participation' => $participation,
-        ];
+            'inquiry'              => $inquiry,
+            'options'              => $options,
+            'comments'             => $comments,
+            'effectivePermissions' => $dto->effectivePermissions,
+            'participationPolicies'=> $dto->participationPolicies,
+            'isShared'             => $dto->isShared,
+            'shares'               => $shares,
+            'subscribed'           => $subscribed,
+            'attachments'          => $attachments,
+            'inquiryLink'          => $inquiryLink,
+            'supportEngine'        => $supportEngine,
+            'supportResult'        => $supportResult,
+            'supports'             => $supports,
+	];
+
     }
 
     #[NoAdminRequired]
@@ -240,6 +237,7 @@ class InquiryController extends BaseController
                 isset($data['locationId'])  ? (int) $data['locationId']     : 0,
                 isset($data['categoryId'])  ? (int) $data['categoryId']     : 0,
                 isset($data['miscFields']) && is_array($data['miscFields']) ? $data['miscFields'] : [],
+                isset($data['visibilityGroups']) && is_array($data['visibilityGroups']) ? $data['visibilityGroups'] : [],
             );
 
             $inquiry = $this->inquiryService->createFromDto($dto);

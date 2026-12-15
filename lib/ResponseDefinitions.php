@@ -57,7 +57,6 @@ namespace OCA\Agora;
  *  user?: string,
  *  isAdmin: boolean,
  *  isModerator: boolean,
- *  isLegislative: boolean,
  *  isGroupEditor: boolean,
  *  isOfficial: boolean,
  *  isGuest: boolean,

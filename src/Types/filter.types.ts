@@ -8,32 +8,32 @@
  */
 export interface FilterableItem {
   // Classification
-  type?: string;
-  inquiryType?: string;
-  groupType?: string;
-  family?: string;
-  optionFamily?: string;
+  type?: string
+  inquiryType?: string
+  groupType?: string
+  family?: string
+  optionFamily?: string
 
   // Status
-  status?: { inquiryStatus?: string };
-  statusKey?: string;
+  status?: { inquiryStatus?: string }
+  statusKey?: string
 
   // Timestamps
-  created?: number;
-  createdAt?: number;
-  timestamp?: number;
+  created?: number
+  createdAt?: number
+  timestamp?: number
 
   // Ownership
-  owner?: { id?: string };
-  userId?: string;
-  groupId?: number;
-  inquiryGroupId?: number;
+  owner?: { id?: string }
+  userId?: string
+  groupId?: number
+  inquiryGroupId?: number
 
   // Categorisation
-  category?: string;
-  location?: string;
-  tags?: string[];
+  category?: string
+  location?: string
+  tags?: string[]
 
   // Free-form extensions
-  miscFields?: Record<string, unknown>;
+  miscFields?: Record<string, unknown>
 }

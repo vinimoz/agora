@@ -13,6 +13,7 @@ use JsonSerializable;
 use OCA\Agora\AppConstants;
 use OCA\Agora\Helper\Container;
 use OCP\IURLGenerator;
+use OCA\Agora\Db\Trait\HasParticipationLevel;
 
 /**
  * @psalm-suppress UnusedProperty
@@ -119,24 +120,7 @@ class Share extends EntityWithUser implements JsonSerializable
 		self::TYPE_ADMIN,
 	];
 
-	// Permission flags
-	public const PARTICIPATION_NONE = 0;
-
-	public const PARTICIPATION_VOTE = 1;       // 0b001
-	public const PARTICIPATION_COMMENT = 2;    // 0b010
-	public const PARTICIPATION_OPTION = 4;     // 0b100
-
-	public const PARTICIPATION_VOTE_COMMENT = 3; // 0b011
-
-	public const PARTICIPATION_ALL = 7;          // 0b111
-
-	public const PARTICIPATION_LEVELS = [
-		self::PARTICIPATION_NONE,
-		self::PARTICIPATION_VOTE,
-		self::PARTICIPATION_COMMENT,
-		self::PARTICIPATION_VOTE_COMMENT,
-		self::PARTICIPATION_ALL,
-	];
+	use HasParticipationLevel;
 
 	protected IURLGenerator $urlGenerator;
 
@@ -155,7 +139,7 @@ class Share extends EntityWithUser implements JsonSerializable
 	protected int $locked = 0;
 	protected ?string $miscSettings = null;
 	protected int $deleted = 0;
-	protected ?int $participationLevel = 0;
+	protected int $participationLevel = 0;
 
 	// joined columns
 	protected int $supported = 0;
@@ -254,26 +238,6 @@ class Share extends EntityWithUser implements JsonSerializable
 		$this->setMiscSettingsByKey('publicInquiryEmail', $value);
 	}
 
-	public function canVote(): bool
-	{
-		if ($this->getDeleted() || $this->getLocked()) {
-			return false;
-		}
-		return ($this->participationLevel & self::PARTICIPATION_VOTE) === self::PARTICIPATION_VOTE;
-	}
-
-	public function canComment(): bool
-	{
-		if ($this->getDeleted() || $this->getLocked()) {
-			return false;
-		}
-		return ($this->participationLevel & self::PARTICIPATION_COMMENT) === self::PARTICIPATION_COMMENT;
-	}
-
-	public function canParticipate(): bool
-	{
-		return $this->canVote() || $this->canComment();
-	}
 
 	public function getParticipationLevel(): int
 	{
@@ -282,15 +246,15 @@ class Share extends EntityWithUser implements JsonSerializable
 
 	public function setParticipationLevel(int $level): void
 	{
-		if (!in_array($level, self::PARTICIPATION_LEVELS, true)) {
-			throw new \InvalidArgumentException(
-				'Invalid participation level: ' . $level
-			);
-		}
+		$this->validateParticipationLevel($level);
 		$this->markFieldUpdated('participationLevel');
 		$this->participationLevel = $level;
 	}
 
+	protected function isParticipationBlocked(): bool
+	{
+		return (bool) ($this->getDeleted() || $this->getLocked());
+	}
 
 	/**
 	 * Share label for public shares, falls back to username until migrated

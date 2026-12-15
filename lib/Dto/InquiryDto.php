@@ -23,7 +23,8 @@ class InquiryDto implements JsonSerializable
         public ?int $parentId = null,
         public ?int $locationId = 0,
         public ?int $categoryId = 0,
-        public ?array $miscFields = [],
+	public ?array $miscFields = [],
+	public ?array $visibilityGroups = null,
     ) {
         $this->validate();
     }
@@ -48,26 +49,30 @@ class InquiryDto implements JsonSerializable
             $data['locationId'] ?? 0,
             $data['categoryId'] ?? 0,
             $data['miscFields'] ?? [],
+            isset($data['visibilityGroups']) && is_array($data['visibilityGroups'])
+                ? $data['visibilityGroups']
+                : null,
         );
     }
 
     public function jsonSerialize(): array
     {
         return [
-            'title' => $this->title,
-            'type' => $this->type->value,
-            'family' => $this->type->family,
-            'visibility' => $this->type->visibility,
-            'ownedGroup' => $this->ownedGroup,
-            'description' => $this->description,
-            'parentId' => $this->parentId,
-            'locationId' => $this->locationId,
-            'categoryId' => $this->categoryId,
-            'miscFields' => $this->miscFields,
+            'title'            => $this->title,
+            'type'             => $this->type,
+            'family'           => $this->family,
+            'visibility'       => $this->visibility,
+            'ownedGroup'       => $this->ownedGroup,
+            'description'      => $this->description,
+            'parentId'         => $this->parentId,
+            'locationId'       => $this->locationId,
+            'categoryId'       => $this->categoryId,
+            'miscFields'       => $this->miscFields,
+            'visibilityGroups' => $this->visibilityGroups,
         ];
     }
 
-    public function toServiceArray(): array
+	    public function toServiceArray(): array
     {
         $miscFields = [];
         foreach ($this->miscFields as $key => $value) {
@@ -79,16 +84,18 @@ class InquiryDto implements JsonSerializable
             }
         }
         return [
-        'title' => $this->title,
-        'type' => $this->type,
-        'family' => $this->family,
-        'visibility' => $this->visibility,
-        'ownedGroup' => $this->ownedGroup,
-        'description' => $this->description,
-        'parent_id' => $this->parentId,
-        'location_id' => $this->locationId,
-        'category_id' => $this->categoryId,
-        'misc_fields' => $miscFields,
+            'title'            => $this->title,
+            'type'             => $this->type,
+            'family'           => $this->family,
+            'visibility'       => $this->visibility,
+            'ownedGroup'       => $this->ownedGroup,
+            'description'      => $this->description,
+            'parent_id'        => $this->parentId,
+            'location_id'      => $this->locationId,
+            'category_id'      => $this->categoryId,
+            'misc_fields'      => $miscFields,
+            'visibilityGroups' => $this->visibilityGroups,
         ];
-    }
+	    }
+
 }

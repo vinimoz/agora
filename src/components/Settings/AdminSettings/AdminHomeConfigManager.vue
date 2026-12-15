@@ -3,135 +3,124 @@
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcButton from "@nextcloud/vue/components/NcButton";
-import NcInputField from "@nextcloud/vue/components/NcInputField";
-import { showError, showSuccess } from "@nextcloud/dialogs";
-import { useAppSettingsStore } from "../../../stores/appSettings.ts";
-import { AppSettingsAPI } from "../../../Api/index.ts";
-import { getHomeTemplate } from "../../../composables/homeDefaults";
-import {
-  ORGANIZATION_TYPES,
-  type OrganizationType,
-} from "../../../Types/experience.types";
+import { computed, onMounted, reactive, ref } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import NcInputField from '@nextcloud/vue/components/NcInputField'
+import { showError, showSuccess } from '@nextcloud/dialogs'
+import { useAppSettingsStore } from '../../../stores/appSettings.ts'
+import { AppSettingsAPI } from '../../../Api/index.ts'
+import { getHomeTemplate } from '../../../composables/homeDefaults'
+import { ORGANIZATION_TYPES, type OrganizationType } from '../../../Types/experience.types'
 
 import type {
   HomeConfig,
   HomeConfigData,
   HomeConfigPayload,
   HomeConfigRecord,
-} from "../../../Types/appSettings.types.ts";
+} from '../../../Types/appSettings.types.ts'
 
-const store = useAppSettingsStore();
+const store = useAppSettingsStore()
 
-type HomeImageSlot = "hero" | "promo";
+type HomeImageSlot = 'hero' | 'promo'
 
 interface SectionLabelRow {
-  key: string;
-  value: string;
+  key: string
+  value: string
 }
 
 interface TemplateRow {
-  key: OrganizationType;
-  label: string;
-  description: string;
-  isDefault: boolean;
-  record?: HomeConfigRecord;
+  key: OrganizationType
+  label: string
+  description: string
+  isDefault: boolean
+  record?: HomeConfigRecord
 }
 
 type FormState = {
-  id: number | null;
-  configKey: OrganizationType;
-  label: string;
-  description: string;
-  sortOrder: number;
-  data: HomeConfigData;
-  rawJson: string;
-};
+  id: number | null
+  configKey: OrganizationType
+  label: string
+  description: string
+  sortOrder: number
+  data: HomeConfigData
+  rawJson: string
+}
 
 // ── Organization types ─────────────────────────────────────
 
 function orgTypeLabel(key: OrganizationType): string {
   const labels: Record<OrganizationType, string> = {
-    municipality: t("agora", "Municipality"),
-    university: t("agora", "University"),
-    association: t("agora", "Association"),
-    cooperative: t("agora", "Cooperative"),
-    company: t("agora", "Company"),
-  };
+    municipality: t('agora', 'Municipality'),
+    university: t('agora', 'University'),
+    association: t('agora', 'Association'),
+    cooperative: t('agora', 'Cooperative'),
+    company: t('agora', 'Company'),
+  }
 
-  return labels[key];
+  return labels[key]
 }
 
 function isOrgType(value: unknown): value is OrganizationType {
-  return (
-    typeof value === "string" &&
-    (ORGANIZATION_TYPES as readonly string[]).includes(value)
-  );
+  return typeof value === 'string' && (ORGANIZATION_TYPES as readonly string[]).includes(value)
 }
 
 const activeType = computed<OrganizationType>(() => {
-  const type = store.getOrganizationType;
-  return isOrgType(type) ? type : "municipality";
-});
+  const type = store.getOrganizationType
+  return isOrgType(type) ? type : 'municipality'
+})
 
 // ── Template list ──────────────────────────────────────────
 
 const allTemplates = computed<TemplateRow[]>(() =>
   ORGANIZATION_TYPES.map((key) => {
-    const record = store.homeConfigs.find(
-      (config) => config.config_key === key,
-    );
+    const record = store.homeConfigs.find((config) => config.config_key === key)
 
     return {
       key,
       label: record?.label ?? orgTypeLabel(key),
-      description:
-        record?.description ?? t("agora", "Default template provided by Agora"),
+      description: record?.description ?? t('agora', 'Default template provided by Agora'),
       isDefault: activeType.value === key,
       record,
-    };
-  }),
-);
+    }
+  })
+)
 
 onMounted(() => {
   store.loadHomeConfigs().catch(() => {
-    showError(t("agora", "Could not load home configurations"));
-  });
-});
+    showError(t('agora', 'Could not load home configurations'))
+  })
+})
 
 // ── Editor state ───────────────────────────────────────────
 
-const isEditorOpen = ref(false);
-const activeTab = ref("general");
-const saving = ref(false);
+const isEditorOpen = ref(false)
+const activeTab = ref('general')
+const saving = ref(false)
 
-const slotInputs = ref<Partial<Record<HomeImageSlot, HTMLInputElement | null>>>(
-  {},
-);
+const slotInputs = ref<Partial<Record<HomeImageSlot, HTMLInputElement | null>>>({})
 
-const sectionLabelRows = ref<SectionLabelRow[]>([]);
+const sectionLabelRows = ref<SectionLabelRow[]>([])
 
 const form = reactive<FormState>({
   id: null,
-  configKey: "municipality",
-  label: "",
-  description: "",
+  configKey: 'municipality',
+  label: '',
+  description: '',
   sortOrder: 0,
   data: {},
-  rawJson: "{}",
-});
+  rawJson: '{}',
+})
 
 const tabs = [
-  { id: "general", label: t("agora", "General") },
-  { id: "hero", label: t("agora", "Hero") },
-  { id: "promo", label: t("agora", "Promo") },
-  { id: "sectionLabels", label: t("agora", "Section labels") },
-  { id: "relevance", label: t("agora", "Relevance") },
-  { id: "sections", label: t("agora", "Sections") },
-  { id: "advanced", label: t("agora", "Advanced (JSON)") },
-];
+  { id: 'general', label: t('agora', 'General') },
+  { id: 'hero', label: t('agora', 'Hero') },
+  { id: 'promo', label: t('agora', 'Promo') },
+  { id: 'sectionLabels', label: t('agora', 'Section labels') },
+  { id: 'relevance', label: t('agora', 'Relevance') },
+  { id: 'sections', label: t('agora', 'Sections') },
+  { id: 'advanced', label: t('agora', 'Advanced (JSON)') },
+]
 
 // ── Template ⇄ data adapters ───────────────────────────────
 
@@ -145,9 +134,9 @@ function templateToData(template: HomeConfig): HomeConfigData {
       subtitle: template.hero.subtitle,
       // Bundled images are not stored as uploaded filenames.
       actions: (template.hero.actions ?? []).map((action) => ({
-        label: action.label ?? "",
-        url: action.url ?? "",
-        type: action.type ?? "primary",
+        label: action.label ?? '',
+        url: action.url ?? '',
+        type: action.type ?? 'primary',
         icon: action.icon,
       })),
     },
@@ -163,14 +152,14 @@ function templateToData(template: HomeConfig): HomeConfigData {
       })),
       weights: { ...template.relevance.weights },
     },
-  };
+  }
 }
 
 function mergeWithTemplate(
   partial: Partial<HomeConfigData>,
-  key: OrganizationType,
+  key: OrganizationType
 ): HomeConfigData {
-  const base = templateToData(getHomeTemplate(key));
+  const base = templateToData(getHomeTemplate(key))
 
   return {
     sections: partial.sections ?? base.sections,
@@ -181,14 +170,12 @@ function mergeWithTemplate(
     hero: {
       ...base.hero,
       ...(partial.hero ?? {}),
-      actions: (partial.hero?.actions ?? base.hero.actions ?? []).map(
-        (action) => ({
-          label: action.label ?? "",
-          url: action.url ?? "",
-          type: action.type ?? "primary",
-          icon: action.icon,
-        }),
-      ),
+      actions: (partial.hero?.actions ?? base.hero.actions ?? []).map((action) => ({
+        label: action.label ?? '',
+        url: action.url ?? '',
+        type: action.type ?? 'primary',
+        icon: action.icon,
+      })),
     },
     promo: {
       ...base.promo,
@@ -205,79 +192,79 @@ function mergeWithTemplate(
         ...(partial.relevance?.weights ?? {}),
       },
     },
-  };
+  }
 }
 
 // ── Open / close editor ────────────────────────────────────
 
 function customizeTemplate(row: TemplateRow) {
-  const data = templateToData(getHomeTemplate(row.key));
+  const data = templateToData(getHomeTemplate(row.key))
 
-  isEditorOpen.value = true;
-  activeTab.value = "general";
+  isEditorOpen.value = true
+  activeTab.value = 'general'
 
   Object.assign(form, {
     id: null,
     configKey: row.key,
     label: row.label,
-    description: "",
+    description: '',
     sortOrder: 0,
     data,
     rawJson: JSON.stringify(data, null, 2),
-  });
+  })
 
-  loadSectionLabelRows();
+  loadSectionLabelRows()
 }
 
 function openEdit(record: HomeConfigRecord) {
-  const key = record.config_key;
+  const key = record.config_key
 
   if (!isOrgType(key)) {
-    showError(t("agora", "Unknown organization type"));
-    return;
+    showError(t('agora', 'Unknown organization type'))
+    return
   }
 
   const data = mergeWithTemplate(
     JSON.parse(JSON.stringify(record.data ?? {})) as Partial<HomeConfigData>,
-    key,
-  );
+    key
+  )
 
-  isEditorOpen.value = true;
-  activeTab.value = "general";
+  isEditorOpen.value = true
+  activeTab.value = 'general'
 
   Object.assign(form, {
     id: record.id,
     configKey: key,
     label: record.label,
-    description: record.description ?? "",
+    description: record.description ?? '',
     sortOrder: record.sort_order,
     data,
     rawJson: JSON.stringify(data, null, 2),
-  });
+  })
 
-  loadSectionLabelRows();
+  loadSectionLabelRows()
 }
 
 function closeEditor() {
-  isEditorOpen.value = false;
+  isEditorOpen.value = false
 }
 
 // ── Default template ───────────────────────────────────────
 
 async function setAsDefault(row: TemplateRow) {
   if (row.isDefault) {
-    return;
+    return
   }
 
   try {
-    await store.updateOrganizationType(row.key);
+    await store.updateOrganizationType(row.key)
     showSuccess(
-      t("agora", "Home template set to {label}", {
+      t('agora', 'Home template set to {label}', {
         label: row.label,
-      }),
-    );
+      })
+    )
   } catch {
-    showError(t("agora", "Could not update the default home template"));
+    showError(t('agora', 'Could not update the default home template'))
   }
 }
 
@@ -285,14 +272,14 @@ async function setAsDefault(row: TemplateRow) {
 
 async function ensureRecordExists(): Promise<number> {
   if (form.id !== null) {
-    return form.id;
+    return form.id
   }
 
   if (!form.label.trim()) {
-    throw new Error(t("agora", "Display label is required"));
+    throw new Error(t('agora', 'Display label is required'))
   }
 
-  applySectionLabelRows();
+  applySectionLabelRows()
 
   const payload: HomeConfigPayload = {
     configKey: form.configKey,
@@ -300,251 +287,236 @@ async function ensureRecordExists(): Promise<number> {
     description: form.description || null,
     data: form.data,
     sortOrder: Number(form.sortOrder) || 0,
-  };
+  }
 
-  const record = await store.createHomeConfigRecord(payload);
+  const record = await store.createHomeConfigRecord(payload)
 
-  form.id = record.id;
+  form.id = record.id
 
-  return record.id;
+  return record.id
 }
 
 // ── Template data helpers ──────────────────────────────────
 
 function getSlot(slot: HomeImageSlot) {
-  if (slot === "hero") {
-    form.data.hero ??= {};
-    return form.data.hero;
+  if (slot === 'hero') {
+    form.data.hero ??= {}
+    return form.data.hero
   }
 
-  form.data.promo ??= {};
-  return form.data.promo;
+  form.data.promo ??= {}
+  return form.data.promo
 }
 
 function resetSection(section: keyof HomeConfigData) {
-  const defaults = templateToData(getHomeTemplate(form.configKey));
-  const value = defaults[section];
+  const defaults = templateToData(getHomeTemplate(form.configKey))
+  const value = defaults[section]
 
-  Object.assign(form.data, { [section]: value });
+  Object.assign(form.data, { [section]: value })
 
-  if (section === "sectionLabels") {
-    loadSectionLabelRows();
+  if (section === 'sectionLabels') {
+    loadSectionLabelRows()
   }
 
-  refreshRawFromData();
+  refreshRawFromData()
 }
 
 // ── Section labels ─────────────────────────────────────────
 
 function loadSectionLabelRows() {
-  sectionLabelRows.value = Object.entries(form.data.sectionLabels ?? {}).map(
-    ([key, value]) => ({
-      key,
-      value: String(value),
-    }),
-  );
+  sectionLabelRows.value = Object.entries(form.data.sectionLabels ?? {}).map(([key, value]) => ({
+    key,
+    value: String(value),
+  }))
 }
 
 function addSectionLabel() {
-  sectionLabelRows.value.push({ key: "", value: "" });
+  sectionLabelRows.value.push({ key: '', value: '' })
 }
 
 function removeSectionLabel(index: number) {
-  sectionLabelRows.value.splice(index, 1);
+  sectionLabelRows.value.splice(index, 1)
 }
 
 function applySectionLabelRows() {
-  const labels: Record<string, string> = {};
+  const labels: Record<string, string> = {}
 
   for (const row of sectionLabelRows.value) {
-    const key = row.key.trim();
+    const key = row.key.trim()
 
     if (key) {
-      labels[key] = row.value;
+      labels[key] = row.value
     }
   }
 
-  form.data.sectionLabels = labels;
+  form.data.sectionLabels = labels
 }
 
 // ── Relevance / sections JSON editors ──────────────────────
 
 function getRelevanceTiersJson(): string {
-  return JSON.stringify(form.data.relevance?.tiers ?? [], null, 2);
+  return JSON.stringify(form.data.relevance?.tiers ?? [], null, 2)
 }
 
 function setRelevanceTiersJson(json: string) {
-  form.data.relevance ??= {};
-  form.data.relevance.tiers = safeParse(json, []);
+  form.data.relevance ??= {}
+  form.data.relevance.tiers = safeParse(json, [])
 }
 
 function getRelevanceWeightsJson(): string {
-  return JSON.stringify(form.data.relevance?.weights ?? {}, null, 2);
+  return JSON.stringify(form.data.relevance?.weights ?? {}, null, 2)
 }
 
 function setRelevanceWeightsJson(json: string) {
-  form.data.relevance ??= {};
-  form.data.relevance.weights = safeParse(json, {});
+  form.data.relevance ??= {}
+  form.data.relevance.weights = safeParse(json, {})
 }
 
 function getSectionsJson(): string {
-  return JSON.stringify(form.data.sections ?? [], null, 2);
+  return JSON.stringify(form.data.sections ?? [], null, 2)
 }
 
 function setSectionsJson(json: string) {
-  form.data.sections = safeParse(json, []);
+  form.data.sections = safeParse(json, [])
 }
 
 function safeParse<T>(json: string, fallback: T): T {
   try {
-    return JSON.parse(json) as T;
+    return JSON.parse(json) as T
   } catch {
-    return fallback;
+    return fallback
   }
 }
 
 function applyRawJson() {
   try {
-    const parsed: unknown = JSON.parse(form.rawJson);
+    const parsed: unknown = JSON.parse(form.rawJson)
 
-    if (
-      parsed === null ||
-      typeof parsed !== "object" ||
-      Array.isArray(parsed)
-    ) {
-      throw new Error(t("agora", "The configuration must be a JSON object"));
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error(t('agora', 'The configuration must be a JSON object'))
     }
 
-    form.data = mergeWithTemplate(
-      parsed as Partial<HomeConfigData>,
-      form.configKey,
-    );
+    form.data = mergeWithTemplate(parsed as Partial<HomeConfigData>, form.configKey)
 
-    loadSectionLabelRows();
-    refreshRawFromData();
-    showSuccess(t("agora", "JSON applied"));
+    loadSectionLabelRows()
+    refreshRawFromData()
+    showSuccess(t('agora', 'JSON applied'))
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    showError(t("agora", "Invalid JSON: {msg}", { msg: message }));
+    const message = error instanceof Error ? error.message : String(error)
+    showError(t('agora', 'Invalid JSON: {msg}', { msg: message }))
   }
 }
 
 function refreshRawFromData() {
-  form.rawJson = JSON.stringify(form.data, null, 2);
+  form.rawJson = JSON.stringify(form.data, null, 2)
 }
 
 // ── Hero actions ──────────────────────────────────────────
 
 function addHeroAction() {
-  const hero = getSlot("hero");
-  hero.actions ??= [];
+  const hero = getSlot('hero')
+  hero.actions ??= []
   hero.actions.push({
-    label: "",
-    url: "",
-    type: "primary",
-  });
+    label: '',
+    url: '',
+    type: 'primary',
+  })
 }
 
 function removeHeroAction(index: number) {
-  getSlot("hero").actions?.splice(index, 1);
+  getSlot('hero').actions?.splice(index, 1)
 }
 
 // ── Images ─────────────────────────────────────────────────
 
 function hasUploadedImage(slot: HomeImageSlot): boolean {
-  return Boolean(getSlot(slot).image);
+  return Boolean(getSlot(slot).image)
 }
 
 function slotImageUrl(slot: HomeImageSlot): string | null {
   if (form.id !== null && hasUploadedImage(slot)) {
-    const record = store.homeConfigs.find((config) => config.id === form.id);
+    const record = store.homeConfigs.find((config) => config.id === form.id)
 
-    return AppSettingsAPI.homeImageUrl(
-      form.id,
-      slot,
-      record?.updated ?? record?.created ?? 0,
-    );
+    return AppSettingsAPI.homeImageUrl(form.id, slot, record?.updated ?? record?.created ?? 0)
   }
 
-  const template = getHomeTemplate(form.configKey);
+  const template = getHomeTemplate(form.configKey)
 
-  return slot === "hero"
-    ? template.hero.backgroundUrl
-    : template.promo.imageUrl;
+  return slot === 'hero' ? template.hero.backgroundUrl : template.promo.imageUrl
 }
 
 function isBundledImage(slot: HomeImageSlot): boolean {
-  return !hasUploadedImage(slot);
+  return !hasUploadedImage(slot)
 }
 
 function triggerSlotInput(slot: HomeImageSlot) {
-  slotInputs.value[slot]?.click();
+  slotInputs.value[slot]?.click()
 }
 
 async function onImageSelected(event: Event, slot: HomeImageSlot) {
-  const input = event.target;
+  const input = event.target
 
   if (!(input instanceof HTMLInputElement)) {
-    return;
+    return
   }
 
-  const file = input.files?.[0];
-  input.value = "";
+  const file = input.files?.[0]
+  input.value = ''
 
   if (!file) {
-    return;
+    return
   }
 
   try {
     // Create the configuration record automatically if needed.
-    const recordId = await ensureRecordExists();
+    const recordId = await ensureRecordExists()
 
-    const record = await store.uploadHomeImage(recordId, slot, file);
+    const record = await store.uploadHomeImage(recordId, slot, file)
 
-    const image = record.data?.[slot]?.image;
+    const image = record.data?.[slot]?.image
 
-    if (slot === "hero") {
-      form.data.hero ??= {};
-      form.data.hero.image = image;
+    if (slot === 'hero') {
+      form.data.hero ??= {}
+      form.data.hero.image = image
     } else {
-      form.data.promo ??= {};
-      form.data.promo.image = image;
+      form.data.promo ??= {}
+      form.data.promo.image = image
     }
 
-    refreshRawFromData();
+    refreshRawFromData()
 
-    showSuccess(t("agora", "Image uploaded"));
+    showSuccess(t('agora', 'Image uploaded'))
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = error instanceof Error ? error.message : String(error)
 
-    showError(t("agora", "Upload failed: {msg}", { msg: message }));
+    showError(t('agora', 'Upload failed: {msg}', { msg: message }))
   }
 }
 
 async function removeImage(slot: HomeImageSlot) {
   if (form.id === null) {
-    return;
+    return
   }
 
-  if (!confirm(t("agora", "Remove this image?"))) {
-    return;
+  if (!confirm(t('agora', 'Remove this image?'))) {
+    return
   }
 
   try {
-    await store.deleteHomeImage(form.id, slot);
+    await store.deleteHomeImage(form.id, slot)
 
-    if (slot === "hero") {
+    if (slot === 'hero') {
       if (form.data.hero) {
-        delete form.data.hero.image;
+        delete form.data.hero.image
       }
     } else if (form.data.promo) {
-      delete form.data.promo.image;
+      delete form.data.promo.image
     }
 
-    refreshRawFromData();
-    showSuccess(t("agora", "Image removed"));
+    refreshRawFromData()
+    showSuccess(t('agora', 'Image removed'))
   } catch {
-    showError(t("agora", "Could not remove image"));
+    showError(t('agora', 'Could not remove image'))
   }
 }
 
@@ -552,11 +524,11 @@ async function removeImage(slot: HomeImageSlot) {
 
 async function save() {
   if (!form.label.trim()) {
-    showError(t("agora", "Display label is required"));
-    return;
+    showError(t('agora', 'Display label is required'))
+    return
   }
 
-  applySectionLabelRows();
+  applySectionLabelRows()
 
   const payload: HomeConfigPayload = {
     configKey: form.configKey,
@@ -564,48 +536,48 @@ async function save() {
     description: form.description || null,
     data: form.data,
     sortOrder: Number(form.sortOrder) || 0,
-  };
+  }
 
-  saving.value = true;
+  saving.value = true
 
   try {
     if (form.id !== null) {
-      await store.saveHomeConfigRecord(form.id, payload);
+      await store.saveHomeConfigRecord(form.id, payload)
     } else {
-      await store.createHomeConfigRecord(payload);
+      await store.createHomeConfigRecord(payload)
     }
-    showSuccess(t("agora", "Template saved"));
-    closeEditor();
+    showSuccess(t('agora', 'Template saved'))
+    closeEditor()
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    showError(t("agora", "Save failed: {msg}", { msg: message }));
+    const message = error instanceof Error ? error.message : String(error)
+    showError(t('agora', 'Save failed: {msg}', { msg: message }))
   } finally {
-    saving.value = false;
+    saving.value = false
   }
 }
 
 async function resetTemplate(row: TemplateRow) {
   if (!row.record) {
-    return;
+    return
   }
 
   if (
     !confirm(
       t(
-        "agora",
-        "Restore the original Agora template for {label}? Your customizations and uploaded images will be deleted.",
-        { label: row.label },
-      ),
+        'agora',
+        'Restore the original Agora template for {label}? Your customizations and uploaded images will be deleted.',
+        { label: row.label }
+      )
     )
   ) {
-    return;
+    return
   }
 
   try {
-    await store.deleteHomeConfigRecord(row.record.id);
-    showSuccess(t("agora", "Template restored to Agora defaults"));
+    await store.deleteHomeConfigRecord(row.record.id)
+    showSuccess(t('agora', 'Template restored to Agora defaults'))
   } catch {
-    showError(t("agora", "Could not restore the template"));
+    showError(t('agora', 'Could not restore the template'))
   }
 }
 </script>
@@ -613,12 +585,12 @@ async function resetTemplate(row: TemplateRow) {
   <div class="home-config-manager">
     <div class="toolbar">
       <div>
-        <h2>{{ t("agora", "Home templates") }}</h2>
+        <h2>{{ t('agora', 'Home templates') }}</h2>
         <p class="description">
           {{
             t(
-              "agora",
-              "Customize the templates provided by Agora and choose which one is used for the home page.",
+              'agora',
+              'Customize the templates provided by Agora and choose which one is used for the home page.'
             )
           }}
         </p>
@@ -628,19 +600,15 @@ async function resetTemplate(row: TemplateRow) {
     <table class="config-table">
       <thead>
         <tr>
-          <th>{{ t("agora", "Organization type") }}</th>
-          <th>{{ t("agora", "Description") }}</th>
-          <th>{{ t("agora", "Status") }}</th>
-          <th>{{ t("agora", "Default") }}</th>
+          <th>{{ t('agora', 'Organization type') }}</th>
+          <th>{{ t('agora', 'Description') }}</th>
+          <th>{{ t('agora', 'Status') }}</th>
+          <th>{{ t('agora', 'Default') }}</th>
           <th />
         </tr>
       </thead>
       <tbody>
-        <tr
-          v-for="row in allTemplates"
-          :key="row.key"
-          :class="{ 'is-default': row.isDefault }"
-        >
+        <tr v-for="row in allTemplates" :key="row.key" :class="{ 'is-default': row.isDefault }">
           <td>
             <strong>{{ row.label }}</strong>
             <div class="row-description">
@@ -649,54 +617,30 @@ async function resetTemplate(row: TemplateRow) {
           </td>
           <td>{{ row.description }}</td>
           <td>
-            <span
-              v-if="row.record"
-              class="badge badge-customized"
-            >
-              {{ t("agora", "Customized") }}
+            <span v-if="row.record" class="badge badge-customized">
+              {{ t('agora', 'Customized') }}
             </span>
-            <span
-              v-else
-              class="badge"
-            >
-              {{ t("agora", "Original") }}
+            <span v-else class="badge">
+              {{ t('agora', 'Original') }}
             </span>
           </td>
           <td>
-            <span
-              v-if="row.isDefault"
-              class="default-badge"
-            >
-              ★ {{ t("agora", "Default") }}
-            </span>
+            <span v-if="row.isDefault" class="default-badge"> ★ {{ t('agora', 'Default') }} </span>
           </td>
           <td class="row-actions">
-            <NcButton
-              v-if="row.record"
-              @click="openEdit(row.record)"
-            >
-              {{ t("agora", "Edit") }}
+            <NcButton v-if="row.record" @click="openEdit(row.record)">
+              {{ t('agora', 'Edit') }}
             </NcButton>
-            <NcButton
-              v-else
-              @click="customizeTemplate(row)"
-            >
-              {{ t("agora", "Customize") }}
+            <NcButton v-else @click="customizeTemplate(row)">
+              {{ t('agora', 'Customize') }}
             </NcButton>
 
-            <NcButton
-              v-if="!row.isDefault"
-              @click="setAsDefault(row)"
-            >
-              {{ t("agora", "Set as default") }}
+            <NcButton v-if="!row.isDefault" @click="setAsDefault(row)">
+              {{ t('agora', 'Set as default') }}
             </NcButton>
 
-            <NcButton
-              v-if="row.record"
-              type="error"
-              @click="resetTemplate(row)"
-            >
-              {{ t("agora", "Restore defaults") }}
+            <NcButton v-if="row.record" type="error" @click="resetTemplate(row)">
+              {{ t('agora', 'Restore defaults') }}
             </NcButton>
           </td>
         </tr>
@@ -706,10 +650,7 @@ async function resetTemplate(row: TemplateRow) {
     <!-- ─────────────────────────────────────────────────────
          Editor modal (unchanged except for image preview)
          ───────────────────────────────────────────────────── -->
-    <div
-      v-if="isEditorOpen"
-      class="modal-overlay"
-    >
+    <div v-if="isEditorOpen" class="modal-overlay">
       <div class="modal-content">
         <nav class="tabs">
           <button
@@ -723,10 +664,7 @@ async function resetTemplate(row: TemplateRow) {
         </nav>
 
         <!-- General -->
-        <section
-          v-if="activeTab === 'general'"
-          class="tab-body"
-        >
+        <section v-if="activeTab === 'general'" class="tab-body">
           <div class="form-row">
             <NcInputField
               :model-value="orgTypeLabel(form.configKey)"
@@ -740,11 +678,7 @@ async function resetTemplate(row: TemplateRow) {
               :min="0"
             />
           </div>
-          <NcInputField
-            v-model="form.label"
-            :label="t('agora', 'Display label')"
-            required
-          />
+          <NcInputField v-model="form.label" :label="t('agora', 'Display label')" required />
           <NcInputField
             v-model="form.description"
             :label="t('agora', 'Description')"
@@ -753,13 +687,10 @@ async function resetTemplate(row: TemplateRow) {
         </section>
 
         <!-- Hero -->
-        <section
-          v-if="activeTab === 'hero'"
-          class="tab-body"
-        >
+        <section v-if="activeTab === 'hero'" class="tab-body">
           <div class="tab-header">
             <NcButton @click="resetSection('hero')">
-              {{ t("agora", "Reset to defaults") }}
+              {{ t('agora', 'Reset to defaults') }}
             </NcButton>
           </div>
           <NcInputField
@@ -779,26 +710,20 @@ async function resetTemplate(row: TemplateRow) {
             @update:model-value="(v) => (getSlot('hero').subtitle = v)"
           />
 
-          <h4>{{ t("agora", "Image") }}</h4>
+          <h4>{{ t('agora', 'Image') }}</h4>
           <div class="image-block">
             <img
               v-if="slotImageUrl('hero')"
               :src="slotImageUrl('hero')"
               class="preview"
               :alt="t('agora', 'Image preview')"
-            >
-            <div
-              v-else
-              class="placeholder"
-            >
-              {{ t("agora", "No image") }}
+            />
+            <div v-else class="placeholder">
+              {{ t('agora', 'No image') }}
             </div>
             <div class="actions">
-              <p
-                v-if="isBundledImage('hero')"
-                class="hint"
-              >
-                {{ t("agora", "Bundled default — upload to override") }}
+              <p v-if="isBundledImage('hero')" class="hint">
+                {{ t('agora', 'Bundled default — upload to override') }}
               </p>
               <input
                 :ref="(el) => (slotInputs.hero = el as HTMLInputElement | null)"
@@ -806,26 +731,18 @@ async function resetTemplate(row: TemplateRow) {
                 accept="image/*"
                 class="hidden"
                 @change="(e) => onImageSelected(e, 'hero')"
-              >
+              />
               <NcButton @click="triggerSlotInput('hero')">
-                {{ t("agora", "Upload") }}
+                {{ t('agora', 'Upload') }}
               </NcButton>
-              <NcButton
-                v-if="hasUploadedImage('hero')"
-                type="error"
-                @click="removeImage('hero')"
-              >
-                {{ t("agora", "Remove") }}
+              <NcButton v-if="hasUploadedImage('hero')" type="error" @click="removeImage('hero')">
+                {{ t('agora', 'Remove') }}
               </NcButton>
             </div>
           </div>
 
-          <h4>{{ t("agora", "Call-to-action buttons") }}</h4>
-          <div
-            v-for="(action, i) in getSlot('hero').actions ?? []"
-            :key="i"
-            class="cta-row"
-          >
+          <h4>{{ t('agora', 'Call-to-action buttons') }}</h4>
+          <div v-for="(action, i) in getSlot('hero').actions ?? []" :key="i" class="cta-row">
             <NcInputField
               :model-value="action.label ?? ''"
               :label="t('agora', 'Label')"
@@ -842,26 +759,18 @@ async function resetTemplate(row: TemplateRow) {
               placeholder="primary / secondary"
               @update:model-value="(v) => (action.type = v)"
             />
-            <NcButton
-              type="error"
-              @click="removeHeroAction(i)"
-            >
-              ×
-            </NcButton>
+            <NcButton type="error" @click="removeHeroAction(i)"> × </NcButton>
           </div>
           <NcButton @click="addHeroAction">
-            {{ t("agora", "Add action") }}
+            {{ t('agora', 'Add action') }}
           </NcButton>
         </section>
 
         <!-- Promo -->
-        <section
-          v-if="activeTab === 'promo'"
-          class="tab-body"
-        >
+        <section v-if="activeTab === 'promo'" class="tab-body">
           <div class="tab-header">
             <NcButton @click="resetSection('promo')">
-              {{ t("agora", "Reset promo to defaults") }}
+              {{ t('agora', 'Reset promo to defaults') }}
             </NcButton>
           </div>
           <NcInputField
@@ -876,50 +785,38 @@ async function resetTemplate(row: TemplateRow) {
             @update:model-value="(v) => (getSlot('promo').description = v)"
           />
 
-          <h4>{{ t("agora", "Promo image") }}</h4>
+          <h4>{{ t('agora', 'Promo image') }}</h4>
           <div class="image-block">
             <img
               v-if="slotImageUrl('promo')"
               :src="slotImageUrl('promo')"
               class="preview"
               :alt="t('agora', 'Promo image preview')"
-            >
-            <div
-              v-else
-              class="placeholder"
-            >
-              {{ t("agora", "No image") }}
+            />
+            <div v-else class="placeholder">
+              {{ t('agora', 'No image') }}
             </div>
             <div class="actions">
-              <p
-                v-if="isBundledImage('promo')"
-                class="hint"
-              >
-                {{ t("agora", "Bundled default — upload to override") }}
+              <p v-if="isBundledImage('promo')" class="hint">
+                {{ t('agora', 'Bundled default — upload to override') }}
               </p>
               <input
-                :ref="
-                  (el) => (slotInputs.promo = el as HTMLInputElement | null)
-                "
+                :ref="(el) => (slotInputs.promo = el as HTMLInputElement | null)"
                 type="file"
                 accept="image/*"
                 class="hidden"
                 @change="(e) => onImageSelected(e, 'promo')"
-              >
+              />
               <NcButton @click="triggerSlotInput('promo')">
-                {{ t("agora", "Upload") }}
+                {{ t('agora', 'Upload') }}
               </NcButton>
-              <NcButton
-                v-if="hasUploadedImage('promo')"
-                type="error"
-                @click="removeImage('promo')"
-              >
-                {{ t("agora", "Remove") }}
+              <NcButton v-if="hasUploadedImage('promo')" type="error" @click="removeImage('promo')">
+                {{ t('agora', 'Remove') }}
               </NcButton>
             </div>
           </div>
 
-          <h4>{{ t("agora", "Call to action") }}</h4>
+          <h4>{{ t('agora', 'Call to action') }}</h4>
           <div class="form-row">
             <NcInputField
               :model-value="getSlot('promo').cta?.label ?? ''"
@@ -929,7 +826,7 @@ async function resetTemplate(row: TemplateRow) {
                   getSlot('promo').cta = {
                     ...(getSlot('promo').cta ?? {}),
                     label: v,
-                  };
+                  }
                 }
               "
             />
@@ -941,7 +838,7 @@ async function resetTemplate(row: TemplateRow) {
                   getSlot('promo').cta = {
                     ...(getSlot('promo').cta ?? {}),
                     url: v,
-                  };
+                  }
                 }
               "
             />
@@ -949,65 +846,39 @@ async function resetTemplate(row: TemplateRow) {
         </section>
 
         <!-- Section labels -->
-        <section
-          v-if="activeTab === 'sectionLabels'"
-          class="tab-body"
-        >
+        <section v-if="activeTab === 'sectionLabels'" class="tab-body">
           <div class="tab-header">
             <NcButton @click="resetSection('sectionLabels')">
-              {{ t("agora", "Reset to defaults") }}
+              {{ t('agora', 'Reset to defaults') }}
             </NcButton>
           </div>
           <p class="description">
-            {{
-              t(
-                "agora",
-                "Override the labels shown for each home page section.",
-              )
-            }}
+            {{ t('agora', 'Override the labels shown for each home page section.') }}
           </p>
-          <div
-            v-for="(row, i) in sectionLabelRows"
-            :key="i"
-            class="kv-row"
-          >
-            <NcInputField
-              v-model="row.key"
-              :label="t('agora', 'Section key')"
-            />
-            <NcInputField
-              v-model="row.value"
-              :label="t('agora', 'Label')"
-            />
-            <NcButton
-              type="error"
-              @click="removeSectionLabel(i)"
-            >
-              ×
-            </NcButton>
+          <div v-for="(row, i) in sectionLabelRows" :key="i" class="kv-row">
+            <NcInputField v-model="row.key" :label="t('agora', 'Section key')" />
+            <NcInputField v-model="row.value" :label="t('agora', 'Label')" />
+            <NcButton type="error" @click="removeSectionLabel(i)"> × </NcButton>
           </div>
           <NcButton @click="addSectionLabel">
-            {{ t("agora", "Add label") }}
+            {{ t('agora', 'Add label') }}
           </NcButton>
         </section>
 
         <!-- Relevance -->
-        <section
-          v-if="activeTab === 'relevance'"
-          class="tab-body"
-        >
+        <section v-if="activeTab === 'relevance'" class="tab-body">
           <div class="tab-header">
             <NcButton @click="resetSection('relevance')">
-              {{ t("agora", "Reset to defaults") }}
+              {{ t('agora', 'Reset to defaults') }}
             </NcButton>
           </div>
-          <h4>{{ t("agora", "Tiers (JSON array)") }}</h4>
+          <h4>{{ t('agora', 'Tiers (JSON array)') }}</h4>
           <textarea
             class="json-editor"
             :value="getRelevanceTiersJson()"
             @change="setRelevanceTiersJson($event.target.value)"
           />
-          <h4>{{ t("agora", "Weights (JSON object)") }}</h4>
+          <h4>{{ t('agora', 'Weights (JSON object)') }}</h4>
           <textarea
             class="json-editor"
             :value="getRelevanceWeightsJson()"
@@ -1016,22 +887,14 @@ async function resetTemplate(row: TemplateRow) {
         </section>
 
         <!-- Sections -->
-        <section
-          v-if="activeTab === 'sections'"
-          class="tab-body"
-        >
+        <section v-if="activeTab === 'sections'" class="tab-body">
           <div class="tab-header">
             <NcButton @click="resetSection('sections')">
-              {{ t("agora", "Reset to defaults") }}
+              {{ t('agora', 'Reset to defaults') }}
             </NcButton>
           </div>
           <p class="description">
-            {{
-              t(
-                "agora",
-                "Ordered list of enabled section keys for the home page.",
-              )
-            }}
+            {{ t('agora', 'Ordered list of enabled section keys for the home page.') }}
           </p>
           <textarea
             class="json-editor"
@@ -1041,42 +904,27 @@ async function resetTemplate(row: TemplateRow) {
         </section>
 
         <!-- Advanced -->
-        <section
-          v-if="activeTab === 'advanced'"
-          class="tab-body"
-        >
+        <section v-if="activeTab === 'advanced'" class="tab-body">
           <p class="description">
-            {{
-              t(
-                "agora",
-                "Full raw data blob. Use carefully — invalid JSON will be rejected.",
-              )
-            }}
+            {{ t('agora', 'Full raw data blob. Use carefully — invalid JSON will be rejected.') }}
           </p>
-          <textarea
-            v-model="form.rawJson"
-            class="json-editor large"
-          />
+          <textarea v-model="form.rawJson" class="json-editor large" />
           <div class="advanced-actions">
             <NcButton @click="applyRawJson">
-              {{ t("agora", "Apply JSON") }}
+              {{ t('agora', 'Apply JSON') }}
             </NcButton>
             <NcButton @click="refreshRawFromData">
-              {{ t("agora", "Refresh from form") }}
+              {{ t('agora', 'Refresh from form') }}
             </NcButton>
           </div>
         </section>
 
         <footer class="modal-actions">
           <NcButton @click="closeEditor">
-            {{ t("agora", "Cancel") }}
+            {{ t('agora', 'Cancel') }}
           </NcButton>
-          <NcButton
-            type="primary"
-            :disabled="saving"
-            @click="save"
-          >
-            {{ saving ? t("agora", "Saving…") : t("agora", "Save") }}
+          <NcButton type="primary" :disabled="saving" @click="save">
+            {{ saving ? t('agora', 'Saving…') : t('agora', 'Save') }}
           </NcButton>
         </footer>
       </div>

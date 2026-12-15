@@ -31,29 +31,51 @@ class ParticipationMapper extends QBMapper
 		private GroupRelationMapper $groupRelationMapper,
 		private UserRelationMapper $userRelationMapper,
 		private IGroupManager $groupManager,
-	        private LotteryRunMapper $lotteryRunMapper, 
-        	private LotterySelectionMapper $lotterySelectionMapper,
+		private LotteryRunMapper $lotteryRunMapper, 
+		private LotterySelectionMapper $lotterySelectionMapper,
 
 	) {
 		parent::__construct($db, self::TABLE, Participation::class);
 	}
 
-/**
- * Find participation by ID
- */
-public function find(int $id): ?Participation
-{
-    $qb = $this->db->getQueryBuilder();
-    $qb->select('*')
-        ->from($this->getTableName())
-        ->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+	/**
+	 * Find participation by ID
+	 */
+	public function find(int $id): ?Participation
+	{
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+     ->from($this->getTableName())
+     ->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
 
-    try {
-        return $this->findEntity($qb);
-    } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-        return null;
-    }
-}
+		try {
+			return $this->findEntity($qb);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return null;
+		}
+	}
+
+	/**
+	 * @param int[] $targetIds
+	 * @return array<int, Participation>  keyed by target_id
+	 */
+	public function findByTargets(string $targetType, array $targetIds): array
+	{
+		if (empty($targetIds)) {
+			return [];
+		}
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+     ->from($this->getTableName())
+     ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->in('target_id', $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)));
+
+		$out = [];
+		foreach ($this->findEntities($qb) as $p) {
+			$out[$p->getTargetId()] = $p;
+		}
+		return $out;
+	}
 
 	/**
 	 * Find participation policy by target
@@ -150,93 +172,85 @@ public function find(int $id): ?Participation
 		return $qb->executeStatement();
 	}
 
-	// ====================================================================
-	// PARTICIPATION RELATIONS
-	// ====================================================================
+	/**
+	 * @return Participation[]
+	 */
+	public function findAllByTargetWithRelations(string $targetType, int $targetId): array
+	{
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+     ->from($this->getTableName())
+     ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)))
+     ->orderBy('id', 'ASC');
 
+		$entities = $this->findEntities($qb);
+
+		return array_map(
+			fn (Participation $p) => $this->hydrateRelations($p),
+			$entities,
+		);
+	}
 
 	/**
-	 * Find participation policy by target with relations loaded
-	 public function findByTargetWithRelations(string $targetType, int $targetId): ?Participation
-	 {
-		 $participation = $this->findByTarget($targetType, $targetId);
-
-		 if ($participation !== null) {
-			 // Ensure policyConfig is an array
-			 if ($participation->getPolicyConfig() === null) {
-				 $participation->setPolicyConfig([]);
-}
-
-// Load user IDs if policy type is USERS
-if ($participation->usesUsers()) {
-	$userIds = $this->getUserIdsForParticipation($targetId, $targetType);
-	$config = $participation->getPolicyConfig() ?? [];
-	$config['user_ids'] = $userIds;
-	$participation->setPolicyConfig($config);
-}
-
-// Load group IDs if policy type is GROUPS
-if ($participation->usesGroups()) {
-	$groupIds = $this->getGroupIdsForParticipation($targetId, $targetType);
-	$config = $participation->getPolicyConfig() ?? [];
-	$config['group_ids'] = $groupIds;
-	$participation->setPolicyConfig($config);
-}
-}
-
-return $participation;
-}
+	 * Find participation policy by target with relations loaded.
 	 */
 	public function findByTargetWithRelations(string $targetType, int $targetId): ?Participation
 	{
 		$participation = $this->findByTarget($targetType, $targetId);
+		return $participation === null ? null : $this->hydrateRelations($participation);
+	}
 
-		if ($participation !== null) {
-			// Ensure policyConfig is an array
-			if ($participation->getPolicyConfig() === null) {
-				$participation->setPolicyConfig([]);
+	/**
+	 * Hydrate a Participation entity that has already been loaded from DB.
+	 */
+	private function hydrateRelations(Participation $participation): Participation
+	{
+		$targetType = $participation->getTargetType();
+		$targetId   = $participation->getTargetId();
+
+		if ($targetType === null || $targetId === null) {
+			return $participation;
+		}
+
+		if ($participation->usesUsers()) {
+			$config = $participation->getPolicyConfig() ?? [];
+			$config['user_ids']    = $this->getUserIdsForParticipation($targetId, $targetType);
+			$config['user_levels'] = $this->userRelationMapper->getParticipationLevelsByTarget(
+				$targetType, $targetId, UserRelation::RELATION_PARTICIPATION,
+			);
+			$participation->setPolicyConfig($config);
+		}
+
+		if ($participation->usesGroups()) {
+			$config = $participation->getPolicyConfig() ?? [];
+			$config['group_ids']    = $this->getGroupIdsForParticipation($targetId, $targetType);
+			$config['group_levels'] = $this->groupRelationMapper->getParticipationLevelsByTarget(
+				$targetType, $targetId, GroupRelation::RELATION_PARTICIPATION,
+			);
+			$participation->setPolicyConfig($config);
+		}
+
+		if ($participation->isLottery()) {
+			$config = $participation->getPolicyConfig() ?? [];
+			$latestRun = $this->lotteryRunMapper->findLatestByParticipationId($participation->getId());
+			if ($latestRun !== null) {
+				$selections = $this->lotterySelectionMapper->findByRunId($latestRun->getId());
+				$config['lottery'] = [
+					'status'          => $latestRun->getStatus(),
+					'is_validated'    => $latestRun->isValidated(),
+					'run'             => $latestRun->jsonSerialize(),
+					'selections'      => array_map(fn($s) => $s->jsonSerialize(), $selections),
+					'pool_size'       => $latestRun->getPoolSize(),
+					'selection_count' => $latestRun->getSelectionCount(),
+				];
+			} else {
+				$config['lottery'] = [
+					'status'       => 'not_run',
+					'is_validated' => false,
+				];
 			}
-
-			// Load user IDs if policy type is USERS
-			if ($participation->usesUsers()) {
-				$userIds = $this->getUserIdsForParticipation($targetId, $targetType);
-				$config = $participation->getPolicyConfig() ?? [];
-				$config['user_ids'] = $userIds;
-				$participation->setPolicyConfig($config);
-			}
-
-			// Load group IDs if policy type is GROUPS
-			if ($participation->usesGroups()) {
-				$groupIds = $this->getGroupIdsForParticipation($targetId, $targetType);
-				$config = $participation->getPolicyConfig() ?? [];
-				$config['group_ids'] = $groupIds;
-				$participation->setPolicyConfig($config);
-			}
-
-			if ($participation->isLottery()) {
-				$config = $participation->getPolicyConfig() ?? [];
-
-				// Get the latest lottery run with selections
-				$latestRun = $this->lotteryRunMapper->findLatestByParticipationId($participation->getId());
-				if ($latestRun !== null) {
-					$selections = $this->lotterySelectionMapper->findByRunId($latestRun->getId());
-					$config['lottery'] = [
-						'status' => $latestRun->getStatus(),
-						'is_validated' => $latestRun->isValidated(),
-						'run' => $latestRun->jsonSerialize(),
-						'selections' => array_map(fn($s) => $s->jsonSerialize(), $selections),
-						'pool_size' => $latestRun->getPoolSize(),
-						'selection_count' => $latestRun->getSelectionCount(),
-					];
-				} else {
-					$config['lottery'] = [
-						'status' => 'not_run',
-						'is_validated' => false,
-					];
-				}
-
-				$participation->setPolicyConfig($config);
-			}
+			$participation->setPolicyConfig($config);
 		}
 
 		return $participation;
@@ -273,53 +287,32 @@ return $participation;
 	/**
 	 * Set users for a participation policy
 	 */
-	public function setUsersForParticipation(int $targetId, string $targetType, array $userIds): int
+	public function setUsersForParticipation(int $targetId, string $targetType, array $userIds, ?array $levels = null): int
 	{
 		return $this->userRelationMapper->setUsersForTarget(
 			$targetType,
 			$targetId,
 			UserRelation::RELATION_PARTICIPATION,
-			$userIds
+			$userIds,
+			null,
+			$levels,
 		);
 	}
 
 	/**
 	 * Set groups for a participation policy
 	 */
-	public function setGroupsForParticipation(int $targetId, string $targetType, array $groupIds): int
+	public function setGroupsForParticipation(int $targetId, string $targetType, array $groupIds, ?array $levels = null): int
 	{
 		return $this->groupRelationMapper->setGroupsForTarget(
 			$targetType,
 			$targetId,
 			GroupRelation::RELATION_PARTICIPATION,
-			$groupIds
+			$groupIds,
+			null,
+			$levels,
 		);
 	}
 
 
-	private function getUserGroups(string $userId): array
-	{
-		try {
-			$user = $this->groupManager->get($userId);
-			if ($user !== null) {
-				return $this->groupManager->getUserGroupIds($user);
-			}
-		} catch (\Exception $e) {
-			// Log error
-		}
-		return [];
-	}
-
-	private function getUsersFromGroups(array $groupIds): array
-	{
-		$users = [];
-		foreach ($groupIds as $groupId) {
-			$group = $this->groupManager->get($groupId);
-			if ($group !== null) {
-				$userIds = $group->getUsers();
-				$users = array_merge($users, $userIds);
-			}
-		}
-		return array_values(array_unique($users));
-	}
 }

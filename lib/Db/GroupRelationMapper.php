@@ -46,6 +46,62 @@ class GroupRelationMapper extends QBMapper
 
 		return array_map('strval', $groupIds);
 	}
+/**
+ * Fetch the participation entities of a specific relation type
+ * for one target and a set of groups.
+ *
+ * Used by ParticipationResolver to OR the grant bitmasks of every
+ * group the current user belongs to.
+ *
+ * @param string[] $groupIds
+ * @return GroupRelation[]
+ */
+public function findByTargetAndGroups(
+    string $targetType,
+    int $targetId,
+    string $relationType,
+    array $groupIds,
+): array {
+    if (empty($groupIds)) {
+        return [];
+    }
+
+    $qb = $this->db->getQueryBuilder();
+    $qb->select('*')
+        ->from(GroupRelation::TABLE)
+        ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+        ->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)))
+        ->andWhere($qb->expr()->eq('relation_type', $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR)))
+        ->andWhere($qb->expr()->in('group_id', $qb->createNamedParameter($groupIds, IQueryBuilder::PARAM_STR_ARRAY)));
+
+    return $this->findEntities($qb);
+}
+  /**
+         * Level map for participation rows of a target: userId => level.
+         * Only returns rows whose participation_level > 0.
+         *
+         * @return array<string,int>
+         */
+        public function getParticipationLevelsByTarget(string $targetType, int $targetId, string $relationType = GroupRelation::RELATION_PARTICIPATION): array
+        {
+                $qb = $this->db->getQueryBuilder();
+                $qb->select('group_id', 'participation_level')
+     ->from(GroupRelation::TABLE)
+     ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)))
+     ->andWhere($qb->expr()->eq('relation_type', $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR)));
+
+                $result = $qb->executeQuery();
+                $rows = $result->fetchAll();
+                $result->closeCursor();
+
+                $levels = [];
+                foreach ($rows as $row) {
+                        $levels[(string) $row['group_id']] = (int) $row['participation_level'];
+                }
+                return $levels;
+        }
+
 
 	/**
 	 * Get groups grouped by target ID for multiple targets
@@ -142,42 +198,43 @@ class GroupRelationMapper extends QBMapper
 	 * @param array|null $metadata Optional metadata to store
 	 * @return int Number of inserted relations
 	 */
-	public function setGroupsForTarget(string $targetType, int $targetId, string $relationType, array $groupIds, ?array $metadata = null): int
-	{
-		$this->deleteGroupsForTarget($targetType, $targetId, $relationType);
-
-		if (empty($groupIds)) {
-			return 0;
-		}
-
-		$inserted = 0;
-		$now = time();
-
-		foreach ($groupIds as $groupId) {
-			if (empty($groupId)) {
-				continue;
-			}
-
-			$qb = $this->db->getQueryBuilder();
-			$qb->insert(GroupRelation::TABLE)
-				->values([
-					'target_type' => $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR),
-					'target_id' => $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT),
-					'relation_type' => $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR),
-					'group_id' => $qb->createNamedParameter($groupId, IQueryBuilder::PARAM_STR),
-					'created_at' => $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT),
-					'metadata' => $qb->createNamedParameter(
-						$metadata !== null ? json_encode($metadata, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
-						IQueryBuilder::PARAM_STR
-					),
-				])
-				->executeStatement();
-
-			$inserted++;
-		}
-
-		return $inserted;
-	}
+public function setGroupsForTarget(
+    string $targetType,
+    int $targetId,
+    string $relationType,
+    array $groupIds,
+    ?array $metadata = null,
+    ?array $levels = null,
+): int {
+    $this->deleteGroupsForTarget($targetType, $targetId, $relationType);
+    if (empty($groupIds)) {
+        return 0;
+    }
+    $inserted = 0;
+    $now = time();
+    $levels ??= [];
+    foreach ($groupIds as $groupId) {
+        if (empty($groupId)) {
+            continue;
+        }
+        $level = (int) ($levels[$groupId] ?? 0);
+        $qb = $this->db->getQueryBuilder();
+        $qb->insert(GroupRelation::TABLE)->values([
+            'target_type'         => $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR),
+            'target_id'           => $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT),
+            'relation_type'       => $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR),
+            'group_id'            => $qb->createNamedParameter($groupId, IQueryBuilder::PARAM_STR),
+            'created_at'          => $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT),
+            'participation_level' => $qb->createNamedParameter($level, IQueryBuilder::PARAM_INT),
+            'metadata'            => $qb->createNamedParameter(
+                $metadata !== null ? json_encode($metadata, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
+                IQueryBuilder::PARAM_STR
+            ),
+        ])->executeStatement();
+        $inserted++;
+    }
+    return $inserted;
+}
 
 	/**
 	 * Delete all groups for a target with a specific relation type

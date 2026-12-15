@@ -4,95 +4,74 @@
 -->
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from "vue";
-import { onBeforeRouteLeave, onBeforeRouteUpdate } from "vue-router";
-import { t } from "@nextcloud/l10n";
-import type { Inquiry } from "../../Types/index.ts";
-import NcEmptyContent from "@nextcloud/vue/components/NcEmptyContent";
+import { computed, onMounted, watch } from 'vue'
+import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+import { t } from '@nextcloud/l10n'
+import type { Inquiry } from '../../Types/index.ts'
+import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 
-import CommentAdd from "../Comments/CommentAdd.vue";
-import Comments from "../Comments/Comments.vue";
-import CommentsIcon from "vue-material-design-icons/CommentProcessingOutline.vue";
+import CommentAdd from '../Comments/CommentAdd.vue'
+import Comments from '../Comments/Comments.vue'
+import CommentsIcon from 'vue-material-design-icons/CommentProcessingOutline.vue'
 
-import { useInquiryStore } from "../../stores/inquiry";
-import { useCommentsStore } from "../../stores/comments";
-import ConfigBox from "../Base/modules/ConfigBox.vue";
-import CardDiv from "../Base/modules/CardDiv.vue";
+import { useInquiryStore } from '../../stores/inquiry'
+import { useCommentsStore } from '../../stores/comments'
+import ConfigBox from '../Base/modules/ConfigBox.vue'
+import CardDiv from '../Base/modules/CardDiv.vue'
 
-const props = defineProps<{ inquiry?: Inquiry }>();
+const props = defineProps<{ inquiry?: Inquiry }>()
 
-const inquiryStore = useInquiryStore();
-const commentsStore = useCommentsStore();
+const inquiryStore = useInquiryStore()
+const commentsStore = useCommentsStore()
 
-const currentInquiryId = computed(() => props.inquiry?.id ?? inquiryStore.id);
+const currentInquiryId = computed(() => props.inquiry?.id ?? inquiryStore.id)
 
 defineOptions({
   inheritAttrs: false,
-});
+})
 
 const emptyContentProps = {
-  name: t("agora", "No comments"),
-  description: t("agora", "Be the first."),
-};
+  name: t('agora', 'No comments'),
+  description: t('agora', 'Be the first.'),
+}
 
-const showEmptyContent = computed(() => commentsStore.comments.length === 0);
+const showEmptyContent = computed(() => commentsStore.comments.length === 0)
 
 onMounted(() => {
-  if (currentInquiryId.value) commentsStore.load(currentInquiryId.value);
-});
+  if (currentInquiryId.value) commentsStore.load(currentInquiryId.value)
+})
 
 onBeforeRouteUpdate(async () => {
-  if (currentInquiryId.value) commentsStore.load(currentInquiryId.value);
-});
+  if (currentInquiryId.value) commentsStore.load(currentInquiryId.value)
+})
 
 watch(currentInquiryId, (id) => {
-  if (id) commentsStore.load(id);
-});
+  if (id) commentsStore.load(id)
+})
 
-watch(
-  [
-    () => inquiryStore.permissions.comment,
-    () => inquiryStore.permissions.seeUsernames,
-  ],
-  () => {
-    if (currentInquiryId.value) commentsStore.load(currentInquiryId.value);
-  },
-);
+watch([() => inquiryStore.permissions.comment, () => inquiryStore.permissions.seeUsernames], () => {
+  if (currentInquiryId.value) commentsStore.load(currentInquiryId.value)
+})
 
 onBeforeRouteLeave(() => {
-  commentsStore.$reset();
-});
+  commentsStore.$reset()
+})
 </script>
 
 <template>
-  <ConfigBox
-    v-if="inquiryStore.permissions.edit"
-    :name="t('agora', 'Configuration')"
-  >
+  <ConfigBox v-if="inquiryStore.permissions.edit" :name="t('agora', 'Configuration')">
     <!--	<ConfigAllowComment @change="inquiryStore.write" />
     <ConfigForceConfidentialComments @change="inquiryStore.write" /> -->
-    <CardDiv
-      v-if="!inquiryStore.configuration.allowComment"
-      type="warning"
-    >
+    <CardDiv v-if="!inquiryStore.configuration.allowComment" type="warning">
       {{
-        t(
-          "agora",
-          "Comments are disabled, except for owner and delegated inquiry administration.",
-        )
+        t('agora', 'Comments are disabled, except for owner and delegated inquiry administration.')
       }}
     </CardDiv>
   </ConfigBox>
 
   <CommentAdd />
-  <Comments
-    v-if="!showEmptyContent"
-    :inquiry-only="true"
-  />
-  <NcEmptyContent
-    v-else
-    v-bind="emptyContentProps"
-  >
+  <Comments v-if="!showEmptyContent" :inquiry-only="true" />
+  <NcEmptyContent v-else v-bind="emptyContentProps">
     <template #icon>
       <CommentsIcon />
     </template>

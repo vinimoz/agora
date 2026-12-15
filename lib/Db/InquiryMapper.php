@@ -250,7 +250,6 @@ class InquiryMapper extends QBMapper
 		return $this->findEntities($qb);
 	}
 
-	// ── Participation loading ──
 
 	/**
 	 * Attach the fully-loaded Participation (policy + user/group relations +
@@ -264,83 +263,26 @@ class InquiryMapper extends QBMapper
 	 * Validation is disabled here — legacy incompatible data must not break
 	 * fetching.
 	 */
-	private function loadParticipation(Inquiry $inquiry): void
-	{
-		$policy = null;
-		try {
-			$policy = $this->participationMapper->findByTargetWithRelations(
-				Participation::TARGET_INQUIRY,
-				$inquiry->getId()
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Failed to load participation for inquiry ' . $inquiry->getId() . ': ' . $e->getMessage(),
-				['app' => 'agora']
-			);
-		}
+private function loadParticipation(Inquiry $inquiry): void
+{
+    $policy = null;
+    try {
+        $policy = $this->participationMapper->findByTargetWithRelations(
+            Participation::TARGET_INQUIRY,
+            $inquiry->getId()
+        );
+    } catch (\Throwable $e) {
+        $this->logger->warning(
+            'Failed to load participation for inquiry ' . $inquiry->getId() . ': ' . $e->getMessage(),
+            ['app' => 'agora']
+        );
+    }
 
-		// Fallback: derive a synthetic policy from relations when
-		// visibility=participants and no Participation row exists.
-		if ($policy === null
-			&& $inquiry->getVisibility() === Inquiry::VISIBILITY_PARTICIPANTS) {
-			$policy = $this->deriveParticipationFromRelations($inquiry);
-			if ($policy !== null) {
-				$this->logger->info(
-					'Derived Participation for inquiry ' . $inquiry->getId()
-					. ' from relations (no participation row present)',
-					['app' => 'agora']
-				);
-			}
-		}
-
-		$inquiry->setParticipationPolicy($policy, false);
-	}
-
-	/**
-	 * Build a synthetic Participation when a `visibility=participants` inquiry
-	 * has participation relations but no Participation row.
-	 *
-	 * Inference rules (first match wins):
-	 *   - participation GROUP relations → POLICY_GROUPS
-	 *   - participation USER  relations → POLICY_USERS
-	 *   - otherwise → null (treated as "none")
-	 */
-	private function deriveParticipationFromRelations(Inquiry $inquiry): ?Participation
-	{
-		$inquiryId = $inquiry->getId();
-
-		$groupIds = $this->groupRelationMapper->getGroupIdsForTarget(
-			GroupRelation::TARGET_INQUIRY,
-			$inquiryId,
-			GroupRelation::RELATION_PARTICIPATION
-		);
-
-		if (!empty($groupIds)) {
-			$policy = new Participation();
-			$policy->setTargetType(Participation::TARGET_INQUIRY);
-			$policy->setTargetId($inquiryId);
-			$policy->setPolicyType(Participation::POLICY_GROUPS);
-			$policy->setPolicyConfig(['group_ids' => $groupIds]);
-			return $policy;
-		}
-
-		$userIds = $this->userRelationMapper->getUserIdsForTarget(
-			UserRelation::TARGET_INQUIRY,
-			$inquiryId,
-			UserRelation::RELATION_PARTICIPATION
-		);
-
-		if (!empty($userIds)) {
-			$policy = new Participation();
-			$policy->setTargetType(Participation::TARGET_INQUIRY);
-			$policy->setTargetId($inquiryId);
-			$policy->setPolicyType(Participation::POLICY_USERS);
-			$policy->setPolicyConfig(['user_ids' => $userIds]);
-			return $policy;
-		}
-
-		return null;
-	}
+    // No synthetic policy: ParticipationResolver already consults relation
+    // rows when $policy === null. Synthesizing one hides that relation grants
+    // are the real source and produces a fake createdBy/createdAt.
+    $inquiry->setParticipationPolicy($policy, false);
+}
 
 	// ── User relation helpers ──
 

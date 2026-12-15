@@ -5,10 +5,7 @@
 <template>
   <div class="cards-layout">
     <!-- grid -->
-    <div
-      v-if="viewMode === 'grid'"
-      class="options-grid"
-    >
+    <div v-if="viewMode === 'grid'" class="options-grid">
       <ItemCard
         v-for="item in filtered"
         :key="`${item.kind}-${item.id}`"
@@ -21,10 +18,7 @@
     </div>
 
     <!-- list -->
-    <div
-      v-else-if="viewMode === 'list'"
-      class="options-list"
-    >
+    <div v-else-if="viewMode === 'list'" class="options-list">
       <ItemCard
         v-for="item in filtered"
         :key="`${item.kind}-${item.id}`"
@@ -37,10 +31,7 @@
     </div>
 
     <!-- compact -->
-    <div
-      v-else
-      class="options-compact"
-    >
+    <div v-else class="options-compact">
       <ItemCard
         v-for="item in filtered"
         :key="`${item.kind}-${item.id}`"
@@ -53,21 +44,12 @@
     </div>
 
     <!-- empty -->
-    <div
-      v-if="items.length === 0"
-      class="empty-state"
-    >
-      <component
-        :is="getFamilyIcon()"
-        :size="48"
-      />
-      <h4>{{ t("agora", "No options yet") }}</h4>
-      <p>{{ t("agora", "Be the first to contribute") }}</p>
+    <div v-if="items.length === 0" class="empty-state">
+      <component :is="getFamilyIcon()" :size="48" />
+      <h4>{{ t('agora', 'No options yet') }}</h4>
+      <p>{{ t('agora', 'Be the first to contribute') }}</p>
 
-      <div
-        v-if="optionTypes.length > 0"
-        class="quick-add-actions"
-      >
+      <div v-if="optionTypes.length > 0" class="quick-add-actions">
         <NcButton
           v-for="type in optionTypes"
           :key="type.option_type"
@@ -75,10 +57,7 @@
           @click="emit('addOption', type.option_type)"
         >
           <template #icon>
-            <component
-              :is="getOptionTypeIcon(type.option_type)"
-              :size="16"
-            />
+            <component :is="getOptionTypeIcon(type.option_type)" :size="16" />
           </template>
           {{ type.label }}
         </NcButton>
@@ -86,30 +65,15 @@
     </div>
 
     <!-- view toggle -->
-    <div
-      v-if="items.length > 0 && hasMultipleViewModes"
-      class="view-mode-toggle"
-    >
-      <NcButton
-        :type="viewMode === 'grid' ? 'primary' : 'tertiary'"
-        @click="viewMode = 'grid'"
-      >
+    <div v-if="items.length > 0 && hasMultipleViewModes" class="view-mode-toggle">
+      <NcButton :type="viewMode === 'grid' ? 'primary' : 'tertiary'" @click="viewMode = 'grid'">
         <template #icon>
-          <component
-            :is="InquiryOptionIcons.Grid"
-            :size="18"
-          />
+          <component :is="InquiryOptionIcons.Grid" :size="18" />
         </template>
       </NcButton>
-      <NcButton
-        :type="viewMode === 'list' ? 'primary' : 'tertiary'"
-        @click="viewMode = 'list'"
-      >
+      <NcButton :type="viewMode === 'list' ? 'primary' : 'tertiary'" @click="viewMode = 'list'">
         <template #icon>
-          <component
-            :is="InquiryOptionIcons.List"
-            :size="18"
-          />
+          <component :is="InquiryOptionIcons.List" :size="18" />
         </template>
       </NcButton>
       <NcButton
@@ -117,10 +81,7 @@
         @click="viewMode = 'compact'"
       >
         <template #icon>
-          <component
-            :is="InquiryOptionIcons.Collapse"
-            :size="18"
-          />
+          <component :is="InquiryOptionIcons.Collapse" :size="18" />
         </template>
       </NcButton>
     </div>
@@ -128,70 +89,58 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcButton from "@nextcloud/vue/components/NcButton";
-import { InquiryOptionIcons } from "../../utils/icons.ts";
-import ItemCard from "./ItemCard.vue";
+import { ref, computed } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import { InquiryOptionIcons } from '../../utils/icons.ts'
+import ItemCard from './ItemCard.vue'
 import {
   getFamilyIconComponent,
   getOptionTypeIconComponent,
-} from "../../helpers/modules/InquiryOptionHelper";
-import type {
-  Item,
-  InquiryOptionType,
-  OptionFamily,
-} from "../../Types/index.ts";
-import { getItemsForFamily } from "../../helpers/modules/itemHelpers";
+} from '../../helpers/modules/InquiryOptionHelper'
+import type { Item, InquiryOptionType, OptionFamily } from '../../Types/index.ts'
+import { getItemsForFamily } from '../../helpers/modules/itemHelpers'
 
 const props = defineProps<{
-  items: Item[];
-  family?: OptionFamily | null;
-  parentId: number;
-  targetType: "option" | "inquiry";
-  optionTypes: InquiryOptionType[];
-  familyOptionTypes?: InquiryOptionType[];
-  familyKey?: string;
-  isReadonly?: boolean;
-  appSettings?: Record<string, unknown>;
-}>();
+  items: Item[]
+  family?: OptionFamily | null
+  parentId: number
+  targetType: 'option' | 'inquiry'
+  optionTypes: InquiryOptionType[]
+  familyOptionTypes?: InquiryOptionType[]
+  familyKey?: string
+  isReadonly?: boolean
+  appSettings?: Record<string, unknown>
+}>()
 
 const emit = defineEmits<{
-  addOption: [optionType: string, parentId?: number];
-  openDetail: [item: Item];
-  optionUpdated: [item: Item];
-  optionDeleted: [itemId: number];
-}>();
+  addOption: [optionType: string, parentId?: number]
+  openDetail: [item: Item]
+  optionUpdated: [item: Item]
+  optionDeleted: [itemId: number]
+}>()
 
-const familyKey = computed(
-  () => props.familyKey ?? props.family?.family_type ?? "",
-);
+const familyKey = computed(() => props.familyKey ?? props.family?.family_type ?? '')
 
-const filtered = computed(() =>
-  getItemsForFamily(props.items, familyKey.value),
-);
+const filtered = computed(() => getItemsForFamily(props.items, familyKey.value))
 
 // Debug
 console.log(
-  "[Cards] familyKey =",
+  '[Cards] familyKey =',
   familyKey.value,
-  "| items =",
+  '| items =',
   props.items.length,
-  "| filtered =",
-  filtered.value.length,
-);
+  '| filtered =',
+  filtered.value.length
+)
 
-const viewMode = ref<"grid" | "list" | "compact">("grid");
+const viewMode = ref<'grid' | 'list' | 'compact'>('grid')
 
-const hasMultipleViewModes = computed(
-  () => (props.family?.ui as any)?.viewModes?.length > 1,
-);
+const hasMultipleViewModes = computed(() => (props.family?.ui as any)?.viewModes?.length > 1)
 
-const getFamilyIcon = () =>
-  getFamilyIconComponent(props.family?.key || "default");
-const getOptionTypeIcon = (type: string) =>
-  getOptionTypeIconComponent(type, props.optionTypes);
-console.log(" ITEMS IN CARD  ", props.items);
+const getFamilyIcon = () => getFamilyIconComponent(props.family?.key || 'default')
+const getOptionTypeIcon = (type: string) => getOptionTypeIconComponent(type, props.optionTypes)
+console.log(' ITEMS IN CARD  ', props.items)
 </script>
 
 <style scoped lang="scss">

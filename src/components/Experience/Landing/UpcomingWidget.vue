@@ -1,32 +1,18 @@
-/** * SPDX-FileCopyrightText: 2026 Nextcloud contributors *
-SPDX-License-Identifier: AGPL-3.0-or-later */
+/** * SPDX-FileCopyrightText: 2026 Nextcloud contributors * SPDX-License-Identifier:
+AGPL-3.0-or-later */
 
 <template>
   <section class="upcoming-widget">
     <header class="section-header">
       <div class="header-left">
-        <component
-          :is="Icons.Calendar"
-          :size="20"
-          class="header-icon"
-        />
-        <h2>{{ t("agora", "Upcoming") }}</h2>
+        <component :is="Icons.Calendar" :size="20" class="header-icon" />
+        <h2>{{ t('agora', 'Upcoming') }}</h2>
       </div>
-      <a
-        class="header-link"
-        @click="emit('viewAll')"
-      >{{
-        t("agora", "View all")
-      }}</a>
+      <a class="header-link" @click="emit('viewAll')">{{ t('agora', 'View all') }}</a>
     </header>
 
     <ul class="events-list">
-      <li
-        v-for="event in events"
-        :key="event.id"
-        class="event-item"
-        @click="emit('click', event)"
-      >
+      <li v-for="event in events" :key="event.id" class="event-item" @click="emit('click', event)">
         <div class="event-date">
           <span class="date-day">{{ event.day }}</span>
           <span class="date-month">{{ event.month }}</span>
@@ -35,37 +21,32 @@ SPDX-License-Identifier: AGPL-3.0-or-later */
           <h3 class="event-title">
             {{ event.title }}
           </h3>
-          <p class="event-location">
-            {{ event.location }} – {{ event.time }}
-          </p>
+          <p class="event-location">{{ event.location }} – {{ event.time }}</p>
         </div>
       </li>
 
-      <li
-        v-if="events.length === 0"
-        class="events-empty"
-      >
-        <p>{{ t("agora", "No upcoming events") }}</p>
+      <li v-if="events.length === 0" class="events-empty">
+        <p>{{ t('agora', 'No upcoming events') }}</p>
       </li>
     </ul>
   </section>
 </template>
 
 <script setup lang="ts">
-import { t } from "@nextcloud/l10n";
-import { InquiryGeneralIcons as Icons } from "../../../utils/icons";
+import { t } from '@nextcloud/l10n'
+import { InquiryGeneralIcons as Icons } from '../../../utils/icons'
 
 export interface UpcomingEvent {
-  id: number | string;
-  day: string;
-  month: string;
-  title: string;
-  location: string;
-  time: string;
+  id: number | string
+  day: string
+  month: string
+  title: string
+  location: string
+  time: string
 }
 
-withDefaults(defineProps<{ events?: UpcomingEvent[] }>(), { events: () => [] });
-const emit = defineEmits<{ click: [event: UpcomingEvent]; viewAll: [] }>();
+withDefaults(defineProps<{ events?: UpcomingEvent[] }>(), { events: () => [] })
+const emit = defineEmits<{ click: [event: UpcomingEvent]; viewAll: [] }>()
 </script>
 
 <style lang="scss" scoped>

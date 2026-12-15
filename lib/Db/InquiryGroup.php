@@ -13,6 +13,7 @@ use JsonSerializable;
 use OCA\Agora\Exceptions\ForbiddenException;
 use OCA\Agora\Helper\Container;
 use OCA\Agora\UserSession;
+use OCA\Agora\Service\ParticipationService;
 use OCP\IGroupManager;
 
 /**
@@ -359,7 +360,6 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
  * True when the current user has an explicit "participation" relation
  * on this inquiry-group, or matches the group's Participation policy
  * (everyone / users / groups / lottery selections).
- */
 private function isCurrentUserParticipant(): bool
 {
     $logger = \OC::$server->get(\Psr\Log\LoggerInterface::class);
@@ -379,7 +379,7 @@ private function isCurrentUserParticipant(): bool
 
     // 1) Explicit user relation
     try {
-        /** @var UserRelationMapper $userRelationMapper */
+        /** @var UserRelationMapper $userRelationMapper 
         $userRelationMapper = Container::queryClass(UserRelationMapper::class);
         if ($userRelationMapper->hasUserForTarget(
             UserRelation::TARGET_INQUIRY_GROUP,
@@ -396,7 +396,7 @@ private function isCurrentUserParticipant(): bool
 
     // 2) Participation policy
     try {
-        /** @var ParticipationMapper $participationMapper */
+        /** @var ParticipationMapper $participationMapper 
         $participationMapper = Container::queryClass(ParticipationMapper::class);
         $participation = $participationMapper->findByTargetWithRelations(
             Participation::TARGET_INQUIRY_GROUP,
@@ -457,6 +457,31 @@ private function isCurrentUserParticipant(): bool
     }
 
     return false;
+} */
+
+private function isCurrentUserParticipant(): bool
+{
+    $userId = $this->userSession->getCurrentUserId();
+    if ($userId === null || $this->getId() === null) {
+        return false;
+    }
+
+    try {
+        /** @var ParticipationService $service */
+        $service = Container::queryClass(ParticipationService::class);
+
+        return $service->canParticipate(
+            $userId,
+            Participation::TARGET_INQUIRY_GROUP,
+            $this->getId(),
+        );
+    } catch (\Throwable $e) {
+        \OC::$server->get(\Psr\Log\LoggerInterface::class)->warning(
+            'InquiryGroup isCurrentUserParticipant failed',
+            ['groupId' => $this->getId(), 'exception' => $e],
+        );
+        return false;
+    }
 }
 
 public function getCurrentUserStatus(): array

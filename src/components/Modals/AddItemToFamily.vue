@@ -1,21 +1,11 @@
 <!-- SPDX-FileCopyrightText: 2024 Nextcloud contributors -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <template>
-  <NcModal
-    size="normal"
-    :name="modalTitle"
-    @close="$emit('close')"
-  >
+  <NcModal size="normal" :name="modalTitle" @close="$emit('close')">
     <div class="add-option-to-family-modal">
       <div class="modal-header">
-        <div
-          class="header-icon"
-          :class="{ 'vote-icon': familyType === 'vote' }"
-        >
-          <component
-            :is="headerIcon"
-            :size="32"
-          />
+        <div class="header-icon" :class="{ 'vote-icon': familyType === 'vote' }">
+          <component :is="headerIcon" :size="32" />
         </div>
         <h3>{{ modalTitle }}</h3>
         <p class="modal-description">
@@ -27,9 +17,9 @@
         <div class="search-section">
           <label>
             {{
-              targetType === "inquiry"
-                ? t("agora", "Select an item from this group")
-                : t("agora", "Select an option")
+              targetType === 'inquiry'
+                ? t('agora', 'Select an item from this group')
+                : t('agora', 'Select an option')
             }}
           </label>
           <SearchSelect
@@ -40,59 +30,38 @@
             :placeholder="t('agora', 'Search by title or #id …')"
             class="search-select"
           />
-          <p
-            v-if="targetType === 'inquiry' && availableItemIds.length === 0"
-            class="hint"
-          >
+          <p v-if="targetType === 'inquiry' && availableItemIds.length === 0" class="hint">
             {{
               hasEligibleCandidates
-                ? t(
-                  "agora",
-                  "All items in this group are already added to this vote.",
-                )
-                : t("agora", "This group has no items yet.")
+                ? t('agora', 'All items in this group are already added to this vote.')
+                : t('agora', 'This group has no items yet.')
             }}
           </p>
         </div>
 
         <!-- Date range selection for timeline -->
-        <div
-          v-if="familyType === 'timeline' && selectedItem"
-          class="timeline-config-section"
-        >
+        <div v-if="familyType === 'timeline' && selectedItem" class="timeline-config-section">
           <div class="config-header">
             <Clock :size="18" />
-            <h4>{{ t("agora", "Date range") }}</h4>
+            <h4>{{ t('agora', 'Date range') }}</h4>
           </div>
           <div class="date-selector">
             <div class="date-field">
-              <label>{{ t("agora", "Start date") }} *</label>
-              <NcDateTimePickerNative
-                v-model="startDate"
-                type="date"
-                :clearable="false"
-                required
-              />
+              <label>{{ t('agora', 'Start date') }} *</label>
+              <NcDateTimePickerNative v-model="startDate" type="date" :clearable="false" required />
             </div>
             <div class="date-field">
-              <label>{{ t("agora", "End date (optional)") }}</label>
-              <NcDateTimePickerNative
-                v-model="endDate"
-                type="date"
-                :clearable="true"
-              />
+              <label>{{ t('agora', 'End date (optional)') }}</label>
+              <NcDateTimePickerNative v-model="endDate" type="date" :clearable="true" />
             </div>
           </div>
         </div>
 
         <!-- Column selection for kanban -->
-        <div
-          v-if="familyType === 'kanban' && selectedItem"
-          class="kanban-config-section"
-        >
+        <div v-if="familyType === 'kanban' && selectedItem" class="kanban-config-section">
           <div class="config-header">
             <LayoutGrid :size="18" />
-            <h4>{{ t("agora", "Select column") }}</h4>
+            <h4>{{ t('agora', 'Select column') }}</h4>
           </div>
           <div class="column-options">
             <button
@@ -102,15 +71,9 @@
               :class="{ selected: targetStatus === column.value }"
               @click="targetStatus = column.value"
             >
-              <span
-                class="column-color"
-                :style="{ backgroundColor: column.color }"
-              />
+              <span class="column-color" :style="{ backgroundColor: column.color }" />
               <span class="column-label">{{ column.label }}</span>
-              <span
-                v-if="targetStatus === column.value"
-                class="check-icon"
-              >
+              <span v-if="targetStatus === column.value" class="check-icon">
                 <Check :size="14" />
               </span>
             </button>
@@ -119,23 +82,12 @@
       </div>
 
       <div class="modal-footer">
-        <button
-          class="btn-secondary"
-          @click="$emit('close')"
-        >
-          {{ t("agora", "Cancel") }}
+        <button class="btn-secondary" @click="$emit('close')">
+          {{ t('agora', 'Cancel') }}
         </button>
-        <button
-          class="btn-primary"
-          :disabled="!canAdd"
-          :class="{ loading }"
-          @click="add"
-        >
-          <component
-            :is="actionIcon"
-            :size="16"
-          />
-          {{ loading ? t("agora", "Adding …") : actionButtonText }}
+        <button class="btn-primary" :disabled="!canAdd" :class="{ loading }" @click="add">
+          <component :is="actionIcon" :size="16" />
+          {{ loading ? t('agora', 'Adding …') : actionButtonText }}
         </button>
       </div>
     </div>
@@ -143,30 +95,30 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcModal from "@nextcloud/vue/components/NcModal";
-import NcDateTimePickerNative from "@nextcloud/vue/components/NcDateTimePickerNative";
-import { showSuccess, showError } from "@nextcloud/dialogs";
-import SearchSelect from "../Base/modules/SearchSelect.vue";
+import { ref, computed, watch, onMounted } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcModal from '@nextcloud/vue/components/NcModal'
+import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
+import { showSuccess, showError } from '@nextcloud/dialogs'
+import SearchSelect from '../Base/modules/SearchSelect.vue'
 
-import { useInquiryStore } from "../../stores/inquiry";
-import { useInquiriesStore } from "../../stores/inquiries";
-import { useOptionsStore } from "../../stores/options";
-import { useInquiryGroupsStore } from "../../stores/inquiryGroups";
-import { getForceLayouts } from "../../helpers/modules/GenericItemHelper";
-import type { InquiryWorkflowStatus } from "../../Types/index";
+import { useInquiryStore } from '../../stores/inquiry'
+import { useInquiriesStore } from '../../stores/inquiries'
+import { useOptionsStore } from '../../stores/options'
+import { useInquiryGroupsStore } from '../../stores/inquiryGroups'
+import { getForceLayouts } from '../../helpers/modules/GenericItemHelper'
+import type { InquiryWorkflowStatus } from '../../Types/index'
 
-import type { Option, Inquiry, FamilyType } from "../../Types/index";
-import { Plus, Vote, LayoutGrid, Clock, Check } from "lucide-vue-next";
+import type { Option, Inquiry, FamilyType } from '../../Types/index'
+import { Plus, Vote, LayoutGrid, Clock, Check } from 'lucide-vue-next'
 
 // ---------------------------------------------------------------------------
 // Props / emits
 // ---------------------------------------------------------------------------
-type TargetType = "option" | "inquiry";
-type VotableItem = Option | Inquiry;
-type MiscUpdateMap = Record<string, unknown>;
-type EngineFamily = "vote" | "timeline" | "kanban";
+type TargetType = 'option' | 'inquiry'
+type VotableItem = Option | Inquiry
+type MiscUpdateMap = Record<string, unknown>
+type EngineFamily = 'vote' | 'timeline' | 'kanban'
 
 /**
  * Which inquiry types make sense as candidates for a vote.
@@ -175,61 +127,61 @@ type EngineFamily = "vote" | "timeline" | "kanban";
 
 const props = withDefaults(
   defineProps<{
-    familyType: FamilyType;
+    familyType: FamilyType
     /** 'option' (default) or 'inquiry' */
-    targetType?: TargetType;
+    targetType?: TargetType
     /**
      * In `option` mode: the inquiry id.
      * In `inquiry` mode: the inquiry *group* id (see useVoteContext docs).
      */
-    inquiryId?: number;
+    inquiryId?: number
     /** Items already linked to this engine (hidden from the picker). */
-    alreadyLinkedItemIds?: number[];
+    alreadyLinkedItemIds?: number[]
   }>(),
   {
-    targetType: "option",
+    targetType: 'option',
     inquiryId: undefined,
     alreadyLinkedItemIds: () => [],
-  },
-);
+  }
+)
 
 const emit = defineEmits<{
-  close: [];
-  success: [];
+  close: []
+  success: []
   optionFamilyChanged: [
     payload: {
       // keep for backward-compat with existing listeners
-      optionId: number;
+      optionId: number
       // explicit, target-aware fields
-      itemId: number;
-      targetType: TargetType;
-      familyKey: EngineFamily;
-      action: "added";
+      itemId: number
+      targetType: TargetType
+      familyKey: EngineFamily
+      action: 'added'
     },
-  ];
-}>();
+  ]
+}>()
 
 /**
  * Single source of truth for the "family was added" event.
  * Includes the target type so listeners can distinguish option from inquiry.
  */
 function emitFamilyChanged(item: VotableItem, familyKey: EngineFamily) {
-  emit("optionFamilyChanged", {
+  emit('optionFamilyChanged', {
     optionId: item.id, // backward-compat
     itemId: item.id,
     targetType: props.targetType,
     familyKey,
-    action: "added",
-  });
+    action: 'added',
+  })
 }
 
 // ---------------------------------------------------------------------------
 // Stores
 // ---------------------------------------------------------------------------
-const inquiryStore = useInquiryStore();
-const inquiriesStore = useInquiriesStore();
-const optionsStore = useOptionsStore();
-const inquiryGroupsStore = useInquiryGroupsStore();
+const inquiryStore = useInquiryStore()
+const inquiriesStore = useInquiriesStore()
+const optionsStore = useOptionsStore()
+const inquiryGroupsStore = useInquiryGroupsStore()
 
 // ---------------------------------------------------------------------------
 // Which items may be selected?
@@ -247,24 +199,19 @@ const inquiryGroupsStore = useInquiryGroupsStore();
 /** Collect the inquiry ids that belong to the current group. */
 function collectGroupInquiryIds(): number[] {
   // Priority 1: the group id we were handed by the layout
-  const groupId = props.inquiryId;
-  const idsFromGroup = groupId
-    ? (inquiryGroupsStore.byId?.[groupId]?.inquiryIds ?? [])
-    : [];
+  const groupId = props.inquiryId
+  const idsFromGroup = groupId ? (inquiryGroupsStore.byId?.[groupId]?.inquiryIds ?? []) : []
 
-  if (idsFromGroup.length) return idsFromGroup;
+  if (idsFromGroup.length) return idsFromGroup
 
   // Priority 2: whatever group the store currently considers "current"
-  const currentGroup = inquiryGroupsStore.currentInquiryGroup;
-  if (currentGroup?.inquiryIds?.length) return currentGroup.inquiryIds;
+  const currentGroup = inquiryGroupsStore.currentInquiryGroup
+  if (currentGroup?.inquiryIds?.length) return currentGroup.inquiryIds
 
   // Priority 3: groups the currently-loaded inquiry belongs to
   const currentInquiryGroups =
-    (inquiriesStore.byId[inquiryStore.id]?.inquiryGroups as
-      number[] | undefined) ?? [];
-  return currentInquiryGroups.flatMap(
-    (gid) => inquiryGroupsStore.byId?.[gid]?.inquiryIds ?? [],
-  );
+    (inquiriesStore.byId[inquiryStore.id]?.inquiryGroups as number[] | undefined) ?? []
+  return currentInquiryGroups.flatMap((gid) => inquiryGroupsStore.byId?.[gid]?.inquiryIds ?? [])
 }
 
 /** Does `inquiry` belong in `familyKey` already? */
@@ -272,196 +219,173 @@ function collectGroupInquiryIds(): number[] {
 // expressed solely through `force_layouts`. (`familyType` is a literal
 // passed by the caller — e.g. `:family-type="'vote'"` in
 // FamilyLayoutVote — not an attribute read off the inquiry.)
-function inquiryAlreadyInFamily(
-  inquiry: Inquiry,
-  familyKey: EngineFamily,
-): boolean {
-  return getForceLayouts(inquiry).includes(familyKey);
+function inquiryAlreadyInFamily(inquiry: Inquiry, familyKey: EngineFamily): boolean {
+  return getForceLayouts(inquiry).includes(familyKey)
 }
 
 /** Were there candidates in the group that got filtered out? Drives the hint copy. */
 const hasEligibleCandidates = computed(() => {
-  if (props.targetType !== "inquiry") return false;
-  return collectGroupInquiryIds().length > 0;
-});
+  if (props.targetType !== 'inquiry') return false
+  return collectGroupInquiryIds().length > 0
+})
 
 const availableItemIds = computed<number[]>(() => {
-  const linked = new Set(props.alreadyLinkedItemIds ?? []);
+  const linked = new Set(props.alreadyLinkedItemIds ?? [])
 
-  if (props.targetType === "inquiry") {
+  if (props.targetType === 'inquiry') {
     return collectGroupInquiryIds().filter((id) => {
-      if (linked.has(id)) return false;
-      const inquiry = inquiriesStore.byId[id];
-      if (!inquiry) return false;
-      if (inquiryAlreadyInFamily(inquiry, props.familyType)) return false;
-      return true;
-    });
+      if (linked.has(id)) return false
+      const inquiry = inquiriesStore.byId[id]
+      if (!inquiry) return false
+      if (inquiryAlreadyInFamily(inquiry, props.familyType)) return false
+      return true
+    })
   }
 
   return (optionsStore.options ?? [])
     .filter((o) => !props.inquiryId || o.targetId === props.inquiryId)
     .filter((o) => {
-      if (linked.has(o.id)) return false;
-      if (o.family === props.familyType) return false;
-      if (getForceLayouts(o).includes(props.familyType)) return false;
-      return true;
+      if (linked.has(o.id)) return false
+      if (o.family === props.familyType) return false
+      if (getForceLayouts(o).includes(props.familyType)) return false
+      return true
     })
-    .map((o) => o.id);
-});
+    .map((o) => o.id)
+})
 
 // ---------------------------------------------------------------------------
 // Local state
 // ---------------------------------------------------------------------------
-const selectedItem = ref<VotableItem | null>(null);
-const startDate = ref<Date | null>(null);
-const endDate = ref<Date | null>(null);
-const targetStatus = ref<string | null>(null);
-const loading = ref(false);
+const selectedItem = ref<VotableItem | null>(null)
+const startDate = ref<Date | null>(null)
+const endDate = ref<Date | null>(null)
+const targetStatus = ref<string | null>(null)
+const loading = ref(false)
 
 const statusColumns = computed(() => {
-  if (props.targetType === "inquiry") {
+  if (props.targetType === 'inquiry') {
     return [
-      { value: "draft", label: t("agora", "Draft"), color: "#949494" },
-      { value: "active", label: t("agora", "Active"), color: "#3498db" },
-      { value: "closed", label: t("agora", "Closed"), color: "#27ae60" },
-      { value: "rejected", label: t("agora", "Rejected"), color: "#e74c3c" },
-    ];
+      { value: 'draft', label: t('agora', 'Draft'), color: '#949494' },
+      { value: 'active', label: t('agora', 'Active'), color: '#3498db' },
+      { value: 'closed', label: t('agora', 'Closed'), color: '#27ae60' },
+      { value: 'rejected', label: t('agora', 'Rejected'), color: '#e74c3c' },
+    ]
   }
   return [
-    { value: "draft", label: t("agora", "Draft"), color: "#949494" },
-    { value: "published", label: t("agora", "Published"), color: "#3498db" },
-    { value: "archived", label: t("agora", "Archived"), color: "#27ae60" },
-  ];
-});
+    { value: 'draft', label: t('agora', 'Draft'), color: '#949494' },
+    { value: 'published', label: t('agora', 'Published'), color: '#3498db' },
+    { value: 'archived', label: t('agora', 'Archived'), color: '#27ae60' },
+  ]
+})
 
 // ---------------------------------------------------------------------------
 // Labels
 // ---------------------------------------------------------------------------
 const modalTitle = computed(() => {
-  const noun =
-    props.targetType === "inquiry"
-      ? t("agora", "Item")
-      : t("agora", "Option");
+  const noun = props.targetType === 'inquiry' ? t('agora', 'Item') : t('agora', 'Option')
   switch (props.familyType) {
-    case "vote":
-      return t("agora", "Add {noun} to vote", { noun });
-    case "timeline":
-      return t("agora", "Add {noun} to timeline", { noun });
-    case "kanban":
-      return t("agora", "Add {noun} to board", { noun });
+    case 'vote':
+      return t('agora', 'Add {noun} to vote', { noun })
+    case 'timeline':
+      return t('agora', 'Add {noun} to timeline', { noun })
+    case 'kanban':
+      return t('agora', 'Add {noun} to board', { noun })
     default:
-      return t("agora", "Add {noun}", { noun });
+      return t('agora', 'Add {noun}', { noun })
   }
-});
+})
 
 const modalDescription = computed(() => {
-  if (props.familyType === "vote" && props.targetType === "inquiry") {
-    return t(
-      "agora",
-      "Add an inquiry from this group to become a voting candidate.",
-    );
+  if (props.familyType === 'vote' && props.targetType === 'inquiry') {
+    return t('agora', 'Add an inquiry from this group to become a voting candidate.')
   }
-  const noun =
-    props.targetType === "inquiry"
-      ? t("agora", "item")
-      : t("agora", "option");
+  const noun = props.targetType === 'inquiry' ? t('agora', 'item') : t('agora', 'option')
   switch (props.familyType) {
-    case "vote":
-      return t(
-        "agora",
-        "Add an existing {noun} to become a voting candidate.",
-        { noun },
-      );
-    case "timeline":
-      return t("agora", "Add an existing {noun} to the timeline view.", {
+    case 'vote':
+      return t('agora', 'Add an existing {noun} to become a voting candidate.', { noun })
+    case 'timeline':
+      return t('agora', 'Add an existing {noun} to the timeline view.', {
         noun,
-      });
-    case "kanban":
-      return t("agora", "Add an existing {noun} to the kanban board.", {
+      })
+    case 'kanban':
+      return t('agora', 'Add an existing {noun} to the kanban board.', {
         noun,
-      });
+      })
     default:
-      return t("agora", "Add an existing {noun} to this view.", { noun });
+      return t('agora', 'Add an existing {noun} to this view.', { noun })
   }
-});
+})
 
 const headerIcon = computed(() => {
   switch (props.familyType) {
-    case "vote":
-      return Vote;
-    case "timeline":
-      return Clock;
-    case "kanban":
-      return LayoutGrid;
+    case 'vote':
+      return Vote
+    case 'timeline':
+      return Clock
+    case 'kanban':
+      return LayoutGrid
     default:
-      return Plus;
+      return Plus
   }
-});
-const actionIcon = headerIcon;
+})
+const actionIcon = headerIcon
 
 const actionButtonText = computed(() => {
   switch (props.familyType) {
-    case "vote":
-      return t("agora", "Add to vote");
-    case "timeline":
-      return t("agora", "Add to timeline");
-    case "kanban":
-      return t("agora", "Add to board");
+    case 'vote':
+      return t('agora', 'Add to vote')
+    case 'timeline':
+      return t('agora', 'Add to timeline')
+    case 'kanban':
+      return t('agora', 'Add to board')
     default:
-      return t("agora", "Add");
+      return t('agora', 'Add')
   }
-});
+})
 
 // ---------------------------------------------------------------------------
 // Validation
 // ---------------------------------------------------------------------------
 const canAdd = computed(() => {
-  if (!selectedItem.value) return false;
+  if (!selectedItem.value) return false
   switch (props.familyType) {
-    case "timeline":
-      return startDate.value !== null;
-    case "kanban":
-      return targetStatus.value !== null;
+    case 'timeline':
+      return startDate.value !== null
+    case 'kanban':
+      return targetStatus.value !== null
     default:
-      return true;
+      return true
   }
-});
+})
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-function buildForceLayoutsUpdate(
-  item: VotableItem,
-  layout: EngineFamily,
-): string[] {
-  const current = getForceLayouts(item);
-  return current.includes(layout) ? current : [...current, layout];
+function buildForceLayoutsUpdate(item: VotableItem, layout: EngineFamily): string[] {
+  const current = getForceLayouts(item)
+  return current.includes(layout) ? current : [...current, layout]
 }
 
 function currentStatusOf(item: VotableItem): string {
-  if (!item || !("status" in item) || !item.status) return "draft";
-  const status = item.status as Record<string, unknown>;
+  if (!item || !('status' in item) || !item.status) return 'draft'
+  const status = item.status as Record<string, unknown>
 
-  if (typeof status.optionStatus === "string") return status.optionStatus;
-  if (typeof status.inquiryStatus === "string") return status.inquiryStatus;
-  if (typeof status === "string") return status;
-  return "draft";
+  if (typeof status.optionStatus === 'string') return status.optionStatus
+  if (typeof status.inquiryStatus === 'string') return status.inquiryStatus
+  if (typeof status === 'string') return status
+  return 'draft'
 }
 
-async function patchOption(
-  item: Option,
-  patch: MiscUpdateMap,
-  status?: string,
-): Promise<void> {
+async function patchOption(item: Option, patch: MiscUpdateMap, status?: string): Promise<void> {
   // 1. Persist misc fields one-by-one through the dedicated endpoint.
   //    A bulk `updateOption` with a partial payload is silently no-oped
   //    by the backend (title/text become empty defaults) — which is why
   //    force_layouts never stuck before.
-  await optionsStore.patchOption(item.id, patch);
+  await optionsStore.patchOption(item.id, patch)
 
   // 2. Kanban needs a status change too — that has its own endpoint.
   if (status && status !== currentStatusOf(item)) {
-    await optionsStore.setOptionStatus(item.id, status);
+    await optionsStore.setOptionStatus(item.id, status)
   }
 }
 
@@ -471,32 +395,22 @@ async function patchOption(
  * - the plural `inquiriesStore` is kept in sync,
  * - the singular `inquiryStore` is kept in sync when it's the same inquiry.
  */
-async function patchInquiry(
-  item: Inquiry,
-  patch: MiscUpdateMap,
-): Promise<void> {
-  await inquiriesStore.patchInquiry(item, patch);
+async function patchInquiry(item: Inquiry, patch: MiscUpdateMap): Promise<void> {
+  await inquiriesStore.patchInquiry(item, patch)
 }
 
-async function patchItem(
-  item: VotableItem,
-  patch: MiscUpdateMap,
-  status?: string,
-): Promise<void> {
-  if (props.targetType === "inquiry") {
-    await patchInquiry(item as Inquiry, patch);
+async function patchItem(item: VotableItem, patch: MiscUpdateMap, status?: string): Promise<void> {
+  if (props.targetType === 'inquiry') {
+    await patchInquiry(item as Inquiry, patch)
 
     if (status) {
-      await inquiriesStore.setInquiryStatus(
-        item.id,
-        status as InquiryWorkflowStatus,
-      );
+      await inquiriesStore.setInquiryStatus(item.id, status as InquiryWorkflowStatus)
       if (inquiryStore.id === item.id) {
-        inquiryStore.status.inquiryStatus = status as InquiryWorkflowStatus;
+        inquiryStore.status.inquiryStatus = status as InquiryWorkflowStatus
       }
     }
   } else {
-    await patchOption(item as Option, patch, status);
+    await patchOption(item as Option, patch, status)
   }
 }
 
@@ -504,105 +418,93 @@ async function patchItem(
 // Family actions
 // ---------------------------------------------------------------------------
 async function addToVote(): Promise<void> {
-  const item = selectedItem.value;
-  if (!item) return;
-  const updatedLayouts = buildForceLayoutsUpdate(item, "vote");
-  await patchItem(item, { force_layouts: JSON.stringify(updatedLayouts) });
-  emitFamilyChanged(item, "vote");
+  const item = selectedItem.value
+  if (!item) return
+  const updatedLayouts = buildForceLayoutsUpdate(item, 'vote')
+  await patchItem(item, { force_layouts: JSON.stringify(updatedLayouts) })
+  emitFamilyChanged(item, 'vote')
 }
 
 async function addToTimeline(): Promise<void> {
-  const item = selectedItem.value;
-  if (!item || !startDate.value) return;
-  const updatedLayouts = buildForceLayoutsUpdate(item, "timeline");
+  const item = selectedItem.value
+  if (!item || !startDate.value) return
+  const updatedLayouts = buildForceLayoutsUpdate(item, 'timeline')
   const patch: MiscUpdateMap = {
     force_layouts: JSON.stringify(updatedLayouts),
     start_date: startDate.value.toISOString(),
-  };
-  if (endDate.value) patch.end_date = endDate.value.toISOString();
-  await patchItem(item, patch);
-  emitFamilyChanged(item, "timeline");
+  }
+  if (endDate.value) patch.end_date = endDate.value.toISOString()
+  await patchItem(item, patch)
+  emitFamilyChanged(item, 'timeline')
 }
 
 async function addToKanban(): Promise<void> {
-  const item = selectedItem.value;
-  if (!item || !targetStatus.value) return;
-  const updatedLayouts = buildForceLayoutsUpdate(item, "kanban");
-  await patchItem(
-    item,
-    { force_layouts: JSON.stringify(updatedLayouts) },
-    targetStatus.value,
-  );
-  emitFamilyChanged(item, "kanban");
+  const item = selectedItem.value
+  if (!item || !targetStatus.value) return
+  const updatedLayouts = buildForceLayoutsUpdate(item, 'kanban')
+  await patchItem(item, { force_layouts: JSON.stringify(updatedLayouts) }, targetStatus.value)
+  emitFamilyChanged(item, 'kanban')
 }
 
 // AddItemToFamily.vue — add()
 async function add(): Promise<void> {
-  if (!selectedItem.value) return;
+  if (!selectedItem.value) return
 
-  loading.value = true;
+  loading.value = true
   try {
     switch (props.familyType) {
-      case "kanban":
-        await addToKanban();
-        break;
-      case "timeline":
-        await addToTimeline();
-        break;
-      case "vote":
-        await addToVote();
-        break;
+      case 'kanban':
+        await addToKanban()
+        break
+      case 'timeline':
+        await addToTimeline()
+        break
+      case 'vote':
+        await addToVote()
+        break
     }
 
     // Options keep the full reload (older flows depend on it).
     // group's default experience.
-    if (props.targetType === "option") {
+    if (props.targetType === 'option') {
       try {
-        await inquiryStore.load();
-        await optionsStore.load();
-        await inquiriesStore.load(true);
+        await inquiryStore.load()
+        await optionsStore.load()
+        await inquiriesStore.load(true)
       } catch (refreshError) {
-        console.warn("Refresh after add failed (non-fatal):", refreshError);
+        console.warn('Refresh after add failed (non-fatal):', refreshError)
       }
     }
 
     showSuccess(
-      t("agora", "{noun} added successfully!", {
-        noun:
-          props.targetType === "inquiry"
-            ? t("agora", "Item")
-            : t("agora", "Option"),
-      }),
-    );
+      t('agora', '{noun} added successfully!', {
+        noun: props.targetType === 'inquiry' ? t('agora', 'Item') : t('agora', 'Option'),
+      })
+    )
 
-    emit("success");
-    emit("close");
+    emit('success')
+    emit('close')
   } catch (error) {
-    console.error(
-      `Error adding ${props.targetType} to ${props.familyType}:`,
-      error,
-    );
-    showError(
-      t("agora", "Failed to add to {family}", { family: props.familyType }),
-    );
+    console.error(`Error adding ${props.targetType} to ${props.familyType}:`, error)
+    showError(t('agora', 'Failed to add to {family}', { family: props.familyType }))
   } finally {
-    loading.value = false;
+    loading.value = false
   }
 }
 
 watch(selectedItem, (v) => {
   if (v && !props.inquiryId) {
-    console.warn("Selected item but no inquiry id was provided");
+    console.warn('Selected item but no inquiry id was provided')
   }
-});
+})
 
 onMounted(() => {
   if (!props.inquiryId) {
     console.warn(
-      `AddItemToFamily mounted without an inquiry/group id (targetType: ${props.targetType})`,
-    );
+      `AddItemToFamily mounted without an inquiry/group id (targetType: ${props.targetType})`
+    )
   }
-});
+})
 </script>
 
 <style scoped lang="scss">

@@ -4,15 +4,15 @@
 -->
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref } from 'vue'
 
-const clamped = ref(true);
+const clamped = ref(true)
 
 /**
  * Toggles the clamped state
  */
 function toggleClamp() {
-  clamped.value = !clamped.value;
+  clamped.value = !clamped.value
 }
 </script>
 
@@ -20,10 +20,7 @@ function toggleClamp() {
   <div class="header_bar">
     <div class="header_bar_top">
       <div class="bar_top_left">
-        <div
-          :class="['header_avatar', { clamped }]"
-          @click="toggleClamp()"
-        >
+        <div :class="['header_avatar', { clamped }]" @click="toggleClamp()">
           <slot name="avatar" />
         </div>
         <div class="bar_top_left_sub">
@@ -97,7 +94,7 @@ function toggleClamp() {
     margin-bottom: 1rem;
   }
 
-  [class*="bar_"] {
+  [class*='bar_'] {
     flex: 0;
   }
 }

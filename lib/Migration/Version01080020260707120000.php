@@ -267,6 +267,12 @@ class Version01080020260707120000 extends SimpleMigrationStep
 	    $t->addColumn('group_id', Types::STRING, ['notnull' => true, 'length' => 255]);
 	    $t->addColumn('created_at', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
 	    $t->addColumn('metadata', Types::JSON, ['notnull' => false, 'default' => null]);
+	    $t->addColumn('participation_level', Types::INTEGER, [
+		    'notnull'  => true,
+		    'default'  => 3,  
+		    'unsigned' => false,
+		    'length'   => 4,
+	    ]);
 	    $t->setPrimaryKey(['id']);
 	    $t->addUniqueIndex(['target_type', 'target_id', 'relation_type', 'group_id'], 'group_relation_unique');
 	    $t->addIndex(['target_type', 'target_id'], 'group_relation_target_idx');
@@ -286,6 +292,12 @@ class Version01080020260707120000 extends SimpleMigrationStep
 	    $t->addColumn('target_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true, 'length' => 20]);
 	    $t->addColumn('relation_type', Types::STRING, ['notnull' => true, 'length' => 50]);
 	    $t->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 255]);
+	    $t->addColumn('participation_level', Types::INTEGER, [
+		    'notnull'  => true,
+		    'default'  => 3,  
+		    'unsigned' => false,
+		    'length'   => 4,
+	    ]);
 	    $t->addColumn('created_at', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
 	    $t->addColumn('metadata', Types::JSON, ['notnull' => false, 'default' => null]);
 	    $t->setPrimaryKey(['id']);

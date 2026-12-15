@@ -55,6 +55,7 @@ class Participation extends EntityWithUser implements JsonSerializable
 	public const LOTTERY_MODE_USERS = 'users';
 	public const LOTTERY_MODE_GROUPS = 'groups';
 
+
 	protected ?string $targetType = null;
 	protected ?int $targetId = null;
 	protected string $policyType = self::POLICY_NONE;
@@ -147,11 +148,25 @@ class Participation extends EntityWithUser implements JsonSerializable
 	/**
 	 * Get the lottery seed if set
 	 */
-	public function getLotterySeed(): ?int
-	{
-		$config = $this->getLotteryConfig();
-		return $config['seed'] ?? null;
+public function getLotterySeed(): ?int
+{
+	$config = $this->getLotteryConfig();
+	$seed = $config['seed'] ?? null;
+	if ($seed === null) {
+		return null;
 	}
+	if (is_int($seed)) {
+		return $seed;
+	}
+	if (is_string($seed) && ctype_digit($seed)) {
+		return (int) $seed;
+	}
+	// Fail loudly — silently ignoring a malformed seed makes the lottery
+	// non-deterministic in a way that's very hard to debug.
+	throw new \InvalidArgumentException(
+		'policy_config.seed must be an integer (got ' . get_debug_type($seed) . ')'
+	);
+}
 
 	public function getLotteryMethod(): string
 	{
@@ -193,7 +208,7 @@ class Participation extends EntityWithUser implements JsonSerializable
 			'targetType' => $this->getTargetType(),
 			'targetId' => $this->getTargetId(),
 			'policyType' => $this->getPolicyType(),
-			'policyConfig' => $this->getPolicyConfig() ?? [],
+			'policyConfig' => $this->getPolicyConfig(),
 			'createdAt' => $this->getCreatedAt(),
 			'updatedAt' => $this->getUpdatedAt(),
 			'createdBy' => $this->getCreatedBy(),

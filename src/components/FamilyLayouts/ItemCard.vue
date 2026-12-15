@@ -25,14 +25,8 @@
     <div class="card-header">
       <!-- Left side: Type icon and date -->
       <div class="header-left">
-        <div
-          class="type-icon"
-          :style="{ color: itemTypeColor }"
-        >
-          <component
-            :is="itemIcon"
-            :size="compact ? 16 : 20"
-          />
+        <div class="type-icon" :style="{ color: itemTypeColor }">
+          <component :is="itemIcon" :size="compact ? 16 : 20" />
         </div>
 
         <div class="header-meta">
@@ -42,11 +36,7 @@
       </div>
 
       <!-- Right side: Actions menu - only in normal mode -->
-      <div
-        v-if="!inline && canEditOrDelete && showAction"
-        class="header-right"
-        @click.stop
-      >
+      <div v-if="!inline && canEditOrDelete && showAction" class="header-right" @click.stop>
         <NcActions
           v-if="canEditOrDelete"
           :force-menu="true"
@@ -54,18 +44,11 @@
           class="card-actions"
         >
           <!-- Delete action -->
-          <NcActionButton
-            v-if="canDelete"
-            :close-after-click="true"
-            @click="confirmDelete"
-          >
+          <NcActionButton v-if="canDelete" :close-after-click="true" @click="confirmDelete">
             <template #icon>
-              <component
-                :is="InquiryOptionIcons.Delete"
-                :size="20"
-              />
+              <component :is="InquiryOptionIcons.Delete" :size="20" />
             </template>
-            {{ t("agora", "Delete") }}
+            {{ t('agora', 'Delete') }}
           </NcActionButton>
         </NcActions>
       </div>
@@ -74,20 +57,14 @@
     <!-- Second Box: Title and Description -->
     <div class="card-content">
       <!-- Title -->
-      <div
-        v-if="showTitle"
-        class="content-section title-section"
-      >
+      <div v-if="showTitle" class="content-section title-section">
         <h3 class="card-title">
           {{ itemTitle }}
         </h3>
       </div>
 
       <!-- Description/Text -->
-      <div
-        v-if="itemText && (!compact || !showTitle)"
-        class="content-section description-section"
-      >
+      <div v-if="itemText && (!compact || !showTitle)" class="content-section description-section">
         <div class="card-text">
           {{ truncateText(itemText, textMaxLength) }}
         </div>
@@ -95,27 +72,18 @@
     </div>
 
     <!-- Progress Bar Section - Only shown when progressBar is true -->
-    <div
-      v-if="progressBar"
-      class="progress-bar-section"
-    >
+    <div v-if="progressBar" class="progress-bar-section">
       <div class="progress-bar-container">
-        <div
-          class="progress-bar-fill"
-          :style="{ width: `${progressPercentage}%` }"
-        />
+        <div class="progress-bar-fill" :style="{ width: `${progressPercentage}%` }" />
       </div>
       <div class="progress-stats">
-        <span class="progress-label">{{ t("agora", "Progress") }}</span>
+        <span class="progress-label">{{ t('agora', 'Progress') }}</span>
         <span class="progress-percentage">{{ Math.round(progressPercentage) }}%</span>
       </div>
     </div>
 
     <!-- Separator - hide in inline mode -->
-    <div
-      v-if="!inline"
-      class="section-separator"
-    />
+    <div v-if="!inline" class="section-separator" />
 
     <!-- Support and Comments in single line (normal mode) -->
     <div
@@ -123,10 +91,7 @@
       class="card-features"
     >
       <!-- Support feature -->
-      <div
-        v-if="hasSupportFeature && itemContext"
-        class="feature-item support-feature"
-      >
+      <div v-if="hasSupportFeature && itemContext" class="feature-item support-feature">
         <SupportFeature
           :item="supportItem"
           :item-type="targetType"
@@ -156,30 +121,18 @@
     </div>
 
     <!-- Child items (responses) -->
-    <div
-      v-if="!inline && hasChildItems && !compact && !progressBar"
-      class="card-children"
-    >
+    <div v-if="!inline && hasChildItems && !compact && !progressBar" class="card-children">
       <div class="children-header">
-        <component
-          :is="InquiryOptionIcons.MessageReplyText"
-          :size="14"
-        />
-        <span class="children-title">{{ t("agora", "Responses") }}</span>
+        <component :is="InquiryOptionIcons.MessageReplyText" :size="14" />
+        <span class="children-title">{{ t('agora', 'Responses') }}</span>
       </div>
 
       <div class="children-list">
-        <div
-          v-if="childItemsTotal === 0"
-          class="no-children"
-        >
-          <span class="no-children-text">{{ t("agora", "None") }}</span>
+        <div v-if="childItemsTotal === 0" class="no-children">
+          <span class="no-children-text">{{ t('agora', 'None') }}</span>
         </div>
 
-        <div
-          v-else
-          class="children-summary"
-        >
+        <div v-else class="children-summary">
           <div
             v-for="childType in childItemTypes"
             :key="childType"
@@ -189,26 +142,20 @@
             @click.stop="$emit('viewChildren', item, childType)"
           >
             <div class="child-type-info">
-              <component
-                :is="getChildItemTypeIcon(childType)"
-                :size="inline ? 10 : 12"
-              />
-              <span class="child-count">{{
-                childItemsByType[childType] || 0
-              }}</span>
+              <component :is="getChildItemTypeIcon(childType)" :size="inline ? 10 : 12" />
+              <span class="child-count">{{ childItemsByType[childType] || 0 }}</span>
             </div>
 
             <!-- Tooltip showing child items of this type -->
             <div
-              v-if="
-                activeTooltip === childType && childItemsByType[childType] > 0
-              "
+              v-if="activeTooltip === childType && childItemsByType[childType] > 0"
               class="child-tooltip"
             >
               <div class="tooltip-header">
                 <strong>{{ getChildItemTypeLabel(childType) }}</strong>
-                <span class="tooltip-count">{{ childItemsByType[childType] }}
-                  {{ t("agora", "items") }}</span>
+                <span class="tooltip-count"
+                  >{{ childItemsByType[childType] }} {{ t('agora', 'items') }}</span
+                >
               </div>
               <div class="tooltip-children">
                 <div
@@ -217,18 +164,12 @@
                   class="tooltip-child-item"
                   @click.stop="$emit('click', child)"
                 >
-                  <component
-                    :is="getChildItemTypeIcon(child.type)"
-                    :size="10"
-                  />
+                  <component :is="getChildItemTypeIcon(child.type)" :size="10" />
                   <span class="child-title">{{ getItemTitle(child) }}</span>
                 </div>
-                <div
-                  v-if="childItemsByType[childType] > 3"
-                  class="tooltip-more"
-                >
+                <div v-if="childItemsByType[childType] > 3" class="tooltip-more">
                   {{
-                    t("agora", "and {count} more …", {
+                    t('agora', 'and {count} more …', {
                       count: childItemsByType[childType] - 3,
                     })
                   }}
@@ -241,27 +182,15 @@
     </div>
 
     <!-- Inline mode features row -->
-    <div
-      v-if="inline"
-      class="inline-features-row"
-    >
+    <div v-if="inline" class="inline-features-row">
       <!-- Child responses -->
-      <div
-        v-if="hasChildItems && !compact && !progressBar"
-        class="inline-feature-item child-items"
-      >
+      <div v-if="hasChildItems && !compact && !progressBar" class="inline-feature-item child-items">
         <div class="children-list">
-          <div
-            v-if="childItemsTotal === 0"
-            class="no-children"
-          >
-            <span class="no-children-text">{{ t("agora", "None") }}</span>
+          <div v-if="childItemsTotal === 0" class="no-children">
+            <span class="no-children-text">{{ t('agora', 'None') }}</span>
           </div>
 
-          <div
-            v-else
-            class="children-summary"
-          >
+          <div v-else class="children-summary">
             <div
               v-for="childType in childItemTypes"
               :key="childType"
@@ -271,26 +200,20 @@
               @click.stop="$emit('viewChildren', item, childType)"
             >
               <div class="child-type-info">
-                <component
-                  :is="getChildItemTypeIcon(childType)"
-                  :size="10"
-                />
-                <span class="child-count">{{
-                  childItemsByType[childType] || 0
-                }}</span>
+                <component :is="getChildItemTypeIcon(childType)" :size="10" />
+                <span class="child-count">{{ childItemsByType[childType] || 0 }}</span>
               </div>
 
               <!-- Tooltip showing child items of this type -->
               <div
-                v-if="
-                  activeTooltip === childType && childItemsByType[childType] > 0
-                "
+                v-if="activeTooltip === childType && childItemsByType[childType] > 0"
                 class="child-tooltip"
               >
                 <div class="tooltip-header">
                   <strong>{{ getChildItemTypeLabel(childType) }}</strong>
-                  <span class="tooltip-count">{{ childItemsByType[childType] }}
-                    {{ t("agora", "items") }}</span>
+                  <span class="tooltip-count"
+                    >{{ childItemsByType[childType] }} {{ t('agora', 'items') }}</span
+                  >
                 </div>
                 <div class="tooltip-children">
                   <div
@@ -299,18 +222,12 @@
                     class="tooltip-child-item"
                     @click.stop="$emit('click', child)"
                   >
-                    <component
-                      :is="getChildItemTypeIcon(child.type)"
-                      :size="10"
-                    />
+                    <component :is="getChildItemTypeIcon(child.type)" :size="10" />
                     <span class="child-title">{{ getItemTitle(child) }}</span>
                   </div>
-                  <div
-                    v-if="childItemsByType[childType] > 3"
-                    class="tooltip-more"
-                  >
+                  <div v-if="childItemsByType[childType] > 3" class="tooltip-more">
                     {{
-                      t("agora", "and {count} more …", {
+                      t('agora', 'and {count} more …', {
                         count: childItemsByType[childType] - 3,
                       })
                     }}
@@ -323,10 +240,7 @@
       </div>
 
       <!-- Support feature -->
-      <div
-        v-if="hasSupportFeature"
-        class="inline-feature-item support-feature"
-      >
+      <div v-if="hasSupportFeature" class="inline-feature-item support-feature">
         <SupportFeature
           :item="supportItem"
           :item-type="targetType"
@@ -345,11 +259,7 @@
         @click.stop="$emit('comment', item)"
       >
         <div class="feature-content">
-          <component
-            :is="InquiryOptionIcons.Comment"
-            :size="14"
-            class="feature-icon"
-          />
+          <component :is="InquiryOptionIcons.Comment" :size="14" class="feature-icon" />
           <span class="feature-count">{{ commentCount }}</span>
         </div>
       </div>
@@ -358,49 +268,24 @@
       <div class="inline-spacer" />
 
       <!-- Actions menu for inline mode -->
-      <div
-        v-if="canEditOrDelete && showAction"
-        class="inline-actions"
-        @click.stop
-      >
-        <NcActions
-          :force-menu="true"
-          :aria-label="t('agora', 'Item actions')"
-          class="card-actions"
-        >
+      <div v-if="canEditOrDelete && showAction" class="inline-actions" @click.stop>
+        <NcActions :force-menu="true" :aria-label="t('agora', 'Item actions')" class="card-actions">
           <!-- Delete action -->
-          <NcActionButton
-            v-if="canDelete"
-            :close-after-click="true"
-            @click="confirmDelete"
-          >
+          <NcActionButton v-if="canDelete" :close-after-click="true" @click="confirmDelete">
             <template #icon>
-              <component
-                :is="InquiryOptionIcons.Delete"
-                :size="20"
-              />
+              <component :is="InquiryOptionIcons.Delete" :size="20" />
             </template>
-            {{ t("agora", "Delete") }}
+            {{ t('agora', 'Delete') }}
           </NcActionButton>
         </NcActions>
       </div>
     </div>
 
     <!-- Footer: Owner info -->
-    <div
-      v-if="!inline"
-      class="card-footer"
-    >
+    <div v-if="!inline" class="card-footer">
       <div class="owner-info">
-        <NcAvatar
-          v-if="ownerId"
-          :user="ownerId"
-          :display-name="ownerName"
-          :size="18"
-        />
-        <span class="owner-name">{{
-          ownerName || t("agora", "Unknown owner")
-        }}</span>
+        <NcAvatar v-if="ownerId" :user="ownerId" :display-name="ownerName" :size="18" />
+        <span class="owner-name">{{ ownerName || t('agora', 'Unknown owner') }}</span>
       </div>
     </div>
   </div>
@@ -415,21 +300,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
-import type { Component } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcAvatar from "@nextcloud/vue/components/NcAvatar";
-import NcActions from "@nextcloud/vue/components/NcActions";
-import NcActionButton from "@nextcloud/vue/components/NcActionButton";
-import { SupportFeature } from "../Base/index.ts";
-import { isImportedFromView as checkImported } from "../../helpers/modules/InquiryOptionHelper";
+import { ref, computed } from 'vue'
+import type { Component } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcAvatar from '@nextcloud/vue/components/NcAvatar'
+import NcActions from '@nextcloud/vue/components/NcActions'
+import NcActionButton from '@nextcloud/vue/components/NcActionButton'
+import { SupportFeature } from '../Base/index.ts'
+import { isImportedFromView as checkImported } from '../../helpers/modules/InquiryOptionHelper'
 
-import { useOptionsStore } from "../../stores/options";
-import { useSessionStore } from "../../stores/session";
-import { useInquiriesStore } from "../../stores/inquiries";
-import { showSuccess, showError } from "@nextcloud/dialogs";
-import { InquiryOptionIcons, InquiryGeneralIcons } from "../../utils/icons.ts";
-import { getFamilyColor } from "../../helpers/modules/InquiryOptionHelper";
+import { useOptionsStore } from '../../stores/options'
+import { useSessionStore } from '../../stores/session'
+import { useInquiriesStore } from '../../stores/inquiries'
+import { showSuccess, showError } from '@nextcloud/dialogs'
+import { InquiryOptionIcons, InquiryGeneralIcons } from '../../utils/icons.ts'
+import { getFamilyColor } from '../../helpers/modules/InquiryOptionHelper'
 
 import {
   createOptionContext,
@@ -438,13 +323,13 @@ import {
   canEdit,
   canDeleteOption,
   canDelete,
-} from "../../utils/permissions.ts";
-import type { Item } from "../../Types/index.ts";
+} from '../../utils/permissions.ts'
+import type { Item } from '../../Types/index.ts'
 import {
   getItemTitle,
   getForceLayouts,
   removeLayoutFromItem,
-} from "../../helpers/modules/GenericItemHelper";
+} from '../../helpers/modules/GenericItemHelper'
 import {
   getOptionTypeLabel,
   getOptionTypeIconComponent,
@@ -453,26 +338,26 @@ import {
   hasSupportFeature as hasSupportFeatureHelper,
   allowsComments,
   usesTitle,
-} from "../../helpers/modules/InquiryOptionHelper";
-import DeleteConfirmationDialog from "../Modals/DeleteConfirmationDialog.vue";
+} from '../../helpers/modules/InquiryOptionHelper'
+import DeleteConfirmationDialog from '../Modals/DeleteConfirmationDialog.vue'
 
-export type TargetType = "option" | "inquiry";
+export type TargetType = 'option' | 'inquiry'
 
 const props = withDefaults(
   defineProps<{
-    item: Item;
-    parentId: number;
-    targetType: TargetType;
-    compact?: boolean;
-    inline?: boolean;
-    official?: boolean;
-    highlight?: boolean;
-    showPoll?: boolean;
-    showAction?: boolean;
-    preventClick?: boolean;
-    textMaxLength?: number;
-    progressBar?: boolean;
-    familyType?: string;
+    item: Item
+    parentId: number
+    targetType: TargetType
+    compact?: boolean
+    inline?: boolean
+    official?: boolean
+    highlight?: boolean
+    showPoll?: boolean
+    showAction?: boolean
+    preventClick?: boolean
+    textMaxLength?: number
+    progressBar?: boolean
+    familyType?: string
   }>(),
   {
     compact: false,
@@ -485,273 +370,238 @@ const props = withDefaults(
     textMaxLength: 200,
     progressBar: false,
     familyType: undefined,
-  },
-);
+  }
+)
 
 const emit = defineEmits<{
-  click: [item: Item];
-  edit: [item: Item];
-  delete: [itemId: number];
-  supportChanged: [itemId: number, support: string];
-  comment: [item: Item];
-  viewChildren: [item: Item, childType: string];
-  removeFromView: [itemId: number, updatedForceLayouts: string[]];
-  updated: [];
-}>();
+  click: [item: Item]
+  edit: [item: Item]
+  delete: [itemId: number]
+  supportChanged: [itemId: number, support: string]
+  comment: [item: Item]
+  viewChildren: [item: Item, childType: string]
+  removeFromView: [itemId: number, updatedForceLayouts: string[]]
+  updated: []
+}>()
 
 // ---- Raw object still needed for helpers that predate unification ----
-const raw = computed(() => (props.item as Item).raw ?? props.item);
+const raw = computed(() => (props.item as Item).raw ?? props.item)
 
-const itemTitle = computed(() => props.item.title);
-const itemType = computed(() => props.item.type);
-const itemText = computed(() => props.item.text);
+const itemTitle = computed(() => props.item.title)
+const itemType = computed(() => props.item.type)
+const itemText = computed(() => props.item.text)
 
 const itemCreatedAt = computed(() => {
-  const r = raw.value;
-  if (!r) return Date.now();
-  if (r.created) return r.created;
-  if (r.status?.created) return r.status.created;
-  return Date.now();
-});
+  const r = raw.value
+  if (!r) return Date.now()
+  if (r.created) return r.created
+  if (r.status?.created) return r.status.created
+  return Date.now()
+})
 
-const ownerId = computed(() => raw.value?.owner?.id ?? null);
-const ownerName = computed(() => raw.value?.owner?.displayName ?? null);
-const commentCount = computed(() => raw.value?.status?.countComments ?? 0);
+const ownerId = computed(() => raw.value?.owner?.id ?? null)
+const ownerName = computed(() => raw.value?.owner?.displayName ?? null)
+const commentCount = computed(() => raw.value?.status?.countComments ?? 0)
 
-const isImportedFromView = computed(() =>
-  checkImported(raw.value, props.familyType || ""),
-);
+const isImportedFromView = computed(() => checkImported(raw.value, props.familyType || ''))
 
-const sessionStore = useSessionStore();
-const optionsStore = useOptionsStore();
-const inquiriesStore = useInquiriesStore();
+const sessionStore = useSessionStore()
+const optionsStore = useOptionsStore()
+const inquiriesStore = useInquiriesStore()
 
 // ---- SupportFeature still wants the raw object ----
-const supportItem = computed(() => raw.value);
+const supportItem = computed(() => raw.value)
 
-console.log(" ITEM CARD : TAGET TYPE ", props.item);
+console.log(' ITEM CARD : TAGET TYPE ', props.item)
 const itemContext = computed(() => {
-  if (!props.item || !raw.value) return null;
-  if (props.targetType === "inquiry") return createInquiryContext(raw.value);
-  else
-    return createOptionContext(
-      raw.value,
-      inquiriesStore.getInquiryById(props.parentId),
-    );
-});
+  if (!props.item || !raw.value) return null
+  if (props.targetType === 'inquiry') return createInquiryContext(raw.value)
+  else return createOptionContext(raw.value, inquiriesStore.getInquiryById(props.parentId))
+})
 
-console.log(" ITEM CARD : ITEM CONTEXT ", itemContext.value);
+console.log(' ITEM CARD : ITEM CONTEXT ', itemContext.value)
 
 const canEditItem = computed(() => {
-  if (props.targetType === "inquiry") {
-    return itemContext.value ? canEdit(itemContext.value) : false;
+  if (props.targetType === 'inquiry') {
+    return itemContext.value ? canEdit(itemContext.value) : false
   } else {
-    return itemContext.value
-      ? canEditOption(itemContext.value, props.parentId)
-      : false;
+    return itemContext.value ? canEditOption(itemContext.value, props.parentId) : false
   }
-});
+})
 
 const canDeleteItem = computed(() => {
-  if (props.targetType === "inquiry") {
-    return itemContext.value ? canDelete(itemContext.value) : false;
+  if (props.targetType === 'inquiry') {
+    return itemContext.value ? canDelete(itemContext.value) : false
   } else {
-    return itemContext.value ? canDeleteOption(itemContext.value) : false;
+    return itemContext.value ? canDeleteOption(itemContext.value) : false
   }
-});
+})
 
-const canEditOrDelete = computed(
-  () => canEditItem.value || canDeleteItem.value,
-);
+const canEditOrDelete = computed(() => canEditItem.value || canDeleteItem.value)
 
-console.log(" CAN EDIT OR DELETE INTO ITEM CARD  ", canEditOrDelete.value);
+console.log(' CAN EDIT OR DELETE INTO ITEM CARD  ', canEditOrDelete.value)
 
 // ---- Type lookups stay the same ----
-const isInquiryItem = computed(() => props.targetType === "inquiry");
+const isInquiryItem = computed(() => props.targetType === 'inquiry')
 
-const allItemTypes = computed(
-  () => sessionStore.appSettings?.inquiryOptionTypeTab || [],
-);
+const allItemTypes = computed(() => sessionStore.appSettings?.inquiryOptionTypeTab || [])
 
-const allInquiryTypes = computed(
-  () => sessionStore.appSettings?.inquiryTypeTab || [],
-);
+const allInquiryTypes = computed(() => sessionStore.appSettings?.inquiryTypeTab || [])
 
 const itemTypeLabel = computed(() => {
   if (isInquiryItem.value) {
-    const found = allInquiryTypes.value.find(
-      (t: any) => t.inquiry_type === itemType.value,
-    );
-    return found?.label || t("agora", "Inquiry");
+    const found = allInquiryTypes.value.find((t: any) => t.inquiry_type === itemType.value)
+    return found?.label || t('agora', 'Item')
   }
-  return getOptionTypeLabel(
-    itemType.value,
-    allItemTypes.value,
-    t("agora", "Option"),
-  );
-});
+  return getOptionTypeLabel(itemType.value, allItemTypes.value, t('agora', 'Option'))
+})
 
 const itemIcon = computed(() => {
   if (isInquiryItem.value) {
-    const found = allInquiryTypes.value.find(
-      (t: any) => t.inquiry_type === itemType.value,
-    );
-    const iconName = found?.icon || "File";
+    const found = allInquiryTypes.value.find((t: any) => t.inquiry_type === itemType.value)
+    const iconName = found?.icon || 'File'
     return (
       (InquiryOptionIcons as Record<string, Component>)[iconName] ||
       (InquiryGeneralIcons as Record<string, Component>)[iconName] ||
       InquiryGeneralIcons.File
-    );
+    )
   }
-  return getOptionTypeIconComponent(itemType.value, allItemTypes.value);
-});
+  return getOptionTypeIconComponent(itemType.value, allItemTypes.value)
+})
 
 const itemTypeColor = computed(() => {
   if (isInquiryItem.value) {
-    const found = allInquiryTypes.value.find(
-      (t: any) => t.inquiry_type === itemType.value,
-    );
-    return found?.family ? getFamilyColor(found.family) : "#949494";
+    const found = allInquiryTypes.value.find((t: any) => t.inquiry_type === itemType.value)
+    return found?.family ? getFamilyColor(found.family) : '#949494'
   }
-  return getOptionTypeColor(itemType.value, allItemTypes.value);
-});
+  return getOptionTypeColor(itemType.value, allItemTypes.value)
+})
 
 const showTitle = computed(() =>
-  props.targetType === "inquiry"
-    ? true
-    : usesTitle(itemType.value, allItemTypes.value),
-);
+  props.targetType === 'inquiry' ? true : usesTitle(itemType.value, allItemTypes.value)
+)
 
 const allowComment = computed(() =>
-  props.targetType === "inquiry"
-    ? true
-    : allowsComments(itemType.value, allItemTypes.value),
-);
+  props.targetType === 'inquiry' ? true : allowsComments(itemType.value, allItemTypes.value)
+)
 
 const hasSupportFeature = computed(() =>
-  props.targetType === "inquiry"
+  props.targetType === 'inquiry'
     ? false
-    : itemContext.value !== null &&
-      hasSupportFeatureHelper(itemType.value, allItemTypes.value),
-);
+    : itemContext.value !== null && hasSupportFeatureHelper(itemType.value, allItemTypes.value)
+)
 
 const allowedChildTypes = computed(() =>
-  props.targetType === "inquiry"
-    ? []
-    : getAllowedResponses(itemType.value, allItemTypes.value),
-);
+  props.targetType === 'inquiry' ? [] : getAllowedResponses(itemType.value, allItemTypes.value)
+)
 
-const hasChildItems = computed(() => allowedChildTypes.value.length > 0);
+const hasChildItems = computed(() => allowedChildTypes.value.length > 0)
 
 // ---- Child lookup: optionsStore only knows about options ----
 const childItems = computed(() => {
-  if (props.targetType !== "option") return [];
-  return optionsStore.options.filter((opt) => opt.parentId === props.item.id);
-});
+  if (props.targetType !== 'option') return []
+  return optionsStore.options.filter((opt) => opt.parentId === props.item.id)
+})
 
 const childItemsByType = computed(() => {
-  const counts: Record<string, number> = {};
+  const counts: Record<string, number> = {}
   allowedChildTypes.value.forEach((type) => {
-    counts[type] = 0;
-  });
+    counts[type] = 0
+  })
   childItems.value.forEach((child) => {
-    if (counts[child.type] !== undefined) counts[child.type]++;
-  });
-  return counts;
-});
+    if (counts[child.type] !== undefined) counts[child.type]++
+  })
+  return counts
+})
 
 const childItemsTotal = computed(() =>
-  Object.values(childItemsByType.value).reduce((a, b) => a + b, 0),
-);
+  Object.values(childItemsByType.value).reduce((a, b) => a + b, 0)
+)
 
 const childItemTypes = computed(() =>
-  Object.keys(childItemsByType.value).filter(
-    (t) => childItemsByType.value[t] > 0,
-  ),
-);
+  Object.keys(childItemsByType.value).filter((t) => childItemsByType.value[t] > 0)
+)
 
-const getChildItemTypeIcon = (type: string) =>
-  getOptionTypeIconComponent(type, allItemTypes.value);
-const getChildItemTypeLabel = (type: string) =>
-  getOptionTypeLabel(type, allItemTypes.value, type);
+const getChildItemTypeIcon = (type: string) => getOptionTypeIconComponent(type, allItemTypes.value)
+const getChildItemTypeLabel = (type: string) => getOptionTypeLabel(type, allItemTypes.value, type)
 const getChildrenByType = (type: string) =>
-  childItems.value.filter((c) => c.type === type).slice(0, 3);
+  childItems.value.filter((c) => c.type === type).slice(0, 3)
 
 // ---- Delete / remove-from-view: unwrap for API calls ----
 const deleteItem = async () => {
   try {
-    if (props.targetType === "option") {
-      await optionsStore.deleteOption(props.item.id);
+    if (props.targetType === 'option') {
+      await optionsStore.deleteOption(props.item.id)
     } else {
-      await inquiriesStore.deleteInquiry(props.item.id);
+      await inquiriesStore.deleteInquiry(props.item.id)
     }
-    emit("delete", props.item.id);
-    emit("updated");
-    showSuccess(t("agora", "Item deleted successfully"));
+    emit('delete', props.item.id)
+    emit('updated')
+    showSuccess(t('agora', 'Item deleted successfully'))
   } catch (err) {
-    console.error(err);
-    showError(t("agora", "Failed to delete item"));
+    console.error(err)
+    showError(t('agora', 'Failed to delete item'))
   }
-};
+}
 
 const removeFromCurrentView = async () => {
   try {
-    const updated = removeLayoutFromItem(raw.value, props.familyType || "");
-    if (props.targetType === "option") {
+    const updated = removeLayoutFromItem(raw.value, props.familyType || '')
+    if (props.targetType === 'option') {
       await optionsStore.updateOption({
         ...raw.value,
         miscFields: updated.miscFields,
-      });
+      })
     } else {
       await inquiriesStore.updateInquiry({
         id: props.item.id,
         miscFields: updated.miscFields,
-      });
+      })
     }
-    emit("removeFromView", props.item.id, getForceLayouts(updated));
-    showSuccess(t("agora", "Item removed from view"));
+    emit('removeFromView', props.item.id, getForceLayouts(updated))
+    showSuccess(t('agora', 'Item removed from view'))
   } catch (err) {
-    console.error(err);
-    showError(t("agora", "Failed to remove item from view"));
+    console.error(err)
+    showError(t('agora', 'Failed to remove item from view'))
   }
-};
+}
 
 // ---- Misc ----
-const activeTooltip = ref<string | null>(null);
+const activeTooltip = ref<string | null>(null)
 const showChildTooltip = (t: string) => {
-  activeTooltip.value = t;
-};
+  activeTooltip.value = t
+}
 const hideChildTooltip = () => {
-  activeTooltip.value = null;
-};
-const showDeleteDialog = ref(false);
+  activeTooltip.value = null
+}
+const showDeleteDialog = ref(false)
 
 const confirmDelete = () => {
-  showDeleteDialog.value = true;
-};
+  showDeleteDialog.value = true
+}
 const handleConfirmDelete = () => {
-  deleteItem();
-};
+  deleteItem()
+}
 const handleRemoveFromView = () => {
-  removeFromCurrentView();
-};
+  removeFromCurrentView()
+}
 
 const formatDate = (ts: number) => {
-  const d = ts ? new Date(ts * 1000) : new Date();
+  const d = ts ? new Date(ts * 1000) : new Date()
   return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d);
-};
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d)
+}
 
 const truncateText = (text: string, max: number) =>
-  text && text.length > max ? `${text.substring(0, max)}…` : text;
+  text && text.length > max ? `${text.substring(0, max)}…` : text
 
 const handleCardClick = () => {
-  if (!props.preventClick) emit("click", props.item);
-};
+  if (!props.preventClick) emit('click', props.item)
+}
 </script>
 
 <style scoped lang="scss">
@@ -1056,15 +906,14 @@ const handleCardClick = () => {
             animation: fadeIn 0.2s ease-out;
 
             &::after {
-              content: "";
+              content: '';
               position: absolute;
               top: 100%;
               left: 50%;
               transform: translateX(-50%);
               border-width: 6px;
               border-style: solid;
-              border-color: var(--color-main-background) transparent transparent
-                transparent;
+              border-color: var(--color-main-background) transparent transparent transparent;
             }
 
             .tooltip-header {
@@ -1144,7 +993,7 @@ const handleCardClick = () => {
         position: relative;
 
         &::after {
-          content: "";
+          content: '';
           position: absolute;
           top: 0;
           left: 0;
@@ -1444,15 +1293,14 @@ const handleCardClick = () => {
       font-size: 11px;
 
       &::after {
-        content: "";
+        content: '';
         position: absolute;
         top: 100%;
         left: 50%;
         transform: translateX(-50%);
         border-width: 5px;
         border-style: solid;
-        border-color: var(--color-main-background) transparent transparent
-          transparent;
+        border-color: var(--color-main-background) transparent transparent transparent;
       }
 
       .tooltip-header {

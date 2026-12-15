@@ -3,46 +3,24 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <template>
-  <div
-    class="group-vignette"
-    :class="{ archived: isArchived }"
-    @click="emit('open')"
-  >
-    <div
-      v-if="coverUrl"
-      class="vignette-cover"
-    >
-      <img
-        :src="coverUrl"
-        :alt="group.title"
-      >
+  <div class="group-vignette" :class="{ archived: isArchived }" @click="emit('open')">
+    <div v-if="coverUrl" class="vignette-cover">
+      <img :src="coverUrl" :alt="group.title" />
       <div class="vignette-cover-overlay" />
-      <div
-        v-if="isArchived"
-        class="archived-overlay"
-      >
-        <component
-          :is="NavigationIcons.Archive"
-          :size="12"
-        />
-        <span>{{ t("agora", "Archived") }}</span>
+      <div v-if="isArchived" class="archived-overlay">
+        <component :is="NavigationIcons.Archive" :size="12" />
+        <span>{{ t('agora', 'Archived') }}</span>
       </div>
     </div>
 
     <div class="vignette-content">
-      <div
-        class="vignette-icon"
-        :class="{ archived: isArchived }"
-      >
+      <div class="vignette-icon" :class="{ archived: isArchived }">
         <component :is="typeIcon" />
       </div>
 
       <h4>{{ group.title }}</h4>
 
-      <p
-        v-if="group.description"
-        class="vignette-description"
-      >
+      <p v-if="group.description" class="vignette-description">
         {{ truncatedDescription }}
       </p>
 
@@ -51,10 +29,7 @@
           <span class="stat-icon">📝</span>
           <span class="stat-value">{{ group.inquiryIds?.length || 0 }}</span>
         </div>
-        <div
-          v-if="childCount > 0"
-          class="stat-item"
-        >
+        <div v-if="childCount > 0" class="stat-item">
           <span class="stat-icon">👥</span>
           <span class="stat-value">{{ childCount }}</span>
         </div>
@@ -62,20 +37,11 @@
 
       <div class="vignette-footer">
         <slot name="footer">
-          <NcButton
-            class="view-group-button"
-            @click.stop="emit('open')"
-          >
-            {{ t("agora", "View group") }}
+          <NcButton class="view-group-button" @click.stop="emit('open')">
+            {{ t('agora', 'View group') }}
             <template #icon>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"
-                />
+              <svg width="16" height="16" viewBox="0 0 24 24">
+                <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
               </svg>
             </template>
           </NcButton>
@@ -86,11 +52,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type Component } from "vue";
-import { t } from "@nextcloud/l10n";
-import NcButton from "@nextcloud/vue/components/NcButton";
-import { NavigationIcons } from "../../utils/icons";
-import type { InquiryGroup } from "../../Types/inquiryGroups.types";
+import { computed, type Component } from 'vue'
+import { t } from '@nextcloud/l10n'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import { NavigationIcons } from '../../utils/icons'
+import type { InquiryGroup } from '../../Types/inquiryGroups.types'
 
 /**
  * InquiryGroupVignette
@@ -105,33 +71,33 @@ import type { InquiryGroup } from "../../Types/inquiryGroups.types";
  */
 const props = withDefaults(
   defineProps<{
-    group: InquiryGroup;
+    group: InquiryGroup
     /** Pre-resolved cover URL. Empty or undefined hides the cover. */
-    coverUrl?: string;
+    coverUrl?: string
     /** Icon component rendered at the top of the content block. */
-    typeIcon: Component;
+    typeIcon: Component
     /** Number of child groups. Renders a second stat badge when > 0. */
-    childCount?: number;
+    childCount?: number
     /** Archived variant: adds the overlay and tints the icon. */
-    isArchived?: boolean;
+    isArchived?: boolean
     /** Max characters for the description (default 100). */
-    descriptionLimit?: number;
+    descriptionLimit?: number
   }>(),
   {
-    coverUrl: "",
+    coverUrl: '',
     childCount: 0,
     isArchived: false,
     descriptionLimit: 100,
-  },
-);
+  }
+)
 
-const emit = defineEmits<{ open: [] }>();
+const emit = defineEmits<{ open: [] }>()
 
 const truncatedDescription = computed(() => {
-  const desc = props.group.description || "";
-  if (desc.length <= props.descriptionLimit) return desc;
-  return `${desc.slice(0, props.descriptionLimit)}…`;
-});
+  const desc = props.group.description || ''
+  if (desc.length <= props.descriptionLimit) return desc
+  return `${desc.slice(0, props.descriptionLimit)}…`
+})
 </script>
 
 <style lang="scss" scoped>

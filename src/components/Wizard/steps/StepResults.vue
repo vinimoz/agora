@@ -4,117 +4,80 @@
 -->
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { t } from "@nextcloud/l10n";
-import { NcButton } from "@nextcloud/vue";
-import { useTemplateWizardStore } from "../../../stores/templateWizard";
+import { computed } from 'vue'
+import { t } from '@nextcloud/l10n'
+import { NcButton } from '@nextcloud/vue'
+import { useTemplateWizardStore } from '../../../stores/templateWizard'
 
-const wizardStore = useTemplateWizardStore();
+const wizardStore = useTemplateWizardStore()
 
-const importResult = computed(() => wizardStore.importResult);
-const hasErrors = computed(() => importResult.value?.failed.length > 0);
-const hasSuccess = computed(() => importResult.value?.success.length > 0);
-const hasSkipped = computed(() => importResult.value?.skipped.length > 0);
+const importResult = computed(() => wizardStore.importResult)
+const hasErrors = computed(() => importResult.value?.failed.length > 0)
+const hasSuccess = computed(() => importResult.value?.success.length > 0)
+const hasSkipped = computed(() => importResult.value?.skipped.length > 0)
 
 const goToAgora = () => {
-  window.location.href = "/apps/agora";
-};
+  window.location.href = '/apps/agora'
+}
 
 const goToSettings = () => {
-  window.location.reload();
-};
+  window.location.reload()
+}
 
 const closeWizard = () => {
-  wizardStore.closeWizard();
-};
+  wizardStore.closeWizard()
+}
 </script>
 
 <template>
   <div class="results-step">
     <div class="results-header">
-      <div
-        v-if="!hasErrors"
-        class="success-icon"
-      >
-        ✓
-      </div>
-      <div
-        v-else
-        class="warning-icon"
-      >
-        ⚠
-      </div>
+      <div v-if="!hasErrors" class="success-icon">✓</div>
+      <div v-else class="warning-icon">⚠</div>
 
       <h2 v-if="!hasErrors">
-        {{ t("agora", "Import complete!") }}
+        {{ t('agora', 'Import complete!') }}
       </h2>
       <h2 v-else>
-        {{ t("agora", "Import completed with warnings") }}
+        {{ t('agora', 'Import completed with warnings') }}
       </h2>
     </div>
 
-    <div
-      v-if="importResult"
-      class="results-content"
-    >
+    <div v-if="importResult" class="results-content">
       <!-- Success Items -->
-      <div
-        v-if="hasSuccess"
-        class="result-section success-section"
-      >
+      <div v-if="hasSuccess" class="result-section success-section">
         <h3>
-          ✅ {{ t("agora", "Successfully created") }} ({{
-            importResult.success.length
-          }}
-          {{ t("agora", "items") }})
+          ✅ {{ t('agora', 'Successfully created') }} ({{ importResult.success.length }}
+          {{ t('agora', 'items') }})
         </h3>
         <ul class="result-list">
-          <li
-            v-for="(message, index) in importResult.success"
-            :key="index"
-          >
+          <li v-for="(message, index) in importResult.success" :key="index">
             {{ message }}
           </li>
         </ul>
       </div>
 
       <!-- Skipped Items -->
-      <div
-        v-if="hasSkipped"
-        class="result-section skipped-section"
-      >
+      <div v-if="hasSkipped" class="result-section skipped-section">
         <h3>
-          ⏭️ {{ t("agora", "Skipped - already exist") }} ({{
-            importResult.skipped.length
-          }}
-          {{ t("agora", "items") }})
+          ⏭️ {{ t('agora', 'Skipped - already exist') }} ({{ importResult.skipped.length }}
+          {{ t('agora', 'items') }})
         </h3>
         <ul class="result-list">
-          <li
-            v-for="(message, index) in importResult.skipped"
-            :key="index"
-          >
+          <li v-for="(message, index) in importResult.skipped" :key="index">
             {{ message }}
           </li>
         </ul>
       </div>
 
       <!-- Failed Items -->
-      <div
-        v-if="hasErrors"
-        class="result-section error-section"
-      >
+      <div v-if="hasErrors" class="result-section error-section">
         <h3>
-          ❌ {{ t("agora", "Failed to process") }} ({{
-            importResult.failed.length
-          }}
-          {{ t("agora", "items") }})
+          ❌ {{ t('agora', 'Failed to process') }} ({{ importResult.failed.length }}
+          {{ t('agora', 'items') }})
         </h3>
         <ul class="result-list">
-          <li
-            v-for="(message, index) in importResult.failed"
-            :key="index"
-          >
+          <li v-for="(message, index) in importResult.failed" :key="index">
             {{ message }}
           </li>
         </ul>
@@ -123,23 +86,14 @@ const closeWizard = () => {
 
     <!-- Action Buttons -->
     <div class="results-actions">
-      <NcButton
-        type="primary"
-        @click="goToAgora"
-      >
-        {{ t("agora", "Go to agora") }}
+      <NcButton type="primary" @click="goToAgora">
+        {{ t('agora', 'Go to agora') }}
       </NcButton>
-      <NcButton
-        type="secondary"
-        @click="goToSettings"
-      >
-        {{ t("agora", "Administration settings") }}
+      <NcButton type="secondary" @click="goToSettings">
+        {{ t('agora', 'Administration settings') }}
       </NcButton>
-      <NcButton
-        type="tertiary"
-        @click="closeWizard"
-      >
-        {{ t("agora", "Close") }}
+      <NcButton type="tertiary" @click="closeWizard">
+        {{ t('agora', 'Close') }}
       </NcButton>
     </div>
   </div>

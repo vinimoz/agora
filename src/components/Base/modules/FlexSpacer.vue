@@ -4,14 +4,11 @@
 -->
 
 <script setup lang="ts">
-const { tag = "div" } = defineProps<{ tag?: string }>();
+const { tag = 'div' } = defineProps<{ tag?: string }>()
 </script>
 
 <template>
-  <Component
-    :is="tag"
-    class="spacer"
-  >
+  <Component :is="tag" class="spacer">
     <slot />
   </Component>
 </template>

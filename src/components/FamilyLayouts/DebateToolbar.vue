@@ -14,10 +14,7 @@
           :title="view.label"
           @click="updateView(view.key)"
         >
-          <component
-            :is="view.icon"
-            :size="18"
-          />
+          <component :is="view.icon" :size="18" />
           <span class="view-label">{{ view.label }}</span>
         </button>
       </div>
@@ -33,27 +30,14 @@
           :title="mode.label"
           @click="updateDisplayMode(mode.key)"
         >
-          <component
-            :is="mode.icon"
-            :size="16"
-          />
+          <component :is="mode.icon" :size="16" />
         </button>
       </div>
 
-      <div
-        v-if="hasBack"
-        class="toolbar-actions"
-      >
-        <NcButton
-          type="tertiary"
-          size="small"
-          @click="$emit('back')"
-        >
+      <div v-if="hasBack" class="toolbar-actions">
+        <NcButton type="tertiary" size="small" @click="$emit('back')">
           <template #icon>
-            <component
-              :is="InquiryGeneralIcons.Back"
-              :size="16"
-            />
+            <component :is="InquiryGeneralIcons.Back" :size="16" />
           </template>
         </NcButton>
       </div>
@@ -62,8 +46,8 @@
 </template>
 
 <script setup lang="ts">
-import NcButton from "@nextcloud/vue/components/NcButton";
-import { InquiryGeneralIcons } from "../../utils/icons.ts";
+import NcButton from '@nextcloud/vue/components/NcButton'
+import { InquiryGeneralIcons } from '../../utils/icons.ts'
 
 // ============================================
 // Props
@@ -71,34 +55,34 @@ import { InquiryGeneralIcons } from "../../utils/icons.ts";
 
 // eslint-disable-next-line
 const props = defineProps<{
-  modelValue: string;
-  displayMode: string;
-  availableViews: Array<{ key: string; label: string; icon: string }>;
-  displayModes: Array<{ key: string; label: string; icon: string }>;
-  hasBack?: boolean;
-}>();
+  modelValue: string
+  displayMode: string
+  availableViews: Array<{ key: string; label: string; icon: string }>
+  displayModes: Array<{ key: string; label: string; icon: string }>
+  hasBack?: boolean
+}>()
 
 // ============================================
 // Emits
 // ============================================
 
 const emit = defineEmits<{
-  "update:modelValue": [value: string];
-  "update:displayMode": [value: string];
-  back: [];
-}>();
+  'update:modelValue': [value: string]
+  'update:displayMode': [value: string]
+  back: []
+}>()
 
 // ============================================
 // Methods
 // ============================================
 
 const updateView = (key: string) => {
-  emit("update:modelValue", key);
-};
+  emit('update:modelValue', key)
+}
 
 const updateDisplayMode = (key: string) => {
-  emit("update:displayMode", key);
-};
+  emit('update:displayMode', key)
+}
 </script>
 
 <style scoped lang="scss">
