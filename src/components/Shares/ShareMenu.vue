@@ -47,9 +47,7 @@ const PARTICIPATION_BITS = [
 const hasLevel = (bit: number): boolean => (share.participationLevel & bit) === bit
 
 const setLevelBit = (bit: number, checked: boolean) => {
-  const next = checked
-    ? share.participationLevel | bit
-    : share.participationLevel & ~bit
+  const next = checked ? share.participationLevel | bit : share.participationLevel & ~bit
   sharesStore.setParticipationLevel({ share, level: next })
 }
 
@@ -367,7 +365,7 @@ async function submitLabel() {
     >
       {{ t('agora', 'Do not ask for an email address') }}
     </NcActionRadio>
-    
+
     <NcActionCaption
       v-if="!share.groupId && !share.deleted"
       :name="t('agora', 'Participation rights')"

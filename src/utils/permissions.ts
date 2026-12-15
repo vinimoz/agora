@@ -283,10 +283,18 @@ function isParticipantOfInquiry(): boolean {
   switch (policy.policyType) {
     case 'everyone':
       return true
-    case 'users':
-      return (policy.policyConfig?.user_ids ?? []).includes(user.id)
-    case 'groups':
-      return (policy.policyConfig?.group_ids ?? []).some((g) => (user.groups ?? []).includes(g))
+    case 'users': {
+      const inList = (policy.policyConfig?.user_ids ?? []).includes(user.id)
+      if (!inList) return false
+      return resolveParticipationLevel(policy, user) !== PL_NONE
+    }
+    case 'groups': {
+      const matched = (policy.policyConfig?.group_ids ?? []).some((g) =>
+        (user.groups ?? []).includes(g)
+      )
+      if (!matched) return false
+      return resolveParticipationLevel(policy, user) !== PL_NONE
+    }
     case 'lottery': {
       const selections = getLotterySelections(policy)
       const sel = selections.find((s) => s.selected_user_id === user.id)
@@ -841,7 +849,7 @@ const PL_ALL = 15
  *                           the global level per group when unset
  * - `none` / unknown      → `PL_NONE`
  */
-function resolveParticipationLevel(
+export function resolveParticipationLevel(
   policy: ParticipationPolicy | null | undefined,
   user: { id?: string; groups?: string[] } | null | undefined
 ): number {
@@ -851,21 +859,26 @@ function resolveParticipationLevel(
   switch (policy.policyType) {
     case 'everyone':
     case 'lottery':
-      return Number(cfg.participation_level ?? PL_VOTE)
+      return Number(cfg.participation_level ?? 15)
 
     case 'users': {
-      return explicit !== undefined ? Number(explicit) : Number(cfg.participation_level ?? PL_VOTE)
+      const uid = user.id
+      const list = cfg.user_ids ?? []
+      if (!list.includes(uid)) return PL_NONE
+      const map = (cfg.user_levels ?? {}) as Record<string, number>
+      const lvl = map[uid]
+      return lvl !== undefined ? Number(lvl) : Number(cfg.participation_level ?? 15)
     }
 
     case 'groups': {
-      const gids = cfg.group_ids ?? []
+      const list = cfg.group_ids ?? []
       const userGroups = user.groups ?? []
-      const matched = gids.filter((g) => userGroups.includes(g))
+      const matched = list.filter((g) => userGroups.includes(g))
       if (matched.length === 0) return PL_NONE
-      // Union semantics: any granted bit from any matched group counts.
+      const map = (cfg.group_levels ?? {}) as Record<string, number>
       return matched.reduce((acc, gid) => {
         const lvl =
-          explicit !== undefined ? Number(explicit) : Number(cfg.participation_level ?? PL_VOTE)
+          map[gid] !== undefined ? Number(map[gid]) : Number(cfg.participation_level ?? 15)
         return acc | lvl
       }, PL_NONE)
     }
@@ -888,8 +901,7 @@ export function canParticipate(
   ctx: PermissionContext,
   policy?: ParticipationPolicy | null
 ): boolean {
-  if (ctx.moderationStatus !== 'accepted') return false
-
+  if (ctx.moderationStatus && ctx.moderationStatus !== 'accepted') return false
   // Share gating: a share that disallows participation blocks it outright.
   const shareRights = getShareParticipationRights()
   if (shareRights !== null && !shareRights.canParticipate) return false
@@ -899,14 +911,16 @@ export function canParticipate(
 
   const user = useSessionStore().currentUser
   if (!user?.id) {
-    // Guests: only `everyone` lets them in, and only if the policy grants
-    // at least one bit. Otherwise honour the guest-flag on the bitmask.
-    return policy.policyType === 'everyone' &&
-      resolveParticipationLevel(policy, { id: '__guest__' }) !== PL_NONE
-      ? true
-      : policy.policyType === 'everyone'
+    const shareRights = getShareParticipationRights()
+    if (shareRights !== null) {
+      // guest via share — share's participationLevel governs
+      return shareRights.canParticipate
+    }
+    if (policy.policyType === 'everyone') {
+      return resolveParticipationLevel(policy, { id: '__guest__' }) !== PL_NONE
+    }
+    return false
   }
-
   // In-scope check per policy type.
   const inScope = (() => {
     switch (policy.policyType) {
@@ -949,36 +963,47 @@ export function canParticipate(
 function getShareParticipationRights(): {
   canVote: boolean
   canComment: boolean
+  canAccessOptions: boolean
+  canCreate: boolean
   canParticipate: boolean
 } | null {
   const sessionStore = useSessionStore()
   const share = sessionStore.share
-
   if (share?.deleted) {
-    return { canVote: false, canComment: false, canParticipate: false }
+    return {
+      canVote: false,
+      canComment: false,
+      canAccessOptions: false,
+      canCreate: false,
+      canParticipate: false,
+    }
   }
   if (!share || !share.type) return null
 
-  const isShareContext =
-    Boolean(sessionStore.token) || share.inquiryId != null || share.groupId != null
-  if (!isShareContext) return null
+  const PUBLIC_SHARE_TYPES = ['public', 'email', 'contact', 'external']
+  const isGuestShareContext = Boolean(sessionStore.token) || PUBLIC_SHARE_TYPES.includes(share.type)
+  if (!isGuestShareContext) return null
 
-  const level = share.participationLevel ?? PARTICIPATION.NONE
-
+  const level = Number(share.participationLevel ?? 0)
   return {
-    canVote: share.canVote ?? (level === PARTICIPATION.VOTE || level === PARTICIPATION.BOTH),
-    canComment:
-      share.canComment ?? (level === PARTICIPATION.COMMENT || level === PARTICIPATION.BOTH),
+    canVote: share.canVote ?? (level & PARTICIPATION.VOTE) === PARTICIPATION.VOTE,
+    canComment: share.canComment ?? (level & PARTICIPATION.COMMENT) === PARTICIPATION.COMMENT,
+    canAccessOptions: (level & PARTICIPATION.OPTION) === PARTICIPATION.OPTION,
+    canCreate: (level & PARTICIPATION.CREATE) === PARTICIPATION.CREATE,
     canParticipate: share.canParticipate ?? level !== PARTICIPATION.NONE,
   }
 }
-
 export function canVoteInInquiry(
   ctx: PermissionContext,
   policy?: ParticipationPolicy | null
 ): boolean {
   if (!canParticipateInInquiry(ctx, policy)) return false
-  const user = useSessionStore().currentUser
+  const sessionStore = useSessionStore()
+  const user = sessionStore.currentUser
+  if (!user?.id) {
+    const shareRights = getShareParticipationRights()
+    return shareRights?.canVote ?? false
+  }
   return (resolveParticipationLevel(policy, user) & PL_VOTE) === PL_VOTE
 }
 
@@ -987,7 +1012,12 @@ export function canCommentInInquiry(
   policy?: ParticipationPolicy | null
 ): boolean {
   if (!canParticipateInInquiry(ctx, policy)) return false
-  const user = useSessionStore().currentUser
+  const sessionStore = useSessionStore()
+  const user = sessionStore.currentUser
+  if (!user?.id) {
+    const shareRights = getShareParticipationRights()
+    return shareRights?.canComment ?? false
+  }
   return (resolveParticipationLevel(policy, user) & PL_COMMENT) === PL_COMMENT
 }
 
@@ -996,7 +1026,12 @@ export function canAccessOptionsInInquiry(
   policy?: ParticipationPolicy | null
 ): boolean {
   if (!canParticipateInInquiry(ctx, policy)) return false
-  const user = useSessionStore().currentUser
+  const sessionStore = useSessionStore()
+  const user = sessionStore.currentUser
+  if (!user?.id) {
+    const shareRights = getShareParticipationRights()
+    return shareRights?.canAccessOptions ?? false
+  }
   return (resolveParticipationLevel(policy, user) & PL_OPTION) === PL_OPTION
 }
 
@@ -1005,7 +1040,12 @@ export function canCreateInInquiry(
   policy?: ParticipationPolicy | null
 ): boolean {
   if (!canParticipateInInquiry(ctx, policy)) return false
-  const user = useSessionStore().currentUser
+  const sessionStore = useSessionStore()
+  const user = sessionStore.currentUser
+  if (!user?.id) {
+    const shareRights = getShareParticipationRights()
+    return shareRights?.canCreate ?? false
+  }
   return (resolveParticipationLevel(policy, user) & PL_CREATE) === PL_CREATE
 }
 
@@ -1027,6 +1067,9 @@ export function getParticipationStatus(
   reason?: string
   status?: 'allowed' | 'denied' | 'pending' | 'selected'
 } {
+  const sessionStore = useSessionStore()
+  const user = sessionStore.currentUser
+
   // Share gating first — gives the user a specific, actionable message
   const shareRights = getShareParticipationRights()
   if (shareRights !== null && !shareRights.canParticipate) {
@@ -1037,41 +1080,89 @@ export function getParticipationStatus(
     }
   }
 
-  if (!policy) return { canParticipate: true, status: 'allowed' }
-
-  const sessionStore = useSessionStore()
-  const user = sessionStore.currentUser
-
-  if (!user?.id) {
-    return policy.policyType === 'everyone'
+  // Guest via share: the share's participationLevel governs
+  if (!user?.id && shareRights !== null) {
+    return shareRights.canParticipate
       ? { canParticipate: true, status: 'allowed' }
       : {
           canParticipate: false,
-          reason: 'Guests are not allowed to participate',
+          reason: 'Your share does not allow participation',
           status: 'denied',
         }
   }
 
+  // No policy → nothing restricts participation
+  if (!policy) return { canParticipate: true, status: 'allowed' }
+
+  // Guest without a share
+  if (!user?.id) {
+    if (policy.policyType === 'everyone') {
+      const lvl = Number(policy.policyConfig?.participation_level ?? 15)
+      return lvl !== PL_NONE
+        ? { canParticipate: true, status: 'allowed' }
+        : {
+            canParticipate: false,
+            reason: 'No participation rights assigned',
+            status: 'denied',
+          }
+    }
+    return {
+      canParticipate: false,
+      reason: 'Guests are not allowed to participate',
+      status: 'denied',
+    }
+  }
+
   switch (policy.policyType) {
-    case 'everyone':
-      return { canParticipate: true, status: 'allowed' }
+    case 'everyone': {
+      const lvl = resolveParticipationLevel(policy, user)
+      return lvl !== PL_NONE
+        ? { canParticipate: true, status: 'allowed' }
+        : {
+            canParticipate: false,
+            reason: 'No participation rights assigned',
+            status: 'denied',
+          }
+    }
 
     case 'users': {
-      const ok = (policy.policyConfig?.user_ids ?? []).includes(user.id)
-      return {
-        canParticipate: ok,
-        reason: ok ? undefined : 'You are not in the allowed users list',
-        status: ok ? 'allowed' : 'denied',
+      const inList = (policy.policyConfig?.user_ids ?? []).includes(user.id)
+      if (!inList) {
+        return {
+          canParticipate: false,
+          reason: 'You are not in the allowed users list',
+          status: 'denied',
+        }
       }
+      const lvl = resolveParticipationLevel(policy, user)
+      return lvl !== PL_NONE
+        ? { canParticipate: true, status: 'allowed' }
+        : {
+            canParticipate: false,
+            reason: 'No participation rights assigned',
+            status: 'denied',
+          }
     }
 
     case 'groups': {
-      const ok = (policy.policyConfig?.group_ids ?? []).some((g) => (user.groups ?? []).includes(g))
-      return {
-        canParticipate: ok,
-        reason: ok ? undefined : 'You are not in any allowed group',
-        status: ok ? 'allowed' : 'denied',
+      const matched = (policy.policyConfig?.group_ids ?? []).some((g) =>
+        (user.groups ?? []).includes(g)
+      )
+      if (!matched) {
+        return {
+          canParticipate: false,
+          reason: 'You are not in any allowed group',
+          status: 'denied',
+        }
       }
+      const lvl = resolveParticipationLevel(policy, user)
+      return lvl !== PL_NONE
+        ? { canParticipate: true, status: 'allowed' }
+        : {
+            canParticipate: false,
+            reason: 'No participation rights assigned',
+            status: 'denied',
+          }
     }
 
     case 'lottery': {
@@ -1098,8 +1189,16 @@ export function getParticipationStatus(
             reason: 'You have been selected but need to accept',
             status: 'pending',
           }
-        case 'accepted':
-          return { canParticipate: true, status: 'allowed' }
+        case 'accepted': {
+          const lvl = resolveParticipationLevel(policy, user)
+          return lvl !== PL_NONE
+            ? { canParticipate: true, status: 'allowed' }
+            : {
+                canParticipate: false,
+                reason: 'No participation rights assigned',
+                status: 'denied',
+              }
+        }
         case 'declined':
           return {
             canParticipate: false,

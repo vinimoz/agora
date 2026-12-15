@@ -39,8 +39,12 @@ class ParticipationResolver
 	 * Lottery is *excluded* from (1) and (2): the pool relation rows are
 	 * candidate lists, not eligibility. Only LotterySelection grants.
 	 */
-	public function resolve(string $targetType, int $targetId, string $userId): int
-	{
+	public function resolve(
+		string $targetType,
+		int $targetId,
+		string $userId,
+		?int $shareLevel = null,
+	): int {
 		$policy = $this->participationMapper->findByTarget($targetType, $targetId);
 		$policyType = $policy?->getPolicyType();
 
@@ -54,7 +58,6 @@ class ParticipationResolver
 			$level |= $this->resolvePolicyLevel($policy, $userId);
 		}
 
-		// Per-entity levels live on the relation rows for users/groups policies.
 		$usesRelations = in_array($policyType, [
 			Participation::POLICY_GROUPS,
 			Participation::POLICY_USERS,
@@ -69,33 +72,37 @@ class ParticipationResolver
 				$level |= $userRel->getParticipationLevel();
 			}
 
-			$user = $this->userManager->get($userId);
-			if ($user !== null) {
-				$groupIds = $this->groupManager->getUserGroupIds($user);
-				if (!empty($groupIds)) {
-					foreach ($this->groupRelations->findByTargetAndGroups(
-						$targetType, $targetId,
-						GroupRelation::RELATION_PARTICIPATION,
-						$groupIds,
-					) as $groupRel) {
-					$level |= $groupRel->getParticipationLevel();
+			if ($userId !== '') {
+				$user = $this->userManager->get($userId);
+				if ($user !== null) {
+					$groupIds = $this->groupManager->getUserGroupIds($user);
+					if (!empty($groupIds)) {
+						foreach ($this->groupRelations->findByTargetAndGroups(
+							$targetType, $targetId,
+							GroupRelation::RELATION_PARTICIPATION,
+							$groupIds,
+						) as $groupRel) {
+						$level |= $groupRel->getParticipationLevel();
+						}
 					}
 				}
 			}
 		}
 
-		// Direct shares grant independently of policy type.
+		// Direct share grant.
 		if ($targetType === UserRelation::TARGET_INQUIRY) {
-			$share = $this->shares->findByInquiryAndUserSimple($targetId, $userId);
-        		$level |= $share?->getParticipationLevel() ?? ($shareLevel ?? 0);
-			if ($share !== null) {
-				$level |= $share->getParticipationLevel();
+			if ($shareLevel !== null) {
+				$level |= $shareLevel;
+			} elseif ($userId !== '') {
+				$share = $this->shares->findByInquiryAndUserSimple($targetId, $userId);
+				if ($share !== null) {
+					$level |= $share->getParticipationLevel();
+				}
 			}
 		}
 
 		return $level;
 	}
-
 	/**
 	 * Level contributed by the Participation policy alone.
 	 *
@@ -113,7 +120,7 @@ class ParticipationResolver
 			return (int) ($config['participation_level'] ?? 15);
 
 		case Participation::POLICY_LOTTERY:
-			if ($userId === null) {
+			if ($userId === '') {
 				return 0;
 			}
 			$level = (int) ($config['participation_level'] ?? 15);
@@ -136,13 +143,19 @@ class ParticipationResolver
 		return 0;
 		}
 	}
+
 	/**
 	 * Aggregate permission bitmask for a user on a target.
 	 * Same signature as resolve(), but *does not* imply eligibility.
 	 */
-	public function can(string $targetType, int $targetId, string $userId, int $flag): bool
-	{
-		return ($this->resolve($targetType, $targetId, $userId) & $flag) === $flag;
+	public function can(
+		string $targetType,
+		int $targetId,
+		string $userId,
+		int $flag,
+		?int $shareLevel = null,
+	): bool {
+		return ($this->resolve($targetType, $targetId, $userId, $shareLevel) & $flag) === $flag;
 	}
 
 	public function canVote(string $targetType, int $targetId, string $userId): bool

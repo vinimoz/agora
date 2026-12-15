@@ -13,6 +13,8 @@ use OCA\Agora\AppConstants;
 use OCA\Agora\Attributes\ShareTokenRequired;
 use OCA\Agora\Model\SentResult;
 use OCA\Agora\Model\Settings\AppSettings;
+use OCA\Agora\Db\Participation;
+use OCA\Agora\Service\ParticipationService;
 use OCA\Agora\Service\CommentService;
 use OCA\Agora\Service\MailService;
 use OCA\Agora\Service\OptionService;
@@ -64,8 +66,9 @@ class PublicController extends BaseController
         private SubscriptionService $subscriptionService,
         private SystemService $systemService,
 	private SupportService $supportService,
-	    private SupportEngineService $engineService,
+    private SupportEngineService $engineService,
     private SupportResultService $resultService,
+    private ParticipationService $participationService,
         private WatchService $watchService,
     ) {
         parent::__construct($appName, $request);
@@ -118,25 +121,40 @@ class PublicController extends BaseController
     /**
      * get session information
      */
-    #[PublicPage]
-    #[ShareTokenRequired]
-    #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
-    #[FrontpageRoute(verb: 'GET', url: '/s/{token}/session')]
-    public function getSession(): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-		    'token' => $this->userSession->getShare()->getToken(),
+#[PublicPage]
+#[ShareTokenRequired]
+#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
+#[FrontpageRoute(verb: 'GET', url: '/s/{token}/session')]
+public function getSession(): JSONResponse
+{
+    $share = $this->userSession->getShare();
+    $inquiryId = $share->getInquiryId();
+    $userId = $this->userSession->getCurrentUserId();
 
-                'currentUser' => $this->userSession->getCurrentUser(),
-                'appPermissions' => $this->appSettings->getPermissionsArray(),
-                'appSettings' => $this->appSettings->getAppSettings(),
-                'share' => $this->userSession->getShare(),
-            ]
-        );
-    }
+    $level = $this->participationService->resolveForShare(
+        $userId,
+        Participation::TARGET_INQUIRY,
+        $inquiryId,
+        (int) $share->getParticipationLevel(),
+    );
 
-
+    return $this->response(
+        fn () => [
+            'token' => $share->getToken(),
+            'currentUser' => $this->userSession->getCurrentUser(),
+            'appPermissions' => $this->appSettings->getPermissionsArray(),
+            'appSettings' => $this->appSettings->getAppSettings(),
+            'share' => $share,
+            'participation' => [
+                'level'            => $level,
+                'canVote'          => ($level & 1) === 1,
+                'canComment'       => ($level & 2) === 2,
+                'canAccessOptions' => ($level & 4) === 4,
+                'canCreate'        => ($level & 8) === 8,
+            ],
+        ]
+    );
+}
     /**
      * Watch inquiry for updates
   *

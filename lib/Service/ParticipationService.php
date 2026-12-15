@@ -84,13 +84,13 @@ class ParticipationService
 		// unset($policyConfig['user_ids'], $policyConfig['group_ids']);
 
 		// ──  normalize participation_level ──────────────
-if ($policyType !== Participation::POLICY_NONE) {
-    $level = (int) ($policyConfig['participation_level'] ?? 15);
-    if (!ParticipationLevel::isValid($level)) {
-        throw new Exception('participation_level must be a valid bitmask (0-15)');
-    }
-    $policyConfig['participation_level'] = $level;
-}
+		if ($policyType !== Participation::POLICY_NONE) {
+			$level = (int) ($policyConfig['participation_level'] ?? 15);
+			if (!ParticipationLevel::isValid($level)) {
+				throw new Exception('participation_level must be a valid bitmask (0-15)');
+			}
+			$policyConfig['participation_level'] = $level;
+		}
 		// ============ NORMALIZE FIRST (before persisting) ============
 		if ($policyType === Participation::POLICY_LOTTERY) {
 			$level = (int) ($policyConfig['participation_level'] ?? 1);
@@ -154,20 +154,20 @@ if ($policyType !== Participation::POLICY_NONE) {
 				$targetId, $targetType, $userIds, $userLevels,
 			);
 		}   	 elseif ($policyType === Participation::POLICY_GROUPS && !empty($groupIds)) {
-    $levels = $policyConfig['group_levels'] ?? [];
-    $groupLevels = [];
-    foreach ($groupIds as $gid) {
-        $lv = (int) ($levels[$gid] ?? $defaultLevel);
-        if (!ParticipationLevel::isValid($lv)) {
-            throw new Exception("Invalid participation level for group $gid: $lv");
-        }
-        $groupLevels[(string)$gid] = $lv;
-    }
-    $this->participationMapper->setGroupsForParticipation(
-        $targetId, $targetType, $groupIds, $groupLevels,
-    );
-}
-		 elseif ($policyType === Participation::POLICY_LOTTERY) {
+			$levels = $policyConfig['group_levels'] ?? [];
+			$groupLevels = [];
+			foreach ($groupIds as $gid) {
+				$lv = (int) ($levels[$gid] ?? $defaultLevel);
+				if (!ParticipationLevel::isValid($lv)) {
+					throw new Exception("Invalid participation level for group $gid: $lv");
+				}
+				$groupLevels[(string)$gid] = $lv;
+			}
+			$this->participationMapper->setGroupsForParticipation(
+				$targetId, $targetType, $groupIds, $groupLevels,
+			);
+		}
+		elseif ($policyType === Participation::POLICY_LOTTERY) {
 			// pool rows carry level 0 — only LotterySelection grants
 			if (($policyConfig['mode'] ?? '') === Participation::LOTTERY_MODE_GROUPS && !empty($groupIds)) {
 				$this->participationMapper->setGroupsForParticipation(
@@ -200,6 +200,35 @@ if ($policyType !== Participation::POLICY_NONE) {
 
 		return true;
 	}	
+	public function resolveForShare(
+		?string $userId,
+		string $targetType,
+		int $targetId,
+		int $shareLevel,
+	): int {
+		return $this->participationResolver->resolve(
+			$targetType,
+			$targetId,
+			$userId ?? '',
+			$shareLevel,
+		);
+	}
+
+	public function canParticipateForShare(
+		?string $userId,
+		string $targetType,
+		int $targetId,
+		int $action,
+		int $shareLevel,
+	): bool {
+		return $this->participationResolver->can(
+			$targetType,
+			$targetId,
+			$userId ?? '',
+			$action,
+			$shareLevel,
+		);
+	}
 	/**
 	 * Single source of truth: delegate to ParticipationResolver.
 	 *
@@ -218,7 +247,7 @@ if ($policyType !== Participation::POLICY_NONE) {
 		int $targetId,
 		int $action = UserRelation::PARTICIPATION_VOTE,
 	): bool {
-		return $this->participationResolver->can($targetType, $targetId, $userId, $action);
+		return $this->participationResolver->can($targetType, $targetId, $userId ?? '', $action);
 	}
 
 	// ====================================================================

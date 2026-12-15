@@ -604,11 +604,21 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	{
 		$userId = $this->userSession->getCurrentUserId();
 
-		// Owner bypasses eligibility (their own inquiry)
 		if ($userId !== null && $this->getIsInquiryOwner()) return true;
-
-		// Must be able to see the inquiry at all
 		if (!$this->getAllowVisibilityInquiry()) return false;
+
+		$share = $this->userSession->getShare();
+		$hasShare = $share !== null && $share->getId();
+
+		if ($hasShare) {
+			return $this->participationService->canParticipateForShare(
+				$userId,
+				Participation::TARGET_INQUIRY,
+				$this->getId(),
+				$action,
+				(int) $share->getParticipationLevel(),
+			);
+		}
 
 		return $this->participationService->canParticipate(
 			$userId,
@@ -617,7 +627,6 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 			$action,
 		);
 	}
-
 
 	private function userIsInGroups(string $userId, array $groupIds): bool
 	{
@@ -716,28 +725,27 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 				&& $visibility === self::VISIBILITY_EVERYONE;
 		}
 
-	        $policy = $this->participationPolicy;
+		$policy = $this->participationPolicy;
 
-        switch ($policyType) {
-            case Participation::POLICY_NONE:
-                return false;
+		switch ($policyType) {
+		case Participation::POLICY_NONE:
+			return false;
 
-            case Participation::POLICY_EVERYONE:
-                // "Everyone who can already see it" → intersect with audience.
-                return $this->matchesVisibilityAudience($userId);
+		case Participation::POLICY_EVERYONE:
+			// "Everyone who can already see it" → intersect with audience.
+			return $this->matchesVisibilityAudience($userId);
 
-			case Participation::POLICY_USERS:
+case Participation::POLICY_USERS:
 case Participation::POLICY_GROUPS:
 case Participation::POLICY_LOTTERY:
-    return ($this->resolveGrantLevel() & UserRelation::PARTICIPATION_ALL) !== 0;
+	return ($this->resolveGrantLevel() & UserRelation::PARTICIPATION_ALL) !== 0;
 
-            default:
-                return false;
-	}
-	return true;
+		default:
+			return false;
+		}
+		return true;
 	}
 
-	// right after evaluateCanParticipate() ends
 	private function resolveGrantLevel(): int
 	{
 		if ($this->grantLevelCache !== null) {
@@ -746,18 +754,20 @@ case Participation::POLICY_LOTTERY:
 
 		$userId = $this->userSession->getCurrentUserId();
 		$id     = $this->getId();
-
-		if ($userId === null || $id === null) {
+		if ($id === null) {
 			return $this->grantLevelCache = 0;
 		}
+
+		$share = $this->userSession->getShare();
+		$hasShare = $share !== null && $share->getId();
 
 		return $this->grantLevelCache = $this->participationResolver->resolve(
 			UserRelation::TARGET_INQUIRY,
 			$id,
-			$userId,
+			$userId ?? '',
+			$hasShare ? (int) $share->getParticipationLevel() : null,
 		);
 	}
-
 	private function userIsInLotteryPool(string $userId, array $config): bool
 	{
 		$pool = $config['pool'] ?? [];
@@ -1214,61 +1224,61 @@ case Participation::POLICY_LOTTERY:
 	 * Comments are participation — the user must be able to see the inquiry
 	 * AND be allowed to participate according to the visibility/policy rules.
 	 */
-private function getAllowCommenting(): bool
-{
-    if (!$this->getAllowVisibilityInquiry()) {
-        return false;
-    }
+	private function getAllowCommenting(): bool
+	{
+		if (!$this->getAllowVisibilityInquiry()) {
+			return false;
+		}
 
-    // Owner bypasses eligibility — mirrors canParticipate().
-    if ($this->getIsInquiryOwner()) {
-        // Owner still subject to the inquiry's own "allowComment" toggle.
-        if ($this->userSession->getShare()->getType() === 'public') {
-            return false;
-        }
-        return (bool) $this->getAllowComment();
-    }
+		// Owner bypasses eligibility — mirrors canParticipate().
+		if ($this->getIsInquiryOwner()) {
+			// Owner still subject to the inquiry's own "allowComment" toggle.
+			if ($this->userSession->getShare()->getType() === 'public') {
+				return false;
+			}
+			return (bool) $this->getAllowComment();
+		}
 
-    if (!$this->canParticipate(UserRelation::PARTICIPATION_COMMENT)) {
-        return false;
-    }
+		if (!$this->canParticipate(UserRelation::PARTICIPATION_COMMENT)) {
+			return false;
+		}
 
-    if ($this->userSession->getShare()->getType() === 'public') {
-        return false;
-    }
+		if ($this->userSession->getShare()->getType() === 'public') {
+			return false;
+		}
 
-    return (bool) $this->getAllowComment();
-}
+		return (bool) $this->getAllowComment();
+	}
 
 	/**
 	 * Voting/support is participation — same gate as commenting.
 	 */
 	private function getSupportFeaturing(): bool
-{
-    if (!$this->getAllowVisibilityInquiry()) {
-        return false;
-    }
+	{
+		if (!$this->getAllowVisibilityInquiry()) {
+			return false;
+		}
 
-    // "Voting is enabled for this inquiry" is orthogonal to who is eligible.
-    if ($this->getSupportFeature() === 'none') {
-        return false;
-    }
+		// "Voting is enabled for this inquiry" is orthogonal to who is eligible.
+		if ($this->getSupportFeature() === 'none') {
+			return false;
+		}
 
-    // Owner bypasses eligibility — mirrors canParticipate().
-    if ($this->getIsInquiryOwner()) {
-        return true;
-    }
+		// Owner bypasses eligibility — mirrors canParticipate().
+		if ($this->getIsInquiryOwner()) {
+			return true;
+		}
 
-    $userId = $this->userSession->getCurrentUserId();
-    if ($userId === null) {
-        return false;
-    }
+		$userId = $this->userSession->getCurrentUserId();
+		if ($userId === null) {
+			return false;
+		}
 
-    return $this->participationResolver->canVote(
-        UserRelation::TARGET_INQUIRY,
-        $this->getId(),
-        $userId,
-    );
+		return $this->participationResolver->canVote(
+			UserRelation::TARGET_INQUIRY,
+			$this->getId(),
+			$userId,
+		);
 	}
 
 
