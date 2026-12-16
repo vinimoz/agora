@@ -152,14 +152,6 @@ const getSupportEngineConfig = computed(() => {
   return config
 })
 
-// Get current allow comment value
-const getAllowCommentValue = computed(() => {
-  if (inquiryStore.configuration.allowComment !== null) {
-    return inquiryStore.configuration.allowComment
-  }
-  return getDefaultFromTemplate('allowComment') || false
-})
-
 // Get fields using your working helper function
 const dynamicFields = computed(() => {
   try {
@@ -371,18 +363,6 @@ const displayFields = computed(() => {
     } as unknown)
   }
 
-  // Add allow comment field if user can configure it
-  if (userCanConfigureComments.value) {
-    fields.unshift({
-      key: 'allowComment',
-      type: 'boolean',
-      label: t('agora', 'Allow comments'),
-      value: getAllowCommentValue.value,
-      displayValue: getAllowCommentValue.value ? t('Yes') : t('No'),
-      hasValue: true,
-    } as unknown)
-  }
-
   return fields
     .map((field) => {
       // Skip if it's one of our special fields that we already processed
@@ -486,13 +466,6 @@ const getDefaultFromTemplate = (field: string) => {
   switch (field) {
     case 'supportFeature':
       return inquiryTypeConfig.value.support_feature || 'none'
-    case 'allowComment': {
-      const value = inquiryTypeConfig.value.allow_comment
-      if (typeof value === 'number') {
-        return value === 1
-      }
-      return value || false
-    }
     default:
       return null
   }
@@ -699,32 +672,6 @@ onMounted(() => {
               </div>
               <div class="field-description">
                 {{ t('agora', 'Choose the voting method for this inquiry') }}
-              </div>
-            </div>
-
-            <!-- Allow comment field -->
-            <div v-if="userCanConfigureComments" class="edit-field-item">
-              <div class="checkbox-field">
-                <div class="checkbox-wrapper">
-                  <input
-                    :id="'checkbox-allowComment'"
-                    type="checkbox"
-                    :checked="getAllowCommentValue"
-                    :name="'allowComment'"
-                    :disabled="isSaving"
-                    class="simple-checkbox"
-                    @change="
-                      (e) => handleAllowCommentChange((e.target as HTMLInputElement).checked)
-                    "
-                  />
-                  <label :for="'checkbox-allowComment'" class="checkbox-label">
-                    {{ t('agora', 'Allow comments') }}
-                    <span class="optional-label">({{ t('agora', 'optional') }})</span>
-                  </label>
-                </div>
-              </div>
-              <div class="field-description">
-                {{ t('agora', 'Allow users to add comments to their votes') }}
               </div>
             </div>
 

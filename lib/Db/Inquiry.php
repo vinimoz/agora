@@ -231,7 +231,6 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	protected ?array $visibilityGroups = [];
 	protected ?array $visibilityUsers = [];
 	protected ?Participation $participationPolicy = null;
-	protected ?bool $canParticipateCache = null;
 	protected ParticipationResolver $participationResolver;
 	protected ParticipationService $participationService;
 
@@ -557,22 +556,18 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	{
 		$this->participationPolicy = $policy;
 
-		if ($policy !== null) {
+		if ($policy !== null && $evaluate) {
 			$allowed = self::ALLOWED_PARTICIPATION_BY_VISIBILITY[$this->getVisibility()] ?? [];
 
 			if (!in_array($policy->getPolicyType(), $allowed, true)) {
 				$fallbackType = $allowed[0] ?? Participation::POLICY_EVERYONE;
 
-				// Build a coerced copy without mutating the caller's object
-				// only when the policy actually needs changing. Otherwise reuse it.
 				if ($policy->getPolicyType() !== $fallbackType) {
 					$coerced = new Participation();
 					$coerced->setTargetType($policy->getTargetType());
 					$coerced->setTargetId($policy->getTargetId());
 					$coerced->setPolicyType($fallbackType);
 
-					// Preserve config only when the fallback still understands it.
-					// "none" carries no config; "groups" expects group_ids; etc.
 					$config = $policy->getPolicyConfig() ?? [];
 					if ($fallbackType === Participation::POLICY_NONE) {
 						$config = [];
@@ -585,9 +580,8 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 		}
 
 		$this->participationPolicy = $policy;
-		$this->canParticipateCache = $evaluate ? $this->evaluateCanParticipate() : null;
+		 $this->grantLevelCache = null;
 	}
-
 	/**
 	 * Whether the current user may perform $action on this inquiry.
 	 *
@@ -735,10 +729,10 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 			// "Everyone who can already see it" → intersect with audience.
 			return $this->matchesVisibilityAudience($userId);
 
-case Participation::POLICY_USERS:
-case Participation::POLICY_GROUPS:
-case Participation::POLICY_LOTTERY:
-	return ($this->resolveGrantLevel() & UserRelation::PARTICIPATION_ALL) !== 0;
+		case Participation::POLICY_USERS:
+		case Participation::POLICY_GROUPS:
+		case Participation::POLICY_LOTTERY:
+			return ($this->resolveGrantLevel() & UserRelation::PARTICIPATION_ALL) !== 0;
 
 		default:
 			return false;
@@ -1143,7 +1137,7 @@ case Participation::POLICY_LOTTERY:
 
 		case self::VISIBILITY_PARTICIPANTS:
 			// The audience is derived from the participation policy.
-			return $this->canParticipateCache ?? $this->evaluateCanParticipate();
+			return $this->evaluateCanParticipate();
 
 		case self::VISIBILITY_EVERYONE:
 			return $this->userSession->getIsLoggedIn();

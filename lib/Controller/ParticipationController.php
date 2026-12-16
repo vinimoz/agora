@@ -57,6 +57,11 @@ class ParticipationController extends BaseController
 		$policyType   = (string) ($data['policyType'] ?? '');
 		$policyConfig = is_array($data['policyConfig'] ?? null) ? $data['policyConfig'] : [];
 
+
+		if ($policyType === '') {
+    		    return new JSONResponse(['error' => 'policyType is required'], Http::STATUS_BAD_REQUEST);
+		}
+
 		return $this->response(
 			fn () => [
 				'participation' => $this->participationService->setPolicy(

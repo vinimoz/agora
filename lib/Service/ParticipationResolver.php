@@ -18,9 +18,12 @@ use OCA\Agora\Db\UserRelation;
 use OCA\Agora\Db\UserRelationMapper;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use OCA\Agora\Db\InquiryMapper;
+
 
 class ParticipationResolver
 {
+
 	public function __construct(
 		private UserRelationMapper  $userRelations,
 		private GroupRelationMapper $groupRelations,
@@ -29,7 +32,21 @@ class ParticipationResolver
 		private LotterySelectionMapper $lotterySelectionMapper,
 		private IGroupManager       $groupManager,
 		private IUserManager        $userManager,
+		private InquiryMapper       $inquiryMapper,
 	) {}
+
+	private function isTargetOwner(string $targetType, int $targetId, string $userId): bool
+	{
+		if ($targetType !== \OCA\Agora\Db\UserRelation::TARGET_INQUIRY) {
+			return false;
+		}
+		try {
+			$inquiry = $this->inquiryMapper->get($targetId, true, false);
+			return $inquiry->getOwner() === $userId;
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}
 
 	/**
 	 * Effective bitmask for a user on a target. OR-combined so the most
@@ -45,7 +62,13 @@ class ParticipationResolver
 		string $userId,
 		?int $shareLevel = null,
 	): int {
+		// Owner always has full participation on their own target.
+		if ($userId !== '' && $this->isTargetOwner($targetType, $targetId, $userId)) {
+			return \OCA\Agora\Db\ParticipationLevel::ALL;
+		}
+
 		$policy = $this->participationMapper->findByTarget($targetType, $targetId);
+
 		$policyType = $policy?->getPolicyType();
 
 		if ($policyType === Participation::POLICY_NONE) {
@@ -62,6 +85,10 @@ class ParticipationResolver
 			Participation::POLICY_GROUPS,
 			Participation::POLICY_USERS,
 		], true);
+
+		if ($policy === null) {
+ 		   $usesRelations = true;
+		}
 
 		if ($usesRelations) {
 			$userRel = $this->userRelations->findByTargetAndUser(
@@ -128,10 +155,13 @@ class ParticipationResolver
 				$userId,
 				$policy->getId(),
 			);
-			if ($selection === null
-				|| $selection->isExpired()
-				|| ($selection->isPending() && $selection->getExpiresAt() < time())
-			) {
+			if ($selection === null) {
+				return 0;
+			}
+			if ($selection->isExpired()) {
+				return 0;
+			}
+			if ($selection->isPending() && $selection->getExpiresAt() < time()) {
 				return 0;
 			}
 			return $selection->isAccepted() ? $level : 0;

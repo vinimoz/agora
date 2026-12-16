@@ -93,7 +93,7 @@ class ParticipationService
 		}
 		// ============ NORMALIZE FIRST (before persisting) ============
 		if ($policyType === Participation::POLICY_LOTTERY) {
-			$level = (int) ($policyConfig['participation_level'] ?? 1);
+
 			if (!isset($policyConfig['count']) && isset($policyConfig['selection_size'])) {
 				$policyConfig['count'] = (int)$policyConfig['selection_size'];
 			}
@@ -197,6 +197,8 @@ class ParticipationService
 		// through the resolver's "no policy → consult relations" fallback.
 		$this->participationMapper->setUsersForParticipation($targetId, $targetType, []);
 		$this->participationMapper->setGroupsForParticipation($targetId, $targetType, []);
+		
+		$this->participationMapper->delete($participation);
 
 		return true;
 	}	

@@ -30,6 +30,7 @@ const props = defineProps<{
   sessionStore: useSessionStore
   isSaving?: boolean
   isReadonly?: boolean
+  canCreate?: boolean
 }>()
 
 const inquiriesStore = useInquiriesStore()
@@ -125,7 +126,7 @@ const availableTransformTypes = computed(() => {
 
 // Check if menus should be shown (just check if any types available)
 
-const showActionsMenu = computed(() => availableResponseTypes.value.length > 0)
+const showActionsMenu = computed(() => availableResponseTypes.value.length > 0 && props.canCreate)
 const showTransformActionsMenu = computed(() => availableTransformTypes.value.length > 0)
 
 // Enriched types for display

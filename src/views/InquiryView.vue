@@ -1,7 +1,5 @@
-<!--
-  - SPDX-FileCopyrightText: 2018 Nextcloud contributors
-  - SPDX-License-Identifier: AGPL-3.0-or-later
--->
+!-- - SPDX-FileCopyrightText: 2018 Nextcloud contributors - SPDX-License-Identifier:
+AGPL-3.0-or-later -->
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch, nextTick } from 'vue'
 import { emit, unsubscribe } from '@nextcloud/event-bus'
@@ -22,8 +20,9 @@ import { useInquiriesStore } from '../stores/inquiries.ts'
 import { useSessionStore } from '../stores/session.ts'
 // import type { CollapsibleProps } from '../components/Base/modules/Collapsible.vue'
 import InquiryInfoCards from '../components/Cards/InquiryInfoCards.vue'
-import { createInquiryContext, canEdit } from '../utils/permissions.ts'
+import { createInquiryContext, canEdit, canCreateInInquiry } from '../utils/permissions.ts'
 import { loadContext } from '../composables/context'
+import { useParticipationStore } from '../stores/participation.ts'
 
 const props = defineProps<{
   id?: string | number
@@ -39,6 +38,7 @@ const inquiriesStore = useInquiriesStore()
 const sessionStore = useSessionStore()
 const editMode = ref(false)
 const isAppLoaded = ref(false)
+const participationStore = useParticipationStore()
 
 const createDlgToggle = ref(false)
 const selectedInquiryTypeForCreation = ref('')
@@ -135,6 +135,11 @@ watch(
     await loadInquiry()
   },
   { immediate: true }
+)
+
+// Compute canCreate
+const canCreate = computed(() =>
+  canCreateInInquiry(context.value, participationStore.participation)
 )
 
 // Compute isReadonly
@@ -269,6 +274,7 @@ const handleGroupUpdate = (groups) => {
       :session-store="sessionStore"
       :is-saving="isSaving"
       :is-readonly="isReadonly"
+      :can-create="canCreate"
       @save="handleSave"
       @allowed-response="handleAllowedResponse"
       @allowed-transformation="handleAllowedTransformation"

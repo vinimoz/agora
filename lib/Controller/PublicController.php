@@ -103,19 +103,23 @@ class PublicController extends BaseController
     #[FrontpageRoute(verb: 'GET', url: '/s/{token}/inquiry')]
     public function getInquiry(): JSONResponse
     {
-        return $this->response(
-            function () {
-                return [
-                'inquiry' => $this->inquiryService->get($this->userSession->getShare()->getInquiryId()),
-                //'options' => $this->optionService->listByTargetId($this->userSession->getShare()->getInquiryId()),
-                'supports' => $this->supportService->list($this->userSession->getShare()->getInquiryId(),false),
-                'comments' => $this->commentService->list($this->userSession->getShare()->getInquiryId()),
-                'shares' => $this->shareService->list($this->userSession->getShare()->getInquiryId()),
-                'subscribed' => $this->subscriptionService->get($this->userSession->getShare()->getInquiryId()),
-                'attachments' => $this->attachmentService->getAll($this->userSession->getShare()->getInquiryId(), 0),
-                ];
-            }
-        );
+	    return $this->response(
+    function () {
+        $share = $this->userSession->getShare();
+        return [
+            'inquiry' => $this->inquiryService->get($share->getInquiryId()),
+            'supports' => $this->supportService->list($share->getInquiryId(), false),
+            'comments' => $this->commentService->list($share->getInquiryId()),
+            'shares' => $this->shareService->list($share->getInquiryId()),
+            'subscribed' => $this->subscriptionService->get($share->getInquiryId()),
+            'attachments' => $this->attachmentService->getAll($share->getInquiryId(), 0),
+            'participationPolicies' => $this->participationService->getPoliciesWithRelations(
+                'inquiry',
+                $share->getInquiryId(),
+            ),
+        ];
+    }
+);
     }
 
     /**

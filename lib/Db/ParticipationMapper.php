@@ -219,7 +219,7 @@ class ParticipationMapper extends QBMapper
 			$config['user_levels'] = $this->userRelationMapper->getParticipationLevelsByTarget(
 				$targetType, $targetId, UserRelation::RELATION_PARTICIPATION,
 			);
-			$participation->setPolicyConfig($config);
+			 $participation->setPolicyConfigTransient($config);  
 		}
 
 		if ($participation->usesGroups()) {
@@ -228,7 +228,7 @@ class ParticipationMapper extends QBMapper
 			$config['group_levels'] = $this->groupRelationMapper->getParticipationLevelsByTarget(
 				$targetType, $targetId, GroupRelation::RELATION_PARTICIPATION,
 			);
-			$participation->setPolicyConfig($config);
+			 $participation->setPolicyConfigTransient($config);  
 		}
 
 		if ($participation->isLottery()) {
@@ -250,7 +250,7 @@ class ParticipationMapper extends QBMapper
 					'is_validated' => false,
 				];
 			}
-			$participation->setPolicyConfig($config);
+			 $participation->setPolicyConfigTransient($config);  
 		}
 
 		return $participation;

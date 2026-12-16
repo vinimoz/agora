@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { t } from '@nextcloud/l10n'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
@@ -14,14 +14,12 @@ import { useSharesStore } from '../../stores/shares.ts'
 import { useInquiryGroupStore } from '../../stores/inquiryGroup.ts'
 import UserSearch from '../User/UserSearch.vue'
 import { SEARCH_TYPE_GROUPS, SEARCH_TYPE_USERS } from '../../Types/index.ts'
-import type {
-  VisibilityType,
-  //PublicationStatus,
-} from '../../Types/inquiry.types.ts'
+import type { VisibilityType } from '../../Types/inquiry.types.ts'
 import ShareList from '../Shares/SharesList.vue'
 import SharesListUnsent from '../Shares/SharesListUnsent.vue'
 import SharesListLocked from '../Shares/SharesListLocked.vue'
 import { useParticipationStore } from '../../stores/participation.ts'
+import { ALLOWED_PARTICIPATION } from '../../Types/participation.types.ts'
 import type {
   ParticipationPolicyType,
   ParticipationTargetType,
@@ -30,27 +28,153 @@ import type {
 } from '../../Types/participation.types.ts'
 
 // ============================================================
+// PARTICIPATION LEVELS  (mirrors OCA\Agora\Db\Trait\HasParticipationLevel)
+// ============================================================
+const PARTICIPATION_NONE = 0
+const PARTICIPATION_VOTE = 1
+const PARTICIPATION_COMMENT = 2
+const PARTICIPATION_OPTION = 4
+const PARTICIPATION_CREATE = 8
+const PARTICIPATION_ALL = 15
+
+const participationLevelOptions = [
+  { value: PARTICIPATION_VOTE, label: 'Vote' },
+  { value: PARTICIPATION_COMMENT, label: 'Comment' },
+  { value: PARTICIPATION_OPTION, label: 'Add option' },
+  { value: PARTICIPATION_CREATE, label: 'Create' },
+] as const
+
+// ============================================================
+// TYPES
+// ============================================================
+type SearchItem = {
+  id?: string
+  uid?: string
+  userId?: string
+  groupId?: string
+  value?: string
+}
+
+/** Local UI shape (kept separate from backend policyConfig shape). */
+interface ParticipationConfig {
+  selection_size: number
+  source_groups: string[]
+  method: LotteryMethod
+  mode: LotteryMode
+  user_ids: string[]
+  group_ids: string[]
+  participation_level: number
+  user_levels: Record<string, number>
+  group_levels: Record<string, number>
+}
+
+// ============================================================
 // STORE SETUP
 // ============================================================
 const inquiryGroupStore = useInquiryGroupStore()
 const sharesStore = useSharesStore()
+const participationStore = useParticipationStore()
 
 // ============================================================
 // COMPUTED - Direct store access
 // ============================================================
-
 const canEdit = computed(() => inquiryGroupStore.permissions.edit)
 const isSaving = computed(() => inquiryGroupStore.updating)
 
-// Participation
-const participationStore = useParticipationStore()
-
 const participationScope = computed((): ParticipationScope => 'vote')
-
 const participationTargetType = computed((): ParticipationTargetType => 'inquiry_group')
 const participationTargetId = computed(() => inquiryGroupStore.id)
 
-// Visibility options - Using string array like SideBarTabAccess.vue
+const loading = computed(() => participationStore.loading)
+
+// ============================================================
+// LOCAL STATE
+// ============================================================
+const localParticipationType = ref<ParticipationPolicyType>('none')
+const localParticipationConfig = ref<ParticipationConfig>({
+  selection_size: 10,
+  source_groups: [],
+  method: 'random',
+  mode: 'groups',
+  user_ids: [],
+  group_ids: [],
+  participation_level: PARTICIPATION_ALL,
+  user_levels: {},
+  group_levels: {},
+})
+
+// ── Global participation level (bitmask) ────────────────────
+const participationLevel = computed(() => localParticipationConfig.value.participation_level)
+
+const hasParticipationLevel = (bit: number): boolean => (participationLevel.value & bit) === bit
+
+const toggleParticipationLevel = (bit: number) => {
+  if (!canEdit.value) return
+  const current = participationLevel.value
+  const next = (current & bit) === bit ? current & ~bit : current | bit
+  handleParticipationConfigChange('participation_level', next)
+}
+
+const setAllParticipationLevels = (enabled: boolean) => {
+  if (!canEdit.value) return
+  handleParticipationConfigChange(
+    'participation_level',
+    enabled ? PARTICIPATION_ALL : PARTICIPATION_NONE
+  )
+}
+
+// ── Per-entity participation level helpers (users / groups) ──
+const getUserLevel = (uid: string): number =>
+  localParticipationConfig.value.user_levels[uid] ??
+  localParticipationConfig.value.participation_level
+
+const getGroupLevel = (gid: string): number =>
+  localParticipationConfig.value.group_levels[gid] ??
+  localParticipationConfig.value.participation_level
+
+const hasEntityLevel = (level: number, bit: number): boolean => (level & bit) === bit
+
+const toggleUserLevel = (uid: string, bit: number) => {
+  if (!canEdit.value) return
+  const current = getUserLevel(uid)
+  const next = hasEntityLevel(current, bit) ? current & ~bit : current | bit
+  localParticipationConfig.value = {
+    ...localParticipationConfig.value,
+    user_levels: { ...localParticipationConfig.value.user_levels, [uid]: next },
+  }
+  saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
+}
+
+const toggleGroupLevel = (gid: string, bit: number) => {
+  if (!canEdit.value) return
+  const current = getGroupLevel(gid)
+  const next = hasEntityLevel(current, bit) ? current & ~bit : current | bit
+  localParticipationConfig.value = {
+    ...localParticipationConfig.value,
+    group_levels: { ...localParticipationConfig.value.group_levels, [gid]: next },
+  }
+  saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
+}
+
+const bulkSetUserLevels = (level: number) => {
+  if (!canEdit.value) return
+  const next: Record<string, number> = {}
+  for (const uid of localParticipationConfig.value.user_ids) next[uid] = level
+  localParticipationConfig.value = { ...localParticipationConfig.value, user_levels: next }
+  saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
+}
+
+const bulkSetGroupLevels = (level: number) => {
+  if (!canEdit.value) return
+  const next: Record<string, number> = {}
+  for (const gid of localParticipationConfig.value.group_ids) next[gid] = level
+  localParticipationConfig.value = { ...localParticipationConfig.value, group_levels: next }
+  saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
+}
+
+// ============================================================
+// VISIBILITY OPTIONS
+// ============================================================
 const visibilityOptions = ['everyone', 'groups', 'users', 'private']
 
 const visibilityOptionLabels: Record<string, string> = {
@@ -60,7 +184,7 @@ const visibilityOptionLabels: Record<string, string> = {
   private: t('agora', 'Private'),
 }
 
-// Publication status options - String array for simple values
+// Publication status options
 const groupStatusOptions = ['draft', 'active', 'archived', 'closed']
 
 const groupStatusLabels: Record<string, string> = {
@@ -73,6 +197,7 @@ const groupStatusLabels: Record<string, string> = {
 const selectedGroupStatus = computed({
   get: () => inquiryGroupStore.status.groupStatus || 'draft',
   set: async (val: string) => {
+    if (!canEdit.value) return
     try {
       await inquiryGroupStore.update({ groupStatus: val as any })
       showSuccess(t('agora', 'Group status updated'))
@@ -83,29 +208,19 @@ const selectedGroupStatus = computed({
 })
 
 // ============================================================
-// PARTICIPATION
+// VISIBILITY
 // ============================================================
-
-interface ParticipationConfig {
-  selection_size: number
-  source_groups: string[]
-  method: LotteryMethod
-  user_ids: string[]
-  group_ids: string[]
-  mode: LotteryMode
-}
-
-const localParticipationType = ref<ParticipationPolicyType>('none')
-const localParticipationConfig = ref<ParticipationConfig>({
-  selection_size: 10,
-  source_groups: [],
-  method: 'random',
-  mode: 'groups',
-  user_ids: [],
-  group_ids: [],
+const selectedVisibility = computed({
+  get: () => inquiryGroupStore.configuration?.visibility || 'private',
+  set: async (val: VisibilityType) => {
+    if (!canEdit.value) return
+    inquiryGroupStore.configuration.visibility = val
+    await inquiryGroupStore.updateConfiguration({ visibility: val })
+    showSuccess(t('agora', 'Visibility updated'))
+  },
 })
 
-const extractIds = (items: Array<any>): string[] =>
+const extractIds = (items: Array<string | SearchItem>): string[] =>
   !items || !Array.isArray(items)
     ? []
     : (items
@@ -116,35 +231,117 @@ const extractIds = (items: Array<any>): string[] =>
         )
         .filter(Boolean) as string[])
 
-const toBackendConfig = (c: ParticipationConfig): Record<string, unknown> => ({
-  mode: c.mode,
-  count: c.selection_size,
-  method: c.method,
-  source_groups: c.source_groups,
-  user_ids: c.user_ids,
-  group_ids: c.group_ids,
+const visibilityGroups = computed({
+  get: () => {
+    const groups = inquiryGroupStore.configuration?.visibilityGroups || []
+    return groups.map((id: string) => ({
+      id,
+      displayName: id,
+      groupId: id,
+      type: 'group',
+    }))
+  },
+  set: async (selected: Array<any>) => {
+    if (!canEdit.value) return
+    const ids = extractIds(selected)
+    inquiryGroupStore.configuration.visibilityGroups = ids
+    await inquiryGroupStore.updateConfiguration({ visibilityGroups: ids })
+  },
 })
 
+const visibilityUsers = computed({
+  get: () => {
+    const users = inquiryGroupStore.configuration?.visibilityUsers || []
+    return users.map((id: string) => ({
+      id,
+      displayName: id,
+      userId: id,
+      type: 'user',
+    }))
+  },
+  set: async (selected: Array<any>) => {
+    if (!canEdit.value) return
+    const ids = extractIds(selected)
+    inquiryGroupStore.configuration.visibilityUsers = ids
+    await inquiryGroupStore.updateConfiguration({ visibilityUsers: ids })
+  },
+})
+
+// ============================================================
+// PARTICIPATION
+// ============================================================
 const participationType = computed({
   get: () => localParticipationType.value,
-  set: async (value: ParticipationPolicyType) => {
+  set: (value: ParticipationPolicyType) => {
     if (!canEdit.value) return
     localParticipationType.value = value
-    await saveParticipationPolicy(value, localParticipationConfig.value)
+    if (value !== 'lottery') {
+      saveParticipationPolicy(value, localParticipationConfig.value)
+    }
   },
 })
 
 const participationConfig = computed({
   get: () => localParticipationConfig.value,
-  set: async (config: ParticipationConfig) => {
+  set: (config: ParticipationConfig) => {
     if (!canEdit.value) return
     localParticipationConfig.value = config
-    await saveParticipationPolicy(localParticipationType.value, config)
+    if (localParticipationType.value !== 'lottery') {
+      saveParticipationPolicy(localParticipationType.value, config)
+    }
   },
 })
 
+// Map local UI shape ↔ backend policyConfig shape
+const toBackendConfig = (c: ParticipationConfig): Record<string, unknown> => {
+  const base: Record<string, unknown> = {
+    mode: c.mode,
+    count: c.selection_size,
+    method: c.method,
+    source_groups: c.source_groups,
+    user_ids: c.user_ids,
+    group_ids: c.group_ids,
+    participation_level: c.participation_level,
+  }
+  if (Object.keys(c.user_levels).length > 0) base.user_levels = c.user_levels
+  if (Object.keys(c.group_levels).length > 0) base.group_levels = c.group_levels
+  return base
+}
+
+const fromBackendConfig = (raw: Record<string, unknown> | undefined): ParticipationConfig => {
+  const r = raw ?? {}
+  const rawLevel = Number(r.participation_level ?? r.participationLevel ?? 15)
+  const level = Number.isNaN(rawLevel) ? PARTICIPATION_ALL : Math.max(0, Math.min(15, rawLevel))
+
+  const toLevelMap = (v: unknown): Record<string, number> => {
+    if (!v || typeof v !== 'object') return {}
+    const out: Record<string, number> = {}
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      const n = Number(val)
+      if (!Number.isNaN(n)) out[k] = Math.max(0, Math.min(15, n))
+    }
+    return out
+  }
+
+  return {
+    selection_size: Number(r.count ?? r.selection_size ?? 10),
+    source_groups: (r.source_groups as string[]) ?? [],
+    method: ((r.method as string) ?? 'random') as LotteryMethod,
+    mode: ((r.mode as string) ?? 'groups') as LotteryMode,
+    user_ids: (r.user_ids as string[]) ?? [],
+    group_ids: (r.group_ids as string[]) ?? [],
+    participation_level: level,
+    user_levels: toLevelMap(r.user_levels),
+    group_levels: toLevelMap(r.group_levels),
+  }
+}
+
+// ============================================================
+// SAVE
+// ============================================================
 async function saveParticipationPolicy(type: ParticipationPolicyType, config: ParticipationConfig) {
-  if (!participationTargetId.value) return
+  if (!participationTargetId.value || !canEdit.value) return
+
   try {
     await participationStore.setParticipation(
       participationTargetType.value,
@@ -153,51 +350,28 @@ async function saveParticipationPolicy(type: ParticipationPolicyType, config: Pa
       type,
       toBackendConfig(config)
     )
-    showSuccess(t('agora', 'Participation updated'))
   } catch (error) {
-    showError(
-      t('agora', 'Failed to update participation: {error}', {
-        error: error.message,
-      })
-    )
-  }
-}
-
-async function resetParticipation() {
-  if (!canEdit.value || !participationTargetId.value) return
-  try {
-    await participationStore.deleteParticipation(
-      participationTargetType.value,
-      participationTargetId.value
-    )
-    localParticipationType.value = 'none'
-    localParticipationConfig.value = {
-      selection_size: 10,
-      source_groups: [],
-      method: 'random',
-      mode: 'groups',
-      user_ids: [],
-      group_ids: [],
-    }
-    showSuccess(t('agora', 'Participation disabled'))
-  } catch (error) {
-    showError(
-      t('agora', 'Failed to reset participation: {error}', {
-        error: error.message,
-      })
-    )
+    if ((error as { code?: string })?.code === 'ERR_CANCELED') return
+    console.error('Failed to save participation policy', { error, type, config })
+    showError(t('agora', 'Failed to update participation'))
   }
 }
 
 function handleParticipationConfigChange(field: keyof ParticipationConfig, value: any) {
   if (!canEdit.value) return
-  const normalized = Array.isArray(value) ? extractIds(value) : value
-  participationConfig.value = {
+  if (Array.isArray(value)) value = extractIds(value)
+  localParticipationConfig.value = {
     ...localParticipationConfig.value,
-    [field]: normalized,
+    [field]: value,
+  }
+  if (localParticipationType.value !== 'lottery') {
+    saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
   }
 }
 
+// ============================================================
+// PARTICIPATION OPTIONS
+// ============================================================
 const participationOptions: ParticipationPolicyType[] = [
   'none',
   'everyone',
@@ -215,57 +389,103 @@ const participationOptionLabels: Record<ParticipationPolicyType, string> = {
 }
 
 // ============================================================
-// COMPUTED - User/Group selections
+// RESET
 // ============================================================
-const visibilityGroups = computed({
-  get: () => {
-    // Get from configuration.visibilityGroups
-    const groups = inquiryGroupStore.configuration?.visibilityGroups || []
-    // Convert string IDs to objects with displayName
-    return groups.map((id: string) => ({
-      id,
-      displayName: id,
-      groupId: id,
-    }))
-  },
-  set: async (selected: Array<{ id: string; displayName: string }>) => {
-    const ids = selected.map((g) => g.id)
-    // Update the configuration
-    inquiryGroupStore.configuration.visibilityGroups = ids
+async function resetParticipation() {
+  if (!canEdit.value || !participationTargetId.value) return
+  try {
+    await participationStore.deleteParticipation(
+      participationTargetType.value,
+      participationTargetId.value
+    )
+    localParticipationType.value = 'none'
+    localParticipationConfig.value = {
+      selection_size: 10,
+      source_groups: [],
+      method: 'random',
+      mode: 'groups',
+      user_ids: [],
+      group_ids: [],
+      participation_level: PARTICIPATION_ALL,
+      user_levels: {},
+      group_levels: {},
+    }
+    showSuccess(t('agora', 'Participation disabled'))
+  } catch (error) {
+    showError(
+      t('agora', 'Failed to reset participation: {error}', {
+        error: (error as Error).message,
+      })
+    )
+  }
+}
 
-    // Save via the store's update method
-    await inquiryGroupStore.updateConfiguration({
-      visibilityGroups: ids,
-    })
-  },
+// ============================================================
+// LOAD
+// ============================================================
+const loadAccessData = async () => {
+  if (!participationTargetId.value) return
+  try {
+    if (!participationStore.participation) {
+      await participationStore.loadParticipation(
+        participationTargetType.value,
+        participationTargetId.value
+      )
+    }
+
+    localParticipationType.value = participationStore.participationType
+    if (participationStore.participation) {
+      localParticipationConfig.value = fromBackendConfig(
+        participationStore.participation.policyConfig
+      )
+    }
+  } catch (error) {
+    console.error('Failed to load access data:', error)
+    showError(t('agora', 'Failed to load access data'))
+  }
+}
+
+onMounted(async () => {
+  if (!inquiryGroupStore.id) {
+    await inquiryGroupStore.load()
+  }
+  await sharesStore.load('inquiryGroup')
+  await loadAccessData()
 })
 
-const visibilityUsers = computed({
-  get: () => {
-    const users = inquiryGroupStore.configuration?.visibilityUsers || []
-    return users.map((id: string) => ({
-      id,
-      displayName: id,
-      userId: id,
-    }))
-  },
-  set: async (selected: Array<{ id: string; displayName: string }>) => {
-    const ids = selected.map((u) => u.id)
-    inquiryGroupStore.configuration.visibilityUsers = ids
-    await inquiryGroupStore.updateConfiguration({
-      visibilityUsers: ids,
-    })
-  },
-})
+watch(
+  () => inquiryGroupStore.id,
+  (n, o) => {
+    if (n && n !== o) loadAccessData()
+  }
+)
 
-const selectedVisibility = computed({
-  get: () => inquiryGroupStore.configuration?.visibility || 'private',
-  set: async (val: VisibilityType) => {
-    inquiryGroupStore.configuration.visibility = val
-    await inquiryGroupStore.updateConfiguration({ visibility: val })
-    showSuccess(t('agora', 'Visibility updated'))
-  },
-})
+// ============================================================
+// ACTIONS
+// ============================================================
+async function publishGroup() {
+  if (!canEdit.value) return
+  try {
+    await inquiryGroupStore.updatePublicationStatus('published')
+    showSuccess(t('agora', 'Group published successfully'))
+  } catch (error) {
+    showError(
+      t('agora', 'Failed to publish group', {
+        error: (error as Error).message,
+      })
+    )
+  }
+}
+
+async function archiveGroup() {
+  if (!canEdit.value) return
+  try {
+    await inquiryGroupStore.archive()
+    showSuccess(t('agora', 'Group archived successfully'))
+  } catch (error) {
+    showError(t('agora', 'Failed to archive group', error))
+  }
+}
 
 // ============================================================
 // INFO TEXT
@@ -313,43 +533,6 @@ const infoText = computed((): string => {
       break
   }
   return parts.join(' • ')
-})
-
-// ============================================================
-// ACTIONS
-// ============================================================
-async function publishGroup() {
-  if (!canEdit.value) return
-  try {
-    await inquiryGroupStore.updatePublicationStatus('published')
-    showSuccess(t('agora', 'Group published successfully'))
-  } catch (error) {
-    showError(
-      t('agora', 'Failed to publish group', {
-        error: error.message,
-      })
-    )
-  }
-}
-
-async function archiveGroup() {
-  if (!canEdit.value) return
-  try {
-    await inquiryGroupStore.archive()
-    showSuccess(t('agora', 'Group archived successfully'))
-  } catch (error) {
-    showError(t('agora', 'Failed to archive group', error))
-  }
-}
-
-// ============================================================
-// LIFECYCLE
-// ============================================================
-onMounted(async () => {
-  if (!inquiryGroupStore.id) {
-    await inquiryGroupStore.load()
-  }
-  await sharesStore.load('inquiryGroup')
 })
 </script>
 
@@ -518,7 +701,7 @@ onMounted(async () => {
         "
         :label="t('agora', 'Participation Policy')"
         :disabled="!canEdit || isSaving"
-        :loading="participationStore.loading.participation"
+        :loading="loading.participation"
         input-label="Select participation policy"
         @update:model-value="(val: ParticipationPolicyType) => (participationType = val)"
       />
@@ -536,10 +719,13 @@ onMounted(async () => {
             :aria-label="t('agora', 'Select users who can participate')"
             @update:model-value="(val) => handleParticipationConfigChange('user_ids', val)"
           />
-          <span class="hint">
+          <span v-if="!participationConfig.user_ids?.length" class="hint">
+            {{ t('agora', 'No users selected. Only you can participate.') }}
+          </span>
+          <span v-else class="hint">
             {{
               t('agora', '{count} users selected', {
-                count: participationConfig.user_ids?.length || 0,
+                count: participationConfig.user_ids.length,
               })
             }}
           </span>
@@ -559,13 +745,126 @@ onMounted(async () => {
             :aria-label="t('agora', 'Select groups that can participate')"
             @update:model-value="(val) => handleParticipationConfigChange('group_ids', val)"
           />
-          <span class="hint">
+          <span v-if="!participationConfig.group_ids?.length" class="hint">
+            {{ t('agora', 'No groups selected. Only you can participate.') }}
+          </span>
+          <span v-else class="hint">
             {{
               t('agora', '{count} groups selected', {
-                count: participationConfig.group_ids?.length || 0,
+                count: participationConfig.group_ids.length,
               })
             }}
           </span>
+        </div>
+      </div>
+
+      <!-- ── PER-USER participation levels (users policy) ── -->
+      <div v-if="participationType === 'users'" class="config-panel participation-level-panel">
+        <div class="config-group">
+          <div class="level-header">
+            <label>{{ t('agora', 'Actions per user') }}</label>
+            <div class="level-bulk-actions">
+              <button
+                type="button"
+                class="bulk-btn"
+                :disabled="!participationConfig.user_ids?.length || !canEdit"
+                @click="bulkSetUserLevels(PARTICIPATION_ALL)"
+              >
+                {{ t('agora', 'All → full') }}
+              </button>
+              <span class="bulk-sep">·</span>
+              <button
+                type="button"
+                class="bulk-btn"
+                :disabled="!participationConfig.user_ids?.length || !canEdit"
+                @click="bulkSetUserLevels(PARTICIPATION_NONE)"
+              >
+                {{ t('agora', 'All → none') }}
+              </button>
+            </div>
+          </div>
+          <p class="hint level-hint">
+            {{ t('agora', 'Choose the actions each selected user may perform.') }}
+          </p>
+
+          <div v-if="!participationConfig.user_ids?.length" class="hint">
+            {{ t('agora', 'Select at least one user to assign levels.') }}
+          </div>
+          <div v-else class="participation-level-rows">
+            <div v-for="uid in participationConfig.user_ids" :key="uid" class="level-row">
+              <span class="level-row-name">{{ uid }}</span>
+              <div class="participation-levels compact">
+                <label
+                  v-for="opt in participationLevelOptions"
+                  :key="`${uid}-${opt.value}`"
+                  class="level-checkbox compact"
+                >
+                  <input
+                    type="checkbox"
+                    :checked="hasEntityLevel(getUserLevel(uid), opt.value)"
+                    :disabled="!canEdit"
+                    @change="toggleUserLevel(uid, opt.value)"
+                  />
+                  <span class="level-label">{{ t('agora', opt.label) }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PER-GROUP participation levels (groups policy) ── -->
+      <div v-if="participationType === 'groups'" class="config-panel participation-level-panel">
+        <div class="config-group">
+          <div class="level-header">
+            <label>{{ t('agora', 'Actions per group') }}</label>
+            <div class="level-bulk-actions">
+              <button
+                type="button"
+                class="bulk-btn"
+                :disabled="!participationConfig.group_ids?.length || !canEdit"
+                @click="bulkSetGroupLevels(PARTICIPATION_ALL)"
+              >
+                {{ t('agora', 'All → full') }}
+              </button>
+              <span class="bulk-sep">·</span>
+              <button
+                type="button"
+                class="bulk-btn"
+                :disabled="!participationConfig.group_ids?.length || !canEdit"
+                @click="bulkSetGroupLevels(PARTICIPATION_NONE)"
+              >
+                {{ t('agora', 'All → none') }}
+              </button>
+            </div>
+          </div>
+          <p class="hint level-hint">
+            {{ t('agora', 'Choose the actions each selected group may perform.') }}
+          </p>
+
+          <div v-if="!participationConfig.group_ids?.length" class="hint">
+            {{ t('agora', 'Select at least one group to assign levels.') }}
+          </div>
+          <div v-else class="participation-level-rows">
+            <div v-for="gid in participationConfig.group_ids" :key="gid" class="level-row">
+              <span class="level-row-name">{{ gid }}</span>
+              <div class="participation-levels compact">
+                <label
+                  v-for="opt in participationLevelOptions"
+                  :key="`${gid}-${opt.value}`"
+                  class="level-checkbox compact"
+                >
+                  <input
+                    type="checkbox"
+                    :checked="hasEntityLevel(getGroupLevel(gid), opt.value)"
+                    :disabled="!canEdit"
+                    @change="toggleGroupLevel(gid, opt.value)"
+                  />
+                  <span class="level-label">{{ t('agora', opt.label) }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -606,6 +905,67 @@ onMounted(async () => {
         </span>
       </div>
 
+      <!-- ── GLOBAL participation level (everyone / lottery) ── -->
+      <div
+        v-if="participationType === 'everyone' || participationType === 'lottery'"
+        class="config-panel participation-level-panel"
+      >
+        <div class="config-group">
+          <div class="level-header">
+            <label>
+              {{
+                participationType === 'lottery'
+                  ? t('agora', 'Allowed actions for selected winners')
+                  : t('agora', 'Allowed Actions')
+              }}
+            </label>
+            <div class="level-bulk-actions">
+              <button
+                type="button"
+                class="bulk-btn"
+                :disabled="!canEdit || participationLevel === PARTICIPATION_ALL"
+                @click="setAllParticipationLevels(true)"
+              >
+                {{ t('agora', 'Select all') }}
+              </button>
+              <span class="bulk-sep">·</span>
+              <button
+                type="button"
+                class="bulk-btn"
+                :disabled="!canEdit || participationLevel === PARTICIPATION_NONE"
+                @click="setAllParticipationLevels(false)"
+              >
+                {{ t('agora', 'Clear') }}
+              </button>
+            </div>
+          </div>
+          <p class="hint level-hint">
+            {{ t('agora', 'Choose which actions participants are allowed to perform.') }}
+          </p>
+
+          <div class="participation-levels">
+            <label
+              v-for="opt in participationLevelOptions"
+              :key="opt.value"
+              class="level-checkbox"
+              :class="{ 'is-disabled': !canEdit }"
+            >
+              <input
+                type="checkbox"
+                :checked="hasParticipationLevel(opt.value)"
+                :disabled="!canEdit"
+                @change="toggleParticipationLevel(opt.value)"
+              />
+              <span class="level-label">{{ t('agora', opt.label) }}</span>
+            </label>
+          </div>
+
+          <div v-if="participationLevel === PARTICIPATION_NONE" class="level-warning">
+            ⚠️ {{ t('agora', "No actions allowed — participants won't be able to do anything.") }}
+          </div>
+        </div>
+      </div>
+
       <!-- Reset -->
       <div class="reset-group">
         <button
@@ -622,7 +982,7 @@ onMounted(async () => {
     </div>
 
     <!-- ============================================================
-						ACCESS - 
+						ACCESS
 						============================================================ -->
     <div class="access-section shares-section">
       <div class="section-header">
@@ -763,6 +1123,152 @@ onMounted(async () => {
         margin-top: 6px;
         opacity: 0.8;
       }
+    }
+  }
+
+  /* ============================================================
+     PARTICIPATION LEVEL (bitmask) panel
+     ============================================================ */
+  .participation-level-panel {
+    .level-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+
+      label {
+        margin-bottom: 0;
+      }
+
+      .level-bulk-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+
+        .bulk-btn {
+          background: none;
+          border: none;
+          color: var(--color-text-maxcontrast);
+          cursor: pointer;
+          padding: 2px 6px;
+          font-size: 12px;
+          font-weight: 600;
+          border-radius: var(--border-radius);
+
+          &:hover:not(:disabled) {
+            background: var(--color-background-hover);
+            color: var(--color-main-text);
+          }
+
+          &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+          }
+        }
+
+        .bulk-sep {
+          color: var(--color-text-maxcontrast);
+        }
+      }
+    }
+
+    .level-hint {
+      margin: 0 0 12px;
+    }
+
+    .participation-levels {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      &.compact {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 2px 16px;
+      }
+
+      .level-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 6px;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        font-size: 13px;
+
+        &:hover:not(.is-disabled) {
+          background: var(--color-background-hover);
+        }
+        &.is-disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        &.compact {
+          padding: 2px 0;
+          background: none;
+          &:hover:not(.is-disabled) {
+            background: none;
+          }
+        }
+
+        input[type='checkbox'] {
+          margin: 0;
+          cursor: pointer;
+          accent-color: var(--color-primary-element);
+          &:disabled {
+            cursor: not-allowed;
+          }
+        }
+
+        .level-label {
+          color: var(--color-main-text);
+          font-weight: 500;
+          user-select: none;
+        }
+      }
+    }
+
+    .participation-level-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .level-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--color-border);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .level-row-name {
+        flex: 0 0 10em;
+        min-width: 0;
+        font-family: var(--font-face-monospace, monospace);
+        font-size: 12px;
+        color: var(--color-text-maxcontrast);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .level-warning {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--color-warning-hover);
+      color: var(--color-warning-text);
+      border: 1px solid var(--color-warning);
+      border-radius: var(--border-radius);
+      font-size: 12px;
+      font-weight: 600;
     }
   }
 

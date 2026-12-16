@@ -292,6 +292,7 @@ export const useInquiryStore = defineStore('inquiry', {
       const commentsStore = useCommentsStore()
       const attachmentsStore = useAttachmentsStore()
       const subscriptionStore = useSubscriptionStore()
+      const participationStore = useParticipationStore() // ← add
 
       try {
         const response = await PublicAPI.getInquiry(token)
@@ -302,12 +303,21 @@ export const useInquiryStore = defineStore('inquiry', {
 
         const data = response.data as typeof response.data & {
           attachments?: typeof attachmentsStore.attachments
+          participationPolicies?: ParticipationPolicy[]
         }
 
         sharesStore.shares = response.data.shares ?? []
         commentsStore.comments = response.data.comments ?? []
         subscriptionStore.subscribed = response.data.subscribed ?? false
         attachmentsStore.attachments = data.attachments ?? []
+
+        // ← add: sync participation policy for public shares
+        const policies = data.participationPolicies
+        if (Array.isArray(policies) && policies.length > 0) {
+          participationStore.$patch({ participation: policies[0] })
+        } else {
+          participationStore.$patch({ participation: null })
+        }
 
         this.meta.status = 'loaded'
       } catch (error) {
@@ -316,7 +326,6 @@ export const useInquiryStore = defineStore('inquiry', {
         throw error
       }
     },
-
     async load(inquiryId: number | null = null): Promise<unknown> {
       const sessionStore = useSessionStore()
       const optionsStore = useOptionsStore()

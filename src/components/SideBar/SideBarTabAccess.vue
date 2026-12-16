@@ -434,16 +434,16 @@ const saveParticipationPolicy = async (
 const participationOptionLabels: Record<ParticipationPolicyType, string> = {
   none: t('agora', 'No participation'),
   everyone: t('agora', 'Everyone'),
-  users: t('agora', 'Specific Users'),
-  groups: t('agora', 'Specific Groups'),
+  users: t('agora', 'Specific users'),
+  groups: t('agora', 'Specific groups'),
   lottery: t('agora', '🎲 Lottery'),
 }
 
 const visibilityOptions = ['everyone', 'participants', 'groups', 'private']
 const visibilityOptionLabels: Record<string, string> = {
   everyone: t('agora', 'Everyone'),
-  participants: t('agora', 'Participants Only'),
-  groups: t('agora', 'Specific Groups'),
+  participants: t('agora', 'Participants only'),
+  groups: t('agora', 'Specific groups'),
   private: t('agora', 'Private'),
 }
 
@@ -626,15 +626,7 @@ const handleCancelLottery = async () => {
 
 const resetLottery = async () => {
   if (!targetId.value) return
-  if (
-    !confirm(
-      t(
-        'agora',
-        'Are you sure you want to reset this lottery? This will remove all selections and allow a new lottery to be run.'
-      )
-    )
-  )
-    return
+  if (!confirm(t('agora', 'Are you sure you want to reset this lottery?.'))) return
   try {
     await participationStore.resetLottery(targetType.value, targetId.value)
     await loadLotteryStatus()
@@ -708,7 +700,7 @@ const resetParticipation = async () => {
   <div class="sidebar-participation">
     <!-- Header -->
     <div class="participation-header">
-      <h2>{{ t('agora', 'Access & Participation') }}</h2>
+      <h2>{{ t('agora', 'Access & participation') }}</h2>
       <p class="subtitle">
         {{ t('agora', 'Manage who can view, participate, and share') }}
       </p>
@@ -737,7 +729,7 @@ const resetParticipation = async () => {
 
       <div v-if="visibilityType === 'groups'" class="config-panel">
         <div class="config-group">
-          <label>{{ t('agora', 'Select Groups') }}</label>
+          <label>{{ t('agora', 'Select groups') }}</label>
           <UserSearch
             :model-value="visibilityGroupsForDisplay"
             :search-types="[SEARCH_TYPE_GROUPS]"
@@ -826,7 +818,7 @@ const resetParticipation = async () => {
       <!-- Groups participation type: pick groups -->
       <div v-if="participationType === 'groups'" class="config-panel">
         <div class="config-group">
-          <label>{{ t('agora', 'Select Groups') }}</label>
+          <label>{{ t('agora', 'Select groups') }}</label>
           <UserSearch
             :model-value="participationConfig.group_ids || []"
             :search-types="[SEARCH_TYPE_GROUPS]"
@@ -961,7 +953,7 @@ const resetParticipation = async () => {
         <!-- Locked notification -->
         <div v-if="isLotteryLocked" class="locked-notification">
           <span class="lock-icon">🔒</span>
-          {{ t('agora', 'This lottery is validated and locked. Configuration cannot be changed.') }}
+          {{ t('agora', 'This lottery is validated and locked') }}
         </div>
 
         <div class="config-group">
@@ -977,7 +969,7 @@ const resetParticipation = async () => {
         </div>
 
         <div class="config-group">
-          <label>{{ t('agora', 'Source Groups') }}</label>
+          <label>{{ t('agora', 'Source groups') }}</label>
           <UserSearch
             :model-value="participationConfig.source_groups || []"
             :search-types="[SEARCH_TYPE_GROUPS]"
@@ -1000,12 +992,12 @@ const resetParticipation = async () => {
         </div>
 
         <div class="config-group">
-          <label>{{ t('agora', 'Selection Method') }}</label>
+          <label>{{ t('agora', 'Selection method') }}</label>
           <NcSelect
             :model-value="participationConfig.method || 'random'"
             :options="['random', 'weighted', 'stratified']"
             :label-outside="true"
-            :input-label="t('agora', 'Selection Method')"
+            :input-label="t('agora', 'Selection method')"
             :disabled="isLotteryLocked"
             :option-label="(opt: string) => t('agora', opt.charAt(0).toUpperCase() + opt.slice(1))"
             :placeholder="t('agora', 'Select selection method')"
@@ -1049,7 +1041,7 @@ const resetParticipation = async () => {
                   @click="handleRunLottery"
                 >
                   <span v-if="isLotteryRunning" class="spinner" />
-                  {{ isLotteryRunning ? t('agora', 'Running...') : t('agora', 'Run Lottery') }}
+                  {{ isLotteryRunning ? t('agora', 'Running...') : t('agora', 'Run lottery') }}
                 </button>
 
                 <button
@@ -1065,7 +1057,7 @@ const resetParticipation = async () => {
                   class="action-button view"
                   @click="showLotteryResults = !showLotteryResults"
                 >
-                  {{ showLotteryResults ? t('agora', 'Hide Results') : t('agora', 'View Results') }}
+                  {{ showLotteryResults ? t('agora', 'Hide results') : t('agora', 'View results') }}
                 </button>
               </template>
 
@@ -1074,7 +1066,7 @@ const resetParticipation = async () => {
                 class="validate-action"
               >
                 <button class="action-button validate" @click="handleValidateLottery">
-                  {{ t('agora', 'Validate Lottery') }}
+                  {{ t('agora', 'Validate lottery') }}
                 </button>
               </div>
 
@@ -1091,10 +1083,10 @@ const resetParticipation = async () => {
                   class="action-button view"
                   @click="showLotteryResults = !showLotteryResults"
                 >
-                  {{ showLotteryResults ? t('agora', 'Hide Results') : t('agora', 'View Results') }}
+                  {{ showLotteryResults ? t('agora', 'Hide results') : t('agora', 'View results') }}
                 </button>
                 <button class="action-button reset" @click="resetLottery">
-                  {{ t('agora', 'Reset Lottery') }}
+                  {{ t('agora', 'Reset lottery') }}
                 </button>
               </div>
 
@@ -1105,13 +1097,13 @@ const resetParticipation = async () => {
                   :disabled="isLotteryRunning || loading.lottery || isLotteryLocked"
                   @click="handleRunLottery"
                 >
-                  {{ t('agora', 'Run New Lottery') }}
+                  {{ t('agora', 'Run new lottery') }}
                 </button>
                 <button
                   class="action-button view"
                   @click="showLotteryResults = !showLotteryResults"
                 >
-                  {{ showLotteryResults ? t('agora', 'Hide Results') : t('agora', 'View Results') }}
+                  {{ showLotteryResults ? t('agora', 'Hide results') : t('agora', 'View results') }}
                 </button>
               </div>
             </div>
@@ -1119,7 +1111,7 @@ const resetParticipation = async () => {
             <!-- Pool information (only for not_run) -->
             <div v-if="lotteryStatus.status === 'not_run'" class="pool-info">
               <button class="action-button info" @click="showPoolInfo = !showPoolInfo">
-                {{ showPoolInfo ? t('agora', 'Hide Pool Info') : t('agora', 'Show Pool Info') }}
+                {{ showPoolInfo ? t('agora', 'Hide pool info') : t('agora', 'Show pool info') }}
               </button>
               <div v-if="showPoolInfo" class="pool-details">
                 <p>
@@ -1149,7 +1141,7 @@ const resetParticipation = async () => {
 
           <!-- Results display -->
           <div v-if="showLotteryResults && lotteryStatus?.run" class="results-display">
-            <h4>{{ t('agora', 'Lottery Results') }}</h4>
+            <h4>{{ t('agora', 'Lottery results') }}</h4>
             <div class="results-meta">
               <span>{{ t('agora', 'Run ID:') }} {{ lotteryStatus.run.id }}</span>
               <span
@@ -1202,7 +1194,7 @@ const resetParticipation = async () => {
               {{
                 participationType === 'lottery'
                   ? t('agora', 'Allowed actions for selected winners')
-                  : t('agora', 'Allowed Actions')
+                  : t('agora', 'Allowed actions')
               }}
             </label>
             <div class="level-bulk-actions">
@@ -1247,7 +1239,7 @@ const resetParticipation = async () => {
           </div>
 
           <div v-if="participationLevel === PARTICIPATION_NONE" class="level-warning">
-            ⚠️ {{ t('agora', "No actions allowed — participants won't be able to do anything.") }}
+            ⚠️ {{ t('agora', 'No actions allowed') }}
           </div>
         </div>
       </div>
@@ -1274,7 +1266,7 @@ const resetParticipation = async () => {
 
     <!-- ============================================================
 						LOTTERY CONFIRMATION DIALOG
-						============================================================ -->
+    ============================================================ -->
     <NcDialog
       v-if="showLotteryConfirm"
       :name="t('agora', 'Run lottery?')"

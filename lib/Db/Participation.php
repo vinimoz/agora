@@ -112,20 +112,26 @@ class Participation extends EntityWithUser implements JsonSerializable
 	/**
 	 * Get lottery configuration
 	 */
+	// Participation.php — getLotteryConfig()
 	public function getLotteryConfig(): array
 	{
 		if ($this->policyType !== self::POLICY_LOTTERY) {
 			return [];
 		}
 
-		// Ensure policyConfig is an array
 		$config = $this->policyConfig ?? [];
+
+		// Legacy alias: selection_size → count
+		if (!isset($config['count']) && isset($config['selection_size'])) {
+			$config['count'] = (int) $config['selection_size'];
+		}
 
 		return array_merge([
 			'mode' => self::LOTTERY_MODE_USERS,
 			'count' => 1,
 		], $config);
 	}
+
 
 	/**
 	 * Get the lottery mode (users or groups)
@@ -150,22 +156,40 @@ class Participation extends EntityWithUser implements JsonSerializable
 	 */
 public function getLotterySeed(): ?int
 {
-	$config = $this->getLotteryConfig();
-	$seed = $config['seed'] ?? null;
-	if ($seed === null) {
-		return null;
-	}
-	if (is_int($seed)) {
-		return $seed;
-	}
-	if (is_string($seed) && ctype_digit($seed)) {
-		return (int) $seed;
-	}
-	// Fail loudly — silently ignoring a malformed seed makes the lottery
-	// non-deterministic in a way that's very hard to debug.
-	throw new \InvalidArgumentException(
-		'policy_config.seed must be an integer (got ' . get_debug_type($seed) . ')'
-	);
+    $config = $this->getLotteryConfig();
+    $seed = $config['seed'] ?? null;
+    if ($seed === null) {
+        return null;
+    }
+    if (is_int($seed)) {
+        return $seed;
+    }
+    if (is_string($seed) && ctype_digit($seed)) {
+        return (int) $seed;
+    }
+    // Malformed seed: log and return null so a single bad row does not
+    // break listing/serialization. Write paths validate explicitly via
+    // validateLotterySeed().
+    \OCP\Log\logger()->warning(
+        'Ignoring malformed policy_config.seed (got ' . get_debug_type($seed) . ')',
+        ['app' => 'agora'],
+    );
+    return null;
+}
+
+public function validateLotterySeed(): void
+{
+    $config = $this->getLotteryConfig();
+    $seed = $config['seed'] ?? null;
+    if ($seed === null) {
+        return;
+    }
+    if (is_int($seed) || (is_string($seed) && ctype_digit($seed))) {
+        return;
+    }
+    throw new \InvalidArgumentException(
+        'policy_config.seed must be an integer (got ' . get_debug_type($seed) . ')'
+    );
 }
 
 	public function getLotteryMethod(): string
@@ -198,6 +222,23 @@ public function getLotterySeed(): ?int
 			|| ($this->isLottery() && $this->getLotteryMode() === self::LOTTERY_MODE_GROUPS);
 	}
 
+	/**
+	 * Set policy config WITHOUT marking the entity dirty.
+	 * Used on read paths (relation hydration) so a subsequent update()
+	 * cannot persist transient relation data.
+	 */
+	public function setPolicyConfigTransient(array|string|null $config): void
+	{
+		if ($config === null) {
+			$this->policyConfig = [];
+		} elseif (is_string($config)) {
+			$decoded = json_decode($config, true);
+			$this->policyConfig = is_array($decoded) ? $decoded : [];
+		} else {
+			$this->policyConfig = $config;
+		}
+		// intentionally no markFieldUpdated()
+	}
 	/**
 	 * Serialize to JSON - matching frontend interface
 	 */
