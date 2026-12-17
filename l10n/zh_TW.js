@@ -776,6 +776,7 @@ OC.L10N.register(
     "Expiration" : "過期",
     "Changes saved" : "已儲存變更",
     "optional" : "選擇性",
+    "Form" : "表單",
     "Card" : "卡片",
     "File" : "檔案",
     "Deck" : "Deck",
