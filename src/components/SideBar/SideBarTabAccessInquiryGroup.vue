@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -15,11 +15,20 @@ import { useInquiryGroupStore } from '../../stores/inquiryGroup.ts'
 import UserSearch from '../User/UserSearch.vue'
 import { SEARCH_TYPE_GROUPS, SEARCH_TYPE_USERS } from '../../Types/index.ts'
 import type { VisibilityType } from '../../Types/inquiry.types.ts'
-import ShareList from '../Shares/SharesList.vue'
-import SharesListUnsent from '../Shares/SharesListUnsent.vue'
+import ShareListInquiryGroup from '../Shares/SharesListInquiryGroup.vue'
 import SharesListLocked from '../Shares/SharesListLocked.vue'
 import { useParticipationStore } from '../../stores/participation.ts'
 import { ALLOWED_PARTICIPATION } from '../../Types/participation.types.ts'
+
+// ============================================================
+import {
+  PARTICIPATION_VOTE,
+  PARTICIPATION_CREATE,
+  PARTICIPATION_ALL,
+  PARTICIPATION_NONE,
+  GROUP_PARTICIPATION_BITS,
+  maskGroupLevel,
+} from '../../Types/participation.types.ts'
 import type {
   ParticipationPolicyType,
   ParticipationTargetType,
@@ -27,20 +36,8 @@ import type {
   LotteryMethod,
 } from '../../Types/participation.types.ts'
 
-// ============================================================
-// PARTICIPATION LEVELS  (mirrors OCA\Agora\Db\Trait\HasParticipationLevel)
-// ============================================================
-const PARTICIPATION_NONE = 0
-const PARTICIPATION_VOTE = 1
-const PARTICIPATION_COMMENT = 2
-const PARTICIPATION_OPTION = 4
-const PARTICIPATION_CREATE = 8
-const PARTICIPATION_ALL = 15
-
 const participationLevelOptions = [
   { value: PARTICIPATION_VOTE, label: 'Vote' },
-  { value: PARTICIPATION_COMMENT, label: 'Comment' },
-  { value: PARTICIPATION_OPTION, label: 'Add option' },
   { value: PARTICIPATION_CREATE, label: 'Create' },
 ] as const
 
@@ -81,7 +78,6 @@ const participationStore = useParticipationStore()
 const canEdit = computed(() => inquiryGroupStore.permissions.edit)
 const isSaving = computed(() => inquiryGroupStore.updating)
 
-const participationScope = computed((): ParticipationScope => 'vote')
 const participationTargetType = computed((): ParticipationTargetType => 'inquiry_group')
 const participationTargetId = computed(() => inquiryGroupStore.id)
 
@@ -98,7 +94,7 @@ const localParticipationConfig = ref<ParticipationConfig>({
   mode: 'groups',
   user_ids: [],
   group_ids: [],
-  participation_level: PARTICIPATION_ALL,
+  participation_level: maskGroupLevel(PARTICIPATION_ALL),
   user_levels: {},
   group_levels: {},
 })
@@ -119,7 +115,7 @@ const setAllParticipationLevels = (enabled: boolean) => {
   if (!canEdit.value) return
   handleParticipationConfigChange(
     'participation_level',
-    enabled ? PARTICIPATION_ALL : PARTICIPATION_NONE
+    enabled ? maskGroupLevel(PARTICIPATION_ALL) : PARTICIPATION_NONE
   )
 }
 
@@ -137,7 +133,7 @@ const hasEntityLevel = (level: number, bit: number): boolean => (level & bit) ==
 const toggleUserLevel = (uid: string, bit: number) => {
   if (!canEdit.value) return
   const current = getUserLevel(uid)
-  const next = hasEntityLevel(current, bit) ? current & ~bit : current | bit
+  const next = maskGroupLevel(hasEntityLevel(current, bit) ? current & ~bit : current | bit)
   localParticipationConfig.value = {
     ...localParticipationConfig.value,
     user_levels: { ...localParticipationConfig.value.user_levels, [uid]: next },
@@ -148,7 +144,7 @@ const toggleUserLevel = (uid: string, bit: number) => {
 const toggleGroupLevel = (gid: string, bit: number) => {
   if (!canEdit.value) return
   const current = getGroupLevel(gid)
-  const next = hasEntityLevel(current, bit) ? current & ~bit : current | bit
+  const next = maskGroupLevel(hasEntityLevel(current, bit) ? current & ~bit : current | bit)
   localParticipationConfig.value = {
     ...localParticipationConfig.value,
     group_levels: { ...localParticipationConfig.value.group_levels, [gid]: next },
@@ -158,16 +154,18 @@ const toggleGroupLevel = (gid: string, bit: number) => {
 
 const bulkSetUserLevels = (level: number) => {
   if (!canEdit.value) return
+  const masked = maskGroupLevel(level)
   const next: Record<string, number> = {}
-  for (const uid of localParticipationConfig.value.user_ids) next[uid] = level
+  for (const uid of localParticipationConfig.value.user_ids) next[uid] = masked
   localParticipationConfig.value = { ...localParticipationConfig.value, user_levels: next }
   saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
 }
 
 const bulkSetGroupLevels = (level: number) => {
   if (!canEdit.value) return
+  const masked = maskGroupLevel(level)
   const next: Record<string, number> = {}
-  for (const gid of localParticipationConfig.value.group_ids) next[gid] = level
+  for (const gid of localParticipationConfig.value.group_ids) next[gid] = masked
   localParticipationConfig.value = { ...localParticipationConfig.value, group_levels: next }
   saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
 }
@@ -301,24 +299,36 @@ const toBackendConfig = (c: ParticipationConfig): Record<string, unknown> => {
     source_groups: c.source_groups,
     user_ids: c.user_ids,
     group_ids: c.group_ids,
-    participation_level: c.participation_level,
+    participation_level: maskGroupLevel(c.participation_level),
   }
-  if (Object.keys(c.user_levels).length > 0) base.user_levels = c.user_levels
-  if (Object.keys(c.group_levels).length > 0) base.group_levels = c.group_levels
+  if (Object.keys(c.user_levels).length > 0) {
+    base.user_levels = Object.fromEntries(
+      Object.entries(c.user_levels).map(([k, v]) => [k, maskGroupLevel(v)])
+    )
+  }
+  if (Object.keys(c.group_levels).length > 0) {
+    base.group_levels = Object.fromEntries(
+      Object.entries(c.group_levels).map(([k, v]) => [k, maskGroupLevel(v)])
+    )
+  }
   return base
 }
 
 const fromBackendConfig = (raw: Record<string, unknown> | undefined): ParticipationConfig => {
   const r = raw ?? {}
-  const rawLevel = Number(r.participation_level ?? r.participationLevel ?? 15)
-  const level = Number.isNaN(rawLevel) ? PARTICIPATION_ALL : Math.max(0, Math.min(15, rawLevel))
+  const rawLevel = Number(r.participation_level ?? r.participationLevel ?? PARTICIPATION_ALL)
+  const level = Number.isNaN(rawLevel)
+    ? maskGroupLevel(PARTICIPATION_ALL)
+    : maskGroupLevel(Math.max(0, Math.min(PARTICIPATION_ALL, rawLevel)))
 
   const toLevelMap = (v: unknown): Record<string, number> => {
     if (!v || typeof v !== 'object') return {}
     const out: Record<string, number> = {}
     for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
       const n = Number(val)
-      if (!Number.isNaN(n)) out[k] = Math.max(0, Math.min(15, n))
+      if (!Number.isNaN(n)) {
+        out[k] = maskGroupLevel(Math.max(0, Math.min(PARTICIPATION_ALL, n)))
+      }
     }
     return out
   }
@@ -345,7 +355,6 @@ async function saveParticipationPolicy(type: ParticipationPolicyType, config: Pa
   try {
     await participationStore.setParticipation(
       participationTargetType.value,
-      participationScope.value,
       participationTargetId.value,
       type,
       toBackendConfig(config)
@@ -406,7 +415,7 @@ async function resetParticipation() {
       mode: 'groups',
       user_ids: [],
       group_ids: [],
-      participation_level: PARTICIPATION_ALL,
+      participation_level: maskGroupLevel(PARTICIPATION_ALL),
       user_levels: {},
       group_levels: {},
     }
@@ -423,14 +432,18 @@ async function resetParticipation() {
 // ============================================================
 // LOAD
 // ============================================================
+const loadedTarget = ref('')
+
 const loadAccessData = async () => {
   if (!participationTargetId.value) return
+  const key = `${participationTargetType.value}:${participationTargetId.value}`
   try {
-    if (!participationStore.participation) {
+    if (loadedTarget.value !== key || !participationStore.participation) {
       await participationStore.loadParticipation(
         participationTargetType.value,
         participationTargetId.value
       )
+      loadedTarget.value = key
     }
 
     localParticipationType.value = participationStore.participationType
@@ -509,9 +522,13 @@ const infoText = computed((): string => {
     case 'users':
       if (inquiryGroupStore.configuration.visibilityUsers?.length) {
         parts.push(
-          t('agora', 'Visible to {count} participants', {
-            count: inquiryGroupStore.configuration.visibilityUsers.length,
-          })
+          n(
+            'agora',
+            'Visible to {count} participant',
+            'Visible to {count} participants',
+            inquiryGroupStore.configuration.visibilityUsers.length,
+            { count: inquiryGroupStore.configuration.visibilityUsers.length }
+          )
         )
       } else {
         parts.push(t('agora', 'Visible to participants only'))
@@ -520,9 +537,13 @@ const infoText = computed((): string => {
     case 'groups':
       if (inquiryGroupStore.configuration.visibilityGroups?.length) {
         parts.push(
-          t('agora', 'Visible to {count} groups', {
-            count: inquiryGroupStore.configuration.visibilityGroups.length,
-          })
+          n(
+            'agora',
+            'Visible to {count} group',
+            'Visible to {count} groups',
+            inquiryGroupStore.configuration.visibilityGroups.length,
+            { count: inquiryGroupStore.configuration.visibilityGroups.length }
+          )
         )
       } else {
         parts.push(t('agora', 'Visible only to the owner'))
@@ -596,7 +617,7 @@ const infoText = computed((): string => {
 
     <!-- ============================================================
 				VISIBILITY
-				============================================================ -->
+	============================================================ -->
     <div class="access-section">
       <div class="section-header">
         <h3>{{ t('agora', 'Visibility') }}</h3>
@@ -639,9 +660,13 @@ const infoText = computed((): string => {
           </span>
           <span v-else class="hint">
             {{
-              t('agora', '{count} groups selected', {
-                count: inquiryGroupStore.configuration?.visibilityGroups?.length || 0,
-              })
+              n(
+                'agora',
+                '{count} group selected',
+                '{count} groups selected',
+                inquiryGroupStore.configuration?.visibilityGroups?.length || 0,
+                { count: inquiryGroupStore.configuration?.visibilityGroups?.length || 0 }
+              )
             }}
           </span>
         </div>
@@ -995,8 +1020,7 @@ const infoText = computed((): string => {
         {{ t('agora', 'Manage individual and public shares for this group') }}
       </p>
 
-      <SharesListUnsent class="shares unsent" />
-      <ShareList class="shares effective" />
+      <ShareListInquiryGroup class="shares effective" />
       <SharesListLocked class="shares" />
     </div>
 

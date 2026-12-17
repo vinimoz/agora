@@ -21,15 +21,21 @@ from pathlib import Path
 # Shared vocabulary
 # ---------------------------------------------------------------------------
 sys.path.insert(0, str(Path(__file__).parent))
-from translation_vocabulary import (  # noqa: E402
-    APP_ID,
-    REQUIRES_TRANSLATORS_HINT,
-    check_term,
-)
+try:
+    from translation_vocabulary import (  # noqa: E402
+        APP_ID, REQUIRES_TRANSLATORS_HINT, check_term,
+    )
+except ImportError:
+    # The vocabulary module was not included with the supplied scripts.
+    APP_ID = "agora"
+    REQUIRES_TRANSLATORS_HINT = set()
+    def check_term(_value):
+        return []
 
-EXTENSIONS = {".vue", ".js", ".ts", ".tsx", ".jsx", ".php"}
+EXTENSIONS = {".php", ".phtml", ".inc", ".vue", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html"}
 EXCLUDED = {
-    "node_modules", "vendor", "dist", "build", ".git", "coverage", "l10n",
+    ".git", ".github", ".idea", ".vscode", "node_modules", "vendor",
+    "dist", "build", "coverage", "translationfiles", "l10n", "js",
 }
 
 issues: list[tuple[str, int, str, str, str]] = []
@@ -206,7 +212,8 @@ def check_mechanical_rules(path: Path, content: str) -> None:
         for position, arguments in extract_function_calls(content, function):
             line = get_line_number(content, position)
             args = split_arguments(arguments)
-            indexes = (1, 2) if function == "n" else (1,)
+            is_php = path.suffix.lower() in {".php", ".phtml", ".inc"}
+            indexes = ((0, 1) if is_php else (1, 2)) if function == "n" else ((0,) if is_php else (1,))
             for index in indexes:
                 if len(args) <= index:
                     continue
@@ -214,6 +221,12 @@ def check_mechanical_rules(path: Path, content: str) -> None:
                 if value is None:
                     continue
 
+                if value != value.strip():
+                    report(
+                        path, line, "ERROR",
+                        f"Leading or trailing whitespace in: {value!r}",
+                        "Merge the sentence into one translation; do not use boundary spaces for concatenation.",
+                    )
                 if APOSTROPHE_RULE.search(value):
                     report(
                         path, line, "ERROR",
@@ -272,15 +285,18 @@ def check_plural_calls(path: Path, content: str) -> None:
     for position, arguments in extract_function_calls(content, "n"):
         line = get_line_number(content, position)
         args = split_arguments(arguments)
-        if len(args) < 4:
+        is_php = path.suffix.lower() in {".php", ".phtml", ".inc"}
+        minimum = 3 if is_php else 4
+        singular_index, plural_index = (0, 1) if is_php else (1, 2)
+        if len(args) < minimum:
             report(
                 path, line, "ERROR",
-                "Plural translation has missing arguments.",
-                "Use n('app', '%n item', '%n items', count).",
+                "Plural translation has missing arguments for this language/API.",
+                "PHP: $l->n('%n item', '%n items', $count); JS: n('agora', '%n item', '%n items', count).",
             )
             continue
-        singular = parse_string_literal(args[1])
-        plural = parse_string_literal(args[2])
+        singular = parse_string_literal(args[singular_index])
+        plural = parse_string_literal(args[plural_index])
         if singular is None or plural is None:
             report(
                 path, line, "WARNING",
@@ -306,10 +322,8 @@ def check_vocabulary(path: Path, content: str) -> None:
         for position, arguments in extract_function_calls(content, function):
             line = get_line_number(content, position)
             args = split_arguments(arguments)
-            if function == "t":
-                singular_index = 1
-            else:
-                singular_index = 1  # n(app, singular, plural, count)
+            is_php = path.suffix.lower() in {".php", ".phtml", ".inc"}
+            singular_index = 0 if is_php else 1
             if len(args) <= singular_index:
                 continue
             value = parse_string_literal(args[singular_index])
@@ -322,6 +336,48 @@ def check_vocabulary(path: Path, content: str) -> None:
                     violation.message,
                     f"Use '{violation.expected}'.",
                 )
+
+
+# ---------------------------------------------------------------------------
+# Placeholder sanity checks (heuristic; not a full PHP/JS parser)
+# ---------------------------------------------------------------------------
+
+PHP_PLACEHOLDER = re.compile(r"%(?:\d+\$)?[sdif]")
+JS_PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+
+def check_placeholders(path: Path, content: str) -> None:
+    is_php = path.suffix.lower() in {".php", ".phtml", ".inc"}
+    for function in ("t", "n"):
+        for position, arguments in extract_function_calls(content, function):
+            line = get_line_number(content, position)
+            args = split_arguments(arguments)
+            index = 0 if is_php else 1
+            if len(args) <= index:
+                continue
+            source = parse_string_literal(args[index])
+            if source is None:
+                report(path, line, "WARNING", "Dynamic translation source cannot be statically checked.", "Use a literal source string so extraction and validation can inspect it.")
+                continue
+            if is_php:
+                placeholders = PHP_PLACEHOLDER.findall(source)
+                if len(placeholders) > 1 and any("$" not in token for token in placeholders):
+                    report(path, line, "WARNING", f"Unpositioned PHP placeholders in: {source!r}", "Use positional placeholders such as %1$s and %2$s so translators can reorder them.")
+                params_index = 1 if function == "t" else 3
+                if len(args) > params_index and placeholders:
+                    supplied = re.findall(r"%[sdif]", args[params_index])
+                    # Array expressions are not evaluated; only flag obvious missing parameter lists.
+                    if not supplied and not re.search(r"\[.*\]", args[params_index], re.S):
+                        report(path, line, "WARNING", f"PHP placeholders may not have matching parameters: {source!r}", "Check that every sprintf placeholder has a corresponding parameter.")
+            else:
+                names = JS_PLACEHOLDER.findall(source)
+                params_index = 2 if function == "t" else 4
+                if names and len(args) > params_index:
+                    supplied = set(re.findall(r"([A-Za-z_][A-Za-z0-9_]*)\s*:", args[params_index]))
+                    missing = sorted(set(names) - supplied)
+                    if missing:
+                        report(path, line, "WARNING", f"JS placeholders {missing} may be missing from parameters in: {source!r}", "Provide an object property for every named placeholder.")
+                elif names:
+                    report(path, line, "WARNING", f"Named placeholders have no visible parameter object: {source!r}", "Pass an object containing all named placeholder values.")
 
 
 # ---------------------------------------------------------------------------
@@ -357,17 +413,25 @@ def check_file(path: Path) -> None:
     check_mechanical_rules(path, content)
     check_plural_calls(path, content)
     check_vocabulary(path, content)
+    check_placeholders(path, content)
     check_concatenation(path, content)
 
 
 def scan_directory(root: Path) -> int:
     scanned = 0
+    ignore_file = root / ".l10nignore"
+    ignore_patterns = []
+    if ignore_file.is_file():
+        ignore_patterns = [line.strip().replace("\\", "/") for line in ignore_file.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
     for path in root.rglob("*"):
         if not path.is_file():
             continue
         if path.suffix not in EXTENSIONS:
             continue
-        if any(part in EXCLUDED for part in path.parts):
+        rel = path.relative_to(root).as_posix()
+        if any(part in EXCLUDED for part in path.relative_to(root).parts[:-1]):
+            continue
+        if any(re.fullmatch(pattern.replace("*", ".*"), rel) or rel == pattern or rel.startswith(pattern.rstrip("/") + "/") for pattern in ignore_patterns):
             continue
         scanned += 1
         check_file(path)

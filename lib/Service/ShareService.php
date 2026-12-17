@@ -47,6 +47,8 @@ use OCP\DB\Exception;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
+use OCA\Agora\Db\ParticipationLevel;
+
 
 class ShareService
 {
@@ -94,12 +96,12 @@ class ShareService
                 $inquiry = $this->inquiryMapper->get($inquiryOrInquiryGroupId, withRoles: true);
                 $inquiry->request(Inquiry::PERMISSION_INQUIRY_EDIT);
                 $this->shares = $this->shareMapper->findByInquiry($inquiryOrInquiryGroupId, $inquiry->getInquiryGroups());
-            } else {
-                $this->inquiryGroupMapper->find($inquiryOrInquiryGroupId);
-                $this->shares = $this->shareMapper->findByInquiryGroup($inquiryOrInquiryGroupId);
+	    } else {
+		        $group = $this->inquiryGroupMapper->find($inquiryOrInquiryGroupId);
+    $group->request(InquiryGroup::PERMISSION_VIEW); // or PERMISSION_EDIT, per your model
+			$this->shares = $this->shareMapper->findByInquiryGroup($inquiryOrInquiryGroupId);
+
             }
-        } catch (ForbiddenException $e) {
-            return [];
         } catch (DoesNotExistException $e) {
             return [];
         }
@@ -192,10 +194,11 @@ class ShareService
     /**
      * Change share type
      */
-    public function setType(string $token, string $type): Share
+        public function setType(string $token, string $type): Share
     {
         $this->share = $this->shareMapper->findByToken($token);
-        $this->inquiryMapper->get($this->share->getInquiryId(), withRoles: true)->request(Inquiry::PERMISSION_INQUIRY_EDIT);
+	$this->requestShareEditPermission($this->share);
+
 
         // ATM only type user can transform to type admin and vice versa
         if (
@@ -210,6 +213,19 @@ class ShareService
         return $this->share;
     }
 
+    private function requestShareEditPermission(Share $share): void
+    {
+	    if ($share->getInquiryId()) {
+		    $this->inquiryMapper->get($share->getInquiryId(), withRoles: true)
+			  ->request(Inquiry::PERMISSION_INQUIRY_EDIT);
+	    } elseif ($share->getGroupId()) {
+		    $this->inquiryGroupMapper->find($share->getGroupId())
+			       ->request(InquiryGroup::PERMISSION_EDIT);
+	    } else {
+		    throw new NotFoundException('Share has neither inquiry nor group id');
+	    }
+    }
+
     /**
      * Change participation level
      */
@@ -217,8 +233,12 @@ class ShareService
     {
 	    try {
 		    $this->share = $this->shareMapper->findByToken($token);
-		    $this->inquiryMapper->get($this->share->getInquiryId(), withRoles: true)->request(Inquiry::PERMISSION_INQUIRY_EDIT);
+		    $this->requestShareEditPermission($this->share);
+		    if ($this->share->getGroupId()) {
+			    $value = ParticipationLevel::maskForGroup($value);
+		    }
 		    $this->share->setParticipationLevel($value);
+
 		    $this->share = $this->shareMapper->update($this->share);
 	    } catch (ShareNotFoundException|DoesNotExistException $e) {
 		    throw new NotFoundException('Token ' . $token . ' does not exist');
@@ -238,7 +258,7 @@ class ShareService
     {
 	    try {
 		    $this->share = $this->shareMapper->findByToken($token);
-		    $this->inquiryMapper->get($this->share->getInquiryId(), withRoles: true)->request(Inquiry::PERMISSION_INQUIRY_EDIT);
+		    $this->requestShareEditPermission($this->share);
 		    $this->share->setPublicInquiryEmail($value);
 		    $this->share = $this->shareMapper->update($this->share);
 	    } catch (ShareNotFoundException $e) {
@@ -298,12 +318,13 @@ class ShareService
      *
      * @return Share
      */
-    public function setLabel(string $label, string $token): Share
+        public function setLabel(string $label, string $token): Share
     {
 	    $this->share = $this->shareMapper->findByToken($token);
 
 	    if ($this->share->getType() === Share::TYPE_PUBLIC) {
-		    $this->inquiryMapper->get($this->share->getInquiryId(), withRoles: true)->request(Inquiry::PERMISSION_INQUIRY_EDIT);
+		    $this->requestShareEditPermission($this->share);
+
 		    $this->share->setLabel($label);
 
 		    // overwrite any possible displayName
@@ -497,9 +518,9 @@ class ShareService
      * @param Share $share Share to lock/unlock
      * @param bool $unlock Set true, if share is to be unlocked
      */
-    private function lock(Share $share, bool $unlock = false): Share
+        private function lock(Share $share, bool $unlock = false): Share
     {
-	    $this->inquiryMapper->get($share->getInquiryId(), withRoles: true)->request(Inquiry::PERMISSION_INQUIRY_EDIT);
+	    $this->requestShareEditPermission($share);
 
 	    $share->setLocked($unlock ? 0 : time());
 	    $this->shareMapper->update($share);
@@ -574,18 +595,22 @@ class ShareService
      * @param Share $share
      * @param SentResult $sentResult to collect results
      */
-    public function sendInvitation(Share $share, ?SentResult &$sentResult = null): ?SentResult
+        public function sendInvitation(Share $share, ?SentResult &$sentResult = null): ?SentResult
     {
-	    if (in_array($share->getType(), [Share::TYPE_USER, Share::TYPE_ADMIN], true)) {
-		    $this->notificationService->sendInvitation($share->getInquiryId(), $share->getUserId());
-	    } elseif ($share->getType() === Share::TYPE_GROUP) {
-		    foreach ($this->userMapper->getUserFromShare($share)->getMembers() as $member) {
-			    $this->notificationService->sendInvitation($share->getInquiryId(), $member->getId());
+	    // Notifications are inquiry-scoped. Group shares have no inquiry id,
+	    // so skip the notification path and only send the mail (if any).
+	    if ($share->getInquiryId()) {
+		    if (in_array($share->getType(), [Share::TYPE_USER, Share::TYPE_ADMIN], true)) {
+			    $this->notificationService->sendInvitation($share->getInquiryId(), $share->getUserId());
+		    } elseif ($share->getType() === Share::TYPE_GROUP) {
+			    foreach ($this->userMapper->getUserFromShare($share)->getMembers() as $member) {
+				    $this->notificationService->sendInvitation($share->getInquiryId(), $member->getId());
+			    }
 		    }
 	    }
 
 	    return $this->mailService->sendInvitation($share, $sentResult);
-    }
+	}
 
     private function generatePublicUserId(string $prefix = 'ex_'): string
     {
@@ -650,6 +675,8 @@ class ShareService
 			    $shareUser = $this->userMapper->getUserObject($type, $userId, $displayName, $emailAddress);
 			    $preventInvitation = false;
 	    } else {
+		    $group = $this->inquiryGroupMapper->find($inquiryOrInquiryGroupId);
+		    $group->request(InquiryGroup::PERMISSION_EDIT);
 		    $shareUser = $this->userMapper->getUserFromUserBase($userId);
 		    $preventInvitation = true;
 	    }
@@ -794,7 +821,10 @@ class ShareService
 		    // UniqueConstraintViolationException
 		    // since the exception is from private namespace, we check the type string
 		    if (get_class($e) === 'OC\DB\Exceptions\DbalException' && $e->getReason() === Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-			    $share = $this->shareMapper->findByInquiryAndUser($inquiryOrInquiryGroupId, $this->share->getUserId(), true);
+			    $share = $purpose === 'inquiry'
+				    ? $this->shareMapper->findByInquiryAndUser($inquiryOrInquiryGroupId, $this->share->getUserId(), true)
+				    : $this->shareMapper->findByInquiryGroupAndUser($inquiryOrInquiryGroupId, $this->share->getUserId(), true);
+
 			    if ($share->getDeleted()) {
 				    // Deleted share exist, restore deleted share and generate new token
 				    $share->setDeleted(0);

@@ -136,11 +136,8 @@
       <div v-if="!hasDetailedResults" class="no-results-message">
         <p>{{ t('agora', 'No detailed results available yet.') }}</p>
         <p v-if="totalParticipants > 0" class="total-participants">
-          {{
-            t('agora', 'Total participants: {count}', {
-              count: totalParticipants,
-            })
-          }}
+          n( 'agora', 'Total participants: {count}', 'Total participants: {count}', count, { count }
+          )
         </p>
       </div>
 
@@ -450,7 +447,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { showSuccess, showError } from '@nextcloud/dialogs'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import NcPopover from '@nextcloud/vue/components/NcPopover'
 import { useSupportsStore } from '../../../stores/supports'
 import { useOptionsStore } from '../../../stores/options'

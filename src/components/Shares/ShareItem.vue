@@ -9,7 +9,7 @@ import { t } from '@nextcloud/l10n'
 import { ThumbIcon } from '../AppIcons'
 import UserItem from '../User/UserItem.vue'
 
-import { Share } from '../../stores/shares.ts'
+import { Share } from '../../Types/share.types.ts'
 import ShareMenu from './ShareMenu.vue'
 
 const emit = defineEmits(['showQrCode'])
@@ -38,16 +38,13 @@ const userItemProps = computed(() => ({
 }))
 
 const participationLabel = computed(() => {
-  switch (share.participationLevel) {
-    case 1:
-      return t('agora', 'Vote')
-    case 2:
-      return t('agora', 'Comment')
-    case 3:
-      return t('agora', 'Vote + Comment')
-    default:
-      return t('agora', 'Read only')
-  }
+  const level = share.participationLevel
+  const parts: string[] = []
+  if (level & 1) parts.push(t('agora', 'Vote'))
+  if (level & 2) parts.push(t('agora', 'Comment'))
+  if (level & 4) parts.push(t('agora', 'Add option'))
+  if (level & 8) parts.push(t('agora', 'Create'))
+  return parts.length ? parts.join(' + ') : t('agora', 'Read only')
 })
 
 onMounted(() => {

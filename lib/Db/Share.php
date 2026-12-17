@@ -293,6 +293,12 @@ class Share extends EntityWithUser implements JsonSerializable
 
 	public function getURL(): string
 	{
+		if (!$this->getInquiryId() && $this->getGroupId()) {
+			return $this->urlGenerator->linkToRouteAbsolute(
+				AppConstants::APP_ID . '.page.inquiryGroup',
+				['id' => $this->getGroupId()]
+			);
+		}
 		if (!$this->getInquiryId()) {
 			return '';
 		}

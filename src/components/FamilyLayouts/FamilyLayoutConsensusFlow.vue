@@ -307,7 +307,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 
 import { InquiryOptionIcons } from '../../utils/icons.ts'
@@ -577,25 +577,18 @@ const consensusHealth = computed(() => {
     }
   }
 
-  if (hasBlocked) {
-    return {
-      class: 'blocked',
-      icon: InquiryOptionIcons.AlertCircle,
-      label: t('agora', 'Blocked'),
-      description: t('agora', 'Consensus blocked by {count} unresolved objections', {
-        count: blockedCount.value,
-      }),
-    }
-  }
-
   if (hasActiveDiscussions) {
     return {
       class: 'progressing',
       icon: InquiryOptionIcons.MessageSquare,
       label: t('agora', 'Progressing'),
-      description: t('agora', 'Consensus progressing with {count} active discussions', {
-        count: activeDiscussions.value.length,
-      }),
+      description: n(
+        'agora',
+        'Consensus progressing with {count} active discussion',
+        'Consensus progressing with {count} active discussions',
+        activeDiscussions.value.length,
+        { count: activeDiscussions.value.length }
+      ),
     }
   }
 

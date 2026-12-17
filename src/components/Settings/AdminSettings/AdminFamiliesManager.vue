@@ -112,11 +112,15 @@ const deleteFamily = async (family) => {
   if (family.typesCount > 0 || family.groupTypesCount > 0) {
     const parts = []
     if (family.typesCount > 0) {
-      parts.push(t('agora', '{count} inquiry type(s)', { count: family.typesCount }))
+      parts.push(
+        n('agora', '{count} inquiry type', '{count} inquiry types', family.typesCount, {
+          count: family.typesCount,
+        })
+      )
     }
     if (family.groupTypesCount > 0) {
       parts.push(
-        t('agora', '{count} inquiry group(s)', {
+        n('agora', '{count} inquiry group', '{count} inquiry groups', family.groupTypesCount, {
           count: family.groupTypesCount,
         })
       )

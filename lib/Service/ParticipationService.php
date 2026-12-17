@@ -83,11 +83,18 @@ class ParticipationService
 		$groupIds = $policyConfig['group_ids'] ?? [];
 		// unset($policyConfig['user_ids'], $policyConfig['group_ids']);
 
-		// ──  normalize participation_level ──────────────
+				// ──  normalize participation_level ──────────────
 		if ($policyType !== Participation::POLICY_NONE) {
-			$level = (int) ($policyConfig['participation_level'] ?? 15);
+			$defaultLevel = $targetType === Participation::TARGET_INQUIRY_GROUP
+				? ParticipationLevel::GROUP_MASK
+				: ParticipationLevel::ALL;
+			$level = (int) ($policyConfig['participation_level'] ?? $defaultLevel);
 			if (!ParticipationLevel::isValid($level)) {
 				throw new Exception('participation_level must be a valid bitmask (0-15)');
+			}
+			// Group target: strip inquiry-only bits (comment, option).
+			if ($targetType === Participation::TARGET_INQUIRY_GROUP) {
+				$level = ParticipationLevel::maskForGroup($level);
 			}
 			$policyConfig['participation_level'] = $level;
 		}
@@ -138,7 +145,10 @@ class ParticipationService
 		// ============ PERSIST RELATIONS ============
 		$defaultLevel = $policyType === Participation::POLICY_NONE
 			? 0
-			: (int) ($policyConfig['participation_level'] ?? 15);
+			: (int) ($policyConfig['participation_level'] ?? ParticipationLevel::ALL);
+		if ($targetType === Participation::TARGET_INQUIRY_GROUP) {
+			$defaultLevel = ParticipationLevel::maskForGroup($defaultLevel);
+		}
 
 		if ($policyType === Participation::POLICY_USERS && !empty($userIds)) {
 			$levels = $policyConfig['user_levels'] ?? [];
@@ -148,8 +158,12 @@ class ParticipationService
 				if (!ParticipationLevel::isValid($lv)) {
 					throw new Exception("Invalid participation level for user $uid: $lv");
 				}
+				if ($targetType === Participation::TARGET_INQUIRY_GROUP) {
+					$lv = ParticipationLevel::maskForGroup($lv);
+				}
 				$userLevels[(string)$uid] = $lv;
 			}
+
 			$this->participationMapper->setUsersForParticipation(
 				$targetId, $targetType, $userIds, $userLevels,
 			);
@@ -191,7 +205,6 @@ class ParticipationService
 			return false;
 		}
 
-		$this->participationMapper->delete($participation);
 
 		// Orphaned participation relations would otherwise keep granting access
 		// through the resolver's "no policy → consult relations" fallback.
@@ -216,6 +229,16 @@ class ParticipationService
 		);
 	}
 
+		/**
+	 * Can the user perform $action on the target, taking the share's
+	 * participationLevel into account.
+	 *
+	 * NOTE: $shareLevel is only consulted for targetType === 'inquiry'.
+	 * For 'inquiry_group' the resolver ignores it (design decision 4b-a:
+	 * group shares do not grant participation — the group policy is the
+	 * single source of truth). Callers may still pass a level; it is
+	 * simply not used for group targets.
+	 */
 	public function canParticipateForShare(
 		?string $userId,
 		string $targetType,
@@ -231,6 +254,7 @@ class ParticipationService
 			$shareLevel,
 		);
 	}
+
 	/**
 	 * Single source of truth: delegate to ParticipationResolver.
 	 *

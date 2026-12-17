@@ -30,6 +30,9 @@ final class ParticipationLevel
 
 	public const ALL = 15;
 
+	public const GROUP_MASK = self::VOTE | self::CREATE; 
+
+
 	public const MASK =
 		self::VOTE
 		| self::COMMENT
@@ -68,5 +71,9 @@ final class ParticipationLevel
 		if ($level & self::OPTION)  $labels[] = 'add_option';
 		if ($level & self::CREATE)  $labels[] = 'create';
 		return $labels;
+	}
+	public static function maskForGroup(int $level): int
+	{
+		return $level & self::GROUP_MASK;
 	}
 }

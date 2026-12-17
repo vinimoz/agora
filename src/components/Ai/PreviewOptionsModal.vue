@@ -80,7 +80,11 @@
         </NcButton>
         <NcButton type="primary" :disabled="selectedCount === 0 || loading" @click="handleImport">
           <Plus :size="16" />
-          {{ t('agora', 'Create {count} options', { count: selectedCount }) }}
+          {{
+            n('agora', 'Create {count} option', 'Create {count} options', selectedCount, {
+              count: selectedCount,
+            })
+          }}
         </NcButton>
       </div>
     </div>
@@ -89,7 +93,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import NcModal from '@nextcloud/vue/components/NcModal'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'

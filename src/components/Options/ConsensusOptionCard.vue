@@ -272,13 +272,21 @@
       </div>
       <div class="quorum-info">
         <span class="quorum-text">
-          {{ option.status.countSupports }} {{ t('agora', 'supports') }}
+          {{
+            n('agora', '{count} support', '{count} supports', option.status.countSupports || 0, {
+              count: option.status.countSupports || 0,
+            })
+          }}
         </span>
         <span v-if="quorumNeeded" class="quorum-required">
           {{
-            t('agora', 'need {count} more', {
-              count: Math.max(0, quorumNeeded - (option.status.countSupports || 0)),
-            })
+            n(
+              'agora',
+              'need {count} more',
+              'need {count} more',
+              Math.max(0, quorumNeeded - (option.status.countSupports || 0)),
+              { count: Math.max(0, quorumNeeded - (option.status.countSupports || 0)) }
+            )
           }}
         </span>
       </div>
@@ -312,7 +320,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'

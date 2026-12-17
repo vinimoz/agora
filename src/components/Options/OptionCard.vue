@@ -305,9 +305,15 @@
             {{ t('agora', 'Delete') }}
             <template v-if="hasChildren" #subtitle>
               {{
-                t('agora', 'Will also delete {count} children', {
-                  count: childrenCount,
-                })
+                n(
+                  'agora',
+                  'Will also delete {count} child',
+                  'Will also delete {count} children',
+                  childrenCount,
+                  {
+                    count: childrenCount,
+                  }
+                )
               }}
             </template>
           </NcActionButton>
@@ -345,7 +351,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'

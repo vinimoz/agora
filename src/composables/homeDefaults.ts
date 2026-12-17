@@ -44,12 +44,11 @@ const municipalityDefaults: HomeConfig = {
 
   hero: {
     entityName: t('agora', 'Take back your authority'),
-    tagline: t('agora', "Together, let's build tomorrow"),
+    tagline: t('agora', "Let's build tomorrow"),
     title: t('agora', 'Welcome to Agora'),
-    subtitle: t('agora', 'Your civic space for a more direct and participatory democracy'),
+    subtitle: t('agora', 'Your civic space'),
     backgroundUrl: heroImg,
     showWeather: false,
-    // weather: removed — place-specific data does not belong in the seed
     actions: [
       {
         key: 'participate',
@@ -118,7 +117,6 @@ const municipalityDefaults: HomeConfig = {
   },
 }
 
-// Resolver — unchanged
 export const HOME_TEMPLATES: Record<OrganizationType, HomeConfig> = {
   municipality: municipalityDefaults,
 }

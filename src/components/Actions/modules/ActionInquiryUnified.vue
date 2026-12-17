@@ -383,7 +383,7 @@ const onInquiryDeleted = () => {
     >
       <header class="section-header">
         <component :is="InquiryGeneralIcons.Tools" :size="16" />
-        <span class="section-title">{{ t('agora', 'Inquiry') }}</span>
+        <span class="section-title">{{ t('agora', 'Item') }}</span>
       </header>
 
       <NcActions class="actions-list" :force-menu="true" :inline="0" menu-name="Inquiry">

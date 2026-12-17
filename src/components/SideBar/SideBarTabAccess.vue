@@ -4,7 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
@@ -553,9 +553,15 @@ const executeLottery = async () => {
     const result = await participationStore.runLottery(targetType.value, targetId.value)
     await loadLotteryStatus()
     showSuccess(
-      t('agora', 'Lottery completed successfully! {count} users selected.', {
-        count: result.selection_count,
-      })
+      n(
+        'agora',
+        'Lottery completed successfully! {count} user selected.',
+        'Lottery completed successfully! {count} users selected.',
+        result.selection_count,
+        {
+          count: result.selection_count,
+        }
+      )
     )
   } catch (error: any) {
     showError(t('agora', 'Failed to run lottery: {error}', { error: error.message }))
@@ -754,9 +760,15 @@ const resetParticipation = async () => {
           </span>
           <span v-else class="hint">
             {{
-              t('agora', '{count} groups selected', {
-                count: visibilityGroups.length,
-              })
+              n(
+                'agora',
+                '{count} group selected',
+                '{count} groups selected',
+                visibilityGroups.length,
+                {
+                  count: visibilityGroups.length,
+                }
+              )
             }}
           </span>
         </div>
@@ -764,8 +776,8 @@ const resetParticipation = async () => {
     </div>
 
     <!-- ============================================================
-         PARTICIPATION SECTION
-         ============================================================ -->
+				PARTICIPATION SECTION
+				============================================================ -->
     <div class="participation-section">
       <div class="section-header">
         <h3>{{ t('agora', 'Participation') }}</h3>
@@ -807,9 +819,15 @@ const resetParticipation = async () => {
           </span>
           <span v-else class="hint">
             {{
-              t('agora', '{count} users selected', {
-                count: participationConfig.user_ids.length,
-              })
+              n(
+                'agora',
+                '{count} user selected',
+                '{count} users selected',
+                participationConfig.user_ids.length,
+                {
+                  count: participationConfig.user_ids.length,
+                }
+              )
             }}
           </span>
         </div>
@@ -832,9 +850,15 @@ const resetParticipation = async () => {
           </span>
           <span v-else class="hint">
             {{
-              t('agora', '{count} groups selected', {
-                count: participationConfig.group_ids.length,
-              })
+              n(
+                'agora',
+                '{count} group selected',
+                '{count} groups selected',
+                participationConfig.group_ids.length,
+                {
+                  count: participationConfig.user_ids.length,
+                }
+              )
             }}
           </span>
         </div>
@@ -984,9 +1008,15 @@ const resetParticipation = async () => {
           </span>
           <span v-else class="hint">
             {{
-              t('agora', '{count} groups selected as source', {
-                count: participationConfig.source_groups.length,
-              })
+              n(
+                'agora',
+                '{count} group selected as source',
+                '{count} groups selected as source',
+                participationConfig.source_groups.length,
+                {
+                  count: participationConfig.source_groups.length,
+                }
+              )
             }}
           </span>
         </div>
@@ -1010,9 +1040,8 @@ const resetParticipation = async () => {
           <!-- Loading state -->
           <div v-if="isLoadingLotteryStatus" class="status-loading">
             <span class="spinner" />
-            {{ t('agora', 'Loading lottery status...') }}
+            {{ t('agora', 'Loading lottery status…') }}
           </div>
-
           <!-- Normal state -->
           <div v-else-if="lotteryStatus" class="status-display">
             <div class="status-info">
@@ -1025,7 +1054,7 @@ const resetParticipation = async () => {
               </span>
               <span v-if="lotteryStatus.pool_size" class="pool-size">
                 {{
-                  t('agora', 'Pool: {count} users', {
+                  n('agora', 'Pool: {count} user', 'Pool: {count} users', lotteryStatus.pool_size, {
                     count: lotteryStatus.pool_size,
                   })
                 }}
@@ -1072,7 +1101,7 @@ const resetParticipation = async () => {
 
               <div v-if="lotteryStatus.status === 'running'" class="running-info">
                 <span class="spinner" />
-                {{ t('agora', 'Lottery in progress...') }}
+                {{ t('agora', 'Lottery in progress…') }}
               </div>
 
               <div v-if="lotteryStatus.is_validated" class="validated-info">
@@ -1116,9 +1145,13 @@ const resetParticipation = async () => {
               <div v-if="showPoolInfo" class="pool-details">
                 <p>
                   {{
-                    t('agora', 'Available users: {count}', {
-                      count: poolInfo?.length || 0,
-                    })
+                    n(
+                      'agora',
+                      'Available user: {count}',
+                      'Available users: {count}',
+                      poolInfo?.length || 0,
+                      { count: poolInfo?.length || 0 }
+                    )
                   }}
                 </p>
                 <p>
@@ -1147,11 +1180,17 @@ const resetParticipation = async () => {
               <span
                 >{{ t('agora', 'Status:') }} {{ getStatusLabel(lotteryStatus.run.status) }}</span
               >
-              <span
-                >{{ t('agora', 'Selected:') }}
-                {{ lotteryStatus.run.selection_count || 0 }}
-                {{ t('agora', 'users') }}</span
-              >
+              <span>
+                {{
+                  n(
+                    'agora',
+                    'Selected: {count} user',
+                    'Selected: {count} users',
+                    lotteryStatus.run.selection_count || 0,
+                    { count: lotteryStatus.run.selection_count || 0 }
+                  )
+                }}
+              </span>
             </div>
             <div class="results-grid">
               <div
@@ -1247,7 +1286,7 @@ const resetParticipation = async () => {
 
     <!-- ============================================================
 					ACCESS SECTION
-		============================================================ -->
+					============================================================ -->
     <div class="participation-section shares-section">
       <div class="section-header">
         <h3>{{ t('agora', 'Access') }}</h3>
@@ -1266,7 +1305,7 @@ const resetParticipation = async () => {
 
     <!-- ============================================================
 						LOTTERY CONFIRMATION DIALOG
-    ============================================================ -->
+						============================================================ -->
     <NcDialog
       v-if="showLotteryConfirm"
       :name="t('agora', 'Run lottery?')"
@@ -1288,7 +1327,7 @@ const resetParticipation = async () => {
 <style lang="scss" scoped>
 /* ============================================================
    SHELL
-   ============================================================ */
+	   ============================================================ */
 .sidebar-participation {
   display: flex;
   flex-direction: column;
@@ -1310,8 +1349,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-   SECTIONS (white cards)
-   ============================================================ */
+								       SECTIONS (white cards)
+								       ============================================================ */
 .participation-section {
   background: var(--color-main-background);
   border: 1px solid var(--color-border);
@@ -1354,8 +1393,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-   CONFIG PANELS (inset)
-   ============================================================ */
+								       CONFIG PANELS (inset)
+								       ============================================================ */
 .config-panel {
   margin-top: 12px;
   padding: 12px;
@@ -1414,8 +1453,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-   PARTICIPATION LEVEL (bitmask) — single global panel
-   ============================================================ */
+								       PARTICIPATION LEVEL (bitmask) — single global panel
+									       ============================================================ */
 .participation-level-panel {
   .level-header {
     display: flex;
@@ -1560,8 +1599,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-   LOTTERY STATUS / ACTIONS / RESULTS
-   ============================================================ */
+								       LOTTERY STATUS / ACTIONS / RESULTS
+									       ============================================================ */
 .lottery-status {
   margin-top: 14px;
   padding-top: 14px;
@@ -1768,8 +1807,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-   LOCKED / RESULTS
-   ============================================================ */
+								       LOCKED / RESULTS
+									       ============================================================ */
 .locked-notification {
   display: flex;
   align-items: center;
@@ -1881,8 +1920,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-   SPINNER
-   ============================================================ */
+								       SPINNER
+									       ============================================================ */
 .spinner {
   display: inline-block;
   width: 14px;

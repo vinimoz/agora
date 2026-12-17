@@ -74,7 +74,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import { InquiryGeneralIcons as Icons } from '../../../utils/icons'
 import type { Inquiry } from '../../../Types'
 const props = withDefaults(
@@ -161,7 +161,8 @@ function getProgress(inquiry: Inquiry): number {
 }
 
 function getProgressLabel(inquiry: Inquiry): string {
-  return t('agora', '{n} votes', { n: inquiry.status?.countSupports || 0 })
+  const count = inquiry.status?.countSupports || 0
+  return n('agora', '{n} vote', '{n} votes', count, { n: count })
 }
 </script>
 

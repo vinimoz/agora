@@ -19,12 +19,13 @@ use OCA\Agora\Db\UserRelationMapper;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCA\Agora\Db\InquiryMapper;
-
+use OCA\Agora\Db\InquiryGroupMapper;
+use OCA\Agora\Db\ParticipationLevel;
 
 class ParticipationResolver
 {
 
-	public function __construct(
+		public function __construct(
 		private UserRelationMapper  $userRelations,
 		private GroupRelationMapper $groupRelations,
 		private ShareMapper         $shares,
@@ -33,20 +34,32 @@ class ParticipationResolver
 		private IGroupManager       $groupManager,
 		private IUserManager        $userManager,
 		private InquiryMapper       $inquiryMapper,
+		private InquiryGroupMapper  $inquiryGroupMapper,
 	) {}
 
-	private function isTargetOwner(string $targetType, int $targetId, string $userId): bool
+
+		private function isTargetOwner(string $targetType, int $targetId, string $userId): bool
 	{
-		if ($targetType !== \OCA\Agora\Db\UserRelation::TARGET_INQUIRY) {
-			return false;
+		if ($targetType === Participation::TARGET_INQUIRY_GROUP) {
+			try {
+				$group = $this->inquiryGroupMapper->find($targetId);
+				return $group->getOwner() === $userId;
+			} catch (\Throwable $e) {
+				return false;
+			}
 		}
-		try {
-			$inquiry = $this->inquiryMapper->get($targetId, true, false);
-			return $inquiry->getOwner() === $userId;
-		} catch (\Throwable $e) {
-			return false;
+
+		if ($targetType === UserRelation::TARGET_INQUIRY) {
+			try {
+				$inquiry = $this->inquiryMapper->get($targetId, true, false);
+				return $inquiry->getOwner() === $userId;
+			} catch (\Throwable $e) {
+				return false;
+			}
 		}
-	}
+
+		return false;
+		}
 
 	/**
 	 * Effective bitmask for a user on a target. OR-combined so the most
@@ -78,7 +91,7 @@ class ParticipationResolver
 		$level = 0;
 
 		if ($policy !== null) {
-			$level |= $this->resolvePolicyLevel($policy, $userId);
+			$level |= $this->resolvePolicyLevel($policy, $userId,$targetType);
 		}
 
 		$usesRelations = in_array($policyType, [
@@ -87,7 +100,7 @@ class ParticipationResolver
 		], true);
 
 		if ($policy === null) {
- 		   $usesRelations = true;
+			$usesRelations = true;
 		}
 
 		if ($usesRelations) {
@@ -116,7 +129,15 @@ class ParticipationResolver
 			}
 		}
 
-		// Direct share grant.
+
+		// Direct share grant — inquiry target only.
+		//
+		// Design decision (4b-a): group shares do NOT grant participation.
+		// The group Participation policy is the single source of truth for
+		// who can vote / create in a group. Share.participationLevel on a
+		// group share is therefore dead data and is intentionally ignored
+		// here. If that ever changes, add a group branch that calls
+		// ShareMapper::findByInquiryGroupAndUser() and ORs the level.
 		if ($targetType === UserRelation::TARGET_INQUIRY) {
 			if ($shareLevel !== null) {
 				$level |= $shareLevel;
@@ -126,6 +147,13 @@ class ParticipationResolver
 					$level |= $share->getParticipationLevel();
 				}
 			}
+		}
+
+		// Group target: mask to VOTE | CREATE so hidden inquiry bits
+		// (comment, option) never leak out of the resolver, even if a
+		// legacy policy or relation row stored 15.
+		if ($targetType === Participation::TARGET_INQUIRY_GROUP) {
+			return ParticipationLevel::maskForGroup($level);
 		}
 
 		return $level;
@@ -138,19 +166,26 @@ class ParticipationResolver
 	 *              *accepted* winner, else 0
 	 *   groups / users / none → 0 (relation rows carry the level)
 	 */
-	private function resolvePolicyLevel(Participation $policy, string $userId): int
+	private function resolvePolicyLevel(Participation $policy, string $userId, string $targetType): int
 	{
 		$config = $policy->getPolicyConfig() ?? [];
 
 		switch ($policy->getPolicyType()) {
 		case Participation::POLICY_EVERYONE:
-			return (int) ($config['participation_level'] ?? 15);
+			$default = $targetType === Participation::TARGET_INQUIRY_GROUP
+				? ParticipationLevel::GROUP_MASK
+				: ParticipationLevel::ALL;
+			return (int) ($config['participation_level'] ?? $default);
 
 		case Participation::POLICY_LOTTERY:
 			if ($userId === '') {
 				return 0;
 			}
-			$level = (int) ($config['participation_level'] ?? 15);
+			$default = $targetType === Participation::TARGET_INQUIRY_GROUP
+				? ParticipationLevel::GROUP_MASK
+				: ParticipationLevel::ALL;
+			$level = (int) ($config['participation_level'] ?? $default);
+
 			$selection = $this->lotterySelectionMapper->findByUserAndParticipation(
 				$userId,
 				$policy->getId(),

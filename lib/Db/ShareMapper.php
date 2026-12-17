@@ -78,6 +78,31 @@ public function findByInquiryAndUserSimple(int $inquiryId, string $userId): ?Sha
 }
 
     /**
+     * @throws ShareNotFoundException if not found
+     */
+    public function findByInquiryGroupAndUser(int $inquiryGroupId, string $userId, bool $findDeleted = false): Share
+    {
+        $qb = $this->db->getQueryBuilder();
+
+        $qb->select(self::TABLE . '.*')
+            ->from($this->getTableName(), self::TABLE)
+            ->groupBy(self::TABLE . '.id')
+            ->where($qb->expr()->eq(self::TABLE . '.group_id', $qb->createNamedParameter($inquiryGroupId, IQueryBuilder::PARAM_INT)))
+            ->andWhere($qb->expr()->eq(self::TABLE . '.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+            ->andWhere($qb->expr()->isNotNull(self::TABLE . '.id'));
+
+        if (!$findDeleted) {
+            $qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+        }
+
+        try {
+            return $this->findEntity($qb);
+        } catch (DoesNotExistException $e) {
+            throw new ShareNotFoundException('Share not found by userId and inquiryGroupId');
+        }
+    }
+
+    /**
      * @throws       \OCP\AppFramework\Db\DoesNotExistException if not found
      * @return       Share[]
      * @psalm-return array<array-key, Share>
@@ -94,6 +119,8 @@ public function findByInquiryAndUserSimple(int $inquiryId, string $userId): ?Sha
         if (!$getDeleted) {
             $qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
         }
+
+        $this->joinUserSupportCount($qb, self::TABLE);
 
         return $this->findEntities($qb);
     }

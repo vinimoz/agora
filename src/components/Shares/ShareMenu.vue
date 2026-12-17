@@ -31,6 +31,17 @@ const sharesStore = useSharesStore()
 const inquiryGroupsStore = useInquiryGroupsStore()
 const inquiryStore = useInquiryStore()
 
+const isGroupShare = computed(() => !!share.groupId && share.inquiryId === null)
+
+const participationBits = computed(() =>
+  isGroupShare.value
+    ? [
+        { bit: 1, label: 'Vote' },
+        { bit: 8, label: 'Create' },
+      ]
+    : PARTICIPATION_BITS
+)
+
 const isDirectShare = computed(
   () =>
     share.groupId === inquiryGroupsStore.currentInquiryGroup?.id ||

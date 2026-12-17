@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcInputField from '@nextcloud/vue/components/NcInputField'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
@@ -414,13 +414,17 @@ const removeAllowedOptionType = (target: 'new' | 'edit', index: number) =>
                 v-if="getUsageCount(type.inquiry_type) > 0"
                 class="usage-badge"
                 :title="
-                  t('agora', 'Used by {count} group type(s) in this family', {
-                    count: getUsageCount(type.inquiry_type),
-                  })
+                  n(
+                    'agora',
+                    'Used by {count} group type in this family',
+                    'Used by {count} group types in this family',
+                    count,
+                    { count }
+                  )
                 "
               >
                 {{
-                  t('agora', '{n} groups', {
+                  n('agora', '{n} group', '{n} groups', getUsageCount(type.inquiry_type), {
                     n: getUsageCount(type.inquiry_type),
                   })
                 }}
@@ -431,27 +435,37 @@ const removeAllowedOptionType = (target: 'new' | 'edit', index: number) =>
             </p>
             <div class="type-stats">
               <span class="stat-chip">
-                {{ t('agora', '{count} fields', { count: type.fields.length }) }}
+                {{
+                  n('agora', '{count} field', '{count} fields', type.fields.length, {
+                    count: type.fields.length,
+                  })
+                }}
               </span>
               <span v-if="type.allowed_response.length" class="stat-chip">
                 {{
-                  t('agora', '{count} responses', {
-                    count: type.allowed_response.length,
-                  })
+                  n(
+                    'agora',
+                    '{count} response',
+                    '{count} responses',
+                    type.allowed_response.length,
+                    { count: type.allowed_response.length }
+                  )
                 }}
               </span>
               <span v-if="type.allowed_transformation.length" class="stat-chip">
                 {{
-                  t('agora', '{count} transformations', {
-                    count: type.allowed_transformation.length,
-                  })
+                  n(
+                    'agora',
+                    '{count} response',
+                    '{count} responses',
+                    type.allowed_response.length,
+                    { count: type.allowed_response.length }
+                  )
                 }}
               </span>
               <span v-if="type.allowed_option_type.length" class="stat-chip">
                 {{
-                  t('agora', '{count} option types', {
-                    count: type.allowed_option_type.length,
-                  })
+                  n('agora', '%n option type', '%n option types', type.allowed_option_type.length)
                 }}
               </span>
             </div>

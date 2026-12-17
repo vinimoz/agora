@@ -185,7 +185,6 @@ export const useSharesStore = defineStore('shares', {
     async inviteAll(payload: { inquiryId: number }) {
       try {
         const response = await SharesAPI.inviteAll(payload.inquiryId)
-        this.load()
         return response
       } catch (error) {
         this.handleError(error, 'Error inviting all users', payload)
@@ -197,7 +196,6 @@ export const useSharesStore = defineStore('shares', {
     } | void> {
       try {
         const response = await SharesAPI.sendInvitation(payload.share.token)
-        this.load()
         return response.data
       } catch (error) {
         this.handleError(error, 'Error sending share invitation', payload)

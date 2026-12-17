@@ -1221,7 +1221,6 @@ const timeRemaining = computed(() => {
   return days > 0 ? `${days}d ${hours}h` : `${hours}h`
 })
 
-// 🔍 DEBUG — results tab
 watch(
   [
     activeTab,

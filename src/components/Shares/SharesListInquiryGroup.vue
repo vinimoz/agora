@@ -2,10 +2,10 @@
   - SPDX-FileCopyrightText: 2018 Nextcloud contributors
   - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-
 <script setup lang="ts">
+import { SEARCH_TYPE_GROUPS, SEARCH_TYPE_USERS } from '../../Types/index.ts'
 import { t } from '@nextcloud/l10n'
-
+import type { User } from '../../Types/index.ts'
 import ShareIcon from 'vue-material-design-icons/ShareVariant.vue'
 
 import { ConfigBox } from '../Base/index.ts'
@@ -14,7 +14,6 @@ import UserSearch from '../User/UserSearch.vue'
 
 import { useSharesStore } from '../../stores/shares.ts'
 import { showError } from '@nextcloud/dialogs'
-import { User } from '../../Types/index.ts'
 
 const sharesStore = useSharesStore()
 const { info } = defineProps<{
@@ -46,7 +45,7 @@ async function addShare(user: User) {
       class="add-share"
       :aria-label="t('agora', 'Add shares')"
       :placeholder="t('agora', 'Type to add an individual share')"
-      :search-types="[0]"
+      :search-types="[SEARCH_TYPE_USERS, SEARCH_TYPE_GROUPS]"
       @user-selected="(user: User) => addShare(user)"
     />
 

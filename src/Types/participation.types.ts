@@ -12,7 +12,6 @@ export type LotteryMode = 'users' | 'groups'
 
 export type LotteryMethod = 'random' | 'weighted' | 'stratified'
 
-// NOTE: must stay in sync with
 // OCA\Agora\Db\Inquiry::ALLOWED_PARTICIPATION_BY_VISIBILITY
 export const ALLOWED_PARTICIPATION: Record<VisibilityType, ParticipationPolicyType[]> = {
   private: ['none'],
@@ -21,6 +20,14 @@ export const ALLOWED_PARTICIPATION: Record<VisibilityType, ParticipationPolicyTy
   participants: ['none', 'everyone', 'users', 'groups', 'lottery'],
   everyone: ['none', 'everyone', 'groups', 'users', 'lottery'],
 }
+
+export const PARTICIPATION_NONE = 0
+export const PARTICIPATION_VOTE = 1
+export const PARTICIPATION_CREATE = 8
+export const PARTICIPATION_ALL = 15
+
+export const GROUP_BITS = PARTICIPATION_VOTE | PARTICIPATION_CREATE
+export const maskGroupLevel = (n: number): number => n & GROUP_BITS
 
 // ── Lottery sub-shapes (mirror LotteryRun / LotterySelection jsonSerialize) ──
 

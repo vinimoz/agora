@@ -7,7 +7,7 @@
 import { RouterLink } from 'vue-router'
 import { computed } from 'vue'
 import { DateTime } from 'luxon'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
 import { SupportFeature } from '../Base/index.ts'
@@ -367,7 +367,7 @@ const hasVotePeriod = computed(
           v-if="showComment && canComment(context)"
           class="chip chip--comments"
           :title="
-            t('agora', '{count} comments', {
+            n('agora', '{count} comment', '{count} comments', inquiry.status.countComments, {
               count: inquiry.status.countComments || 0,
             })
           "
@@ -392,9 +392,13 @@ const hasVotePeriod = computed(
           v-if="showParticipants && inquiry.type !== 'official'"
           class="chip chip--participants"
           :title="
-            t('agora', '{count} participants', {
-              count: inquiry.status.countParticipants,
-            })
+            n(
+              'agora',
+              '{count} participant',
+              '{count} participants',
+              inquiry.status.countParticipants,
+              { count: inquiry.status.countParticipants }
+            )
           "
         >
           <component :is="BadgeIcons.Participated" :size="16" class="icon" />
@@ -470,7 +474,7 @@ const hasVotePeriod = computed(
             v-if="showComment && canComment(context) && inquiry.status.countComments > 0"
             class="compact-count"
             :title="
-              t('agora', '{count} comments', {
+              n('agora', '{count} comment', '{count} comments', inquiry.status.countComments, {
                 count: inquiry.status.countComments || 0,
               })
             "
@@ -483,7 +487,7 @@ const hasVotePeriod = computed(
             v-if="canSupport(context)"
             class="compact-count"
             :title="
-              t('agora', '{count} supports', {
+              n('agora', '{count} support', '{count} supports', inquiry.status.countSupports, {
                 count: inquiry.status.countSupports || 0,
               })
             "
@@ -635,9 +639,13 @@ const hasVotePeriod = computed(
                   v-if="inquiry.type !== 'official' && inquiry.status.countParticipants > 0"
                   class="meta-chip meta-chip--participants"
                   :title="
-                    t('agora', '{count} participants', {
-                      count: inquiry.status.countParticipants,
-                    })
+                    n(
+                      'agora',
+                      '{count} participant',
+                      '{count} participants',
+                      inquiry.status.countParticipants,
+                      { count: inquiry.status.countParticipants }
+                    )
                   "
                 >
                   <component :is="BadgeIcons.Participated" :size="14" class="icon" />

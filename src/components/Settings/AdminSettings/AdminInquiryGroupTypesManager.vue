@@ -5,7 +5,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { t } from '@nextcloud/l10n'
+import { t, n } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcInputField from '@nextcloud/vue/components/NcInputField'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
@@ -414,12 +414,7 @@ const removeAction = (target, index) => {
       <div>
         <h2>{{ t('agora', 'Inquiry group types management') }}</h2>
         <p class="description">
-          {{
-            t(
-              'agora',
-              'Configure inquiry group types (e.g., citizen_jury, investigation_case). Each group type belongs to an inquiry family and defines the UI layout, rules, features and actions shared by all groups of this type.'
-            )
-          }}
+          {{ t('agora', 'Configure inquiry group types.') }}
         </p>
       </div>
     </header>
@@ -458,25 +453,37 @@ const removeAction = (target, index) => {
             </p>
             <div class="type-stats">
               <span class="stat-chip">
-                {{ t('agora', '{count} fields', { count: type.fields.length }) }}
+                {{
+                  n('agora', '{count} field', '{count} fields', type.fields.length, {
+                    count: type.fields.length,
+                  })
+                }}
               </span>
               <span v-if="type.allowed_inquiry_types.length" class="stat-chip">
                 {{
-                  t('agora', '{count} inquiry types', {
-                    count: type.allowed_inquiry_types.length,
-                  })
+                  n(
+                    'agora',
+                    '{count} inquiry type',
+                    '{count} inquiry types',
+                    type.allowed_inquiry_types.length,
+                    { count: type.allowed_inquiry_types.length }
+                  )
                 }}
               </span>
               <span v-if="type.allowed_response.length" class="stat-chip">
                 {{
-                  t('agora', '{count} responses', {
-                    count: type.allowed_response.length,
-                  })
+                  n(
+                    'agora',
+                    '{count} response',
+                    '{count} responses',
+                    type.allowed_response.length,
+                    { count: type.allowed_response.length }
+                  )
                 }}
               </span>
               <span v-if="type.features.length" class="stat-chip">
                 {{
-                  t('agora', '{count} features', {
+                  n('agora', '{count} feature', '{count} features', type.features.length, {
                     count: type.features.length,
                   })
                 }}

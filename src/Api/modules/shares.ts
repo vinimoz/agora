@@ -16,6 +16,16 @@ export type SentResults = {
   abortedMails: { emailAddress: string; displayName: string }[]
 }
 
+const sharePurposeToSegment = (purpose: SharePurpose): string => {
+  switch (purpose) {
+    case 'inquiryGroup':
+      return 'inquiry_group'
+    case 'inquiry':
+    default:
+      return 'inquiry'
+  }
+}
+
 const shares = {
   getShares(
     inquiryOrInquiryGroupId: number,
@@ -23,7 +33,7 @@ const shares = {
   ): Promise<AxiosResponse<{ shares: Share[] }>> {
     return httpInstance.request({
       method: 'GET',
-      url: `${purpose.toLowerCase()}/${inquiryOrInquiryGroupId}/shares`,
+      url: `${sharePurposeToSegment(purpose)}/${inquiryOrInquiryGroupId}/shares`,
       params: { time: +new Date() },
       cancelToken: cancelTokenHandlerObject[this.getShares.name].handleRequestCancellation().token,
     })
@@ -37,7 +47,7 @@ const shares = {
     // make purpose lower case
     return httpInstance.request({
       method: 'POST',
-      url: `${purpose.toLowerCase()}/${inquiryOrInquiryGroupId}/share`,
+      url: `${sharePurposeToSegment(purpose)}/${inquiryOrInquiryGroupId}/share`,
       data: user,
       cancelToken:
         cancelTokenHandlerObject[this.addUserShare.name].handleRequestCancellation().token,
