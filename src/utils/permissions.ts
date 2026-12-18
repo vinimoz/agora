@@ -7,7 +7,14 @@ import { useParticipationStore } from '../stores/participation.ts'
 import { isInquiryFinalStatus } from '../helpers/modules/InquiryHelper'
 import type { Inquiry, InquiryGroup, Option, VisibilityType } from '../Types/index.ts'
 import type { ParticipationPolicy } from '../Types/participation.types.ts'
-import { PARTICIPATION } from '../Types/share.types.ts'
+import {
+  PARTICIPATION_NONE,
+  PARTICIPATION_VOTE,
+  PARTICIPATION_COMMENT,
+  PARTICIPATION_OPTION,
+  PARTICIPATION_CREATE,
+} from '../Types/participation.types.ts'
+import { maskGroupLevel, maskPublicLevel } from '../Types/participation.types.ts'
 
 /* ============================================================
  * VISIBILITY / STATUS
@@ -55,6 +62,7 @@ export enum ContentType {
 /* ============================================================
  * RIGHTS ()
  * ============================================================ */
+
 export interface InquiryTypeRights {
   canEdit: boolean
   canDelete: boolean
@@ -183,14 +191,30 @@ function getCurrentUserType(): UserType {
 
   if (!currentUser?.id) return UserType.Guest
   if (currentUser.isAdmin) return UserType.Admin
+  if (currentUser.isOwner) return UserType.Owner
   if (currentUser.isModerator) return UserType.Moderator
   if (currentUser.isOfficial) return UserType.Official
+
   return UserType.User
 }
 
 function isContentOwner(contentOwnerId: string): boolean {
   const sessionStore = useSessionStore()
   return sessionStore.currentUser?.id === contentOwnerId
+}
+
+export function createInquiryContext(
+  inquiry: Inquiry,
+  targetOverride?: { type: ParticipationTargetType; id: number }
+): PermissionContext | null {
+  if (targetOverride?.type === 'inquiry_group') {
+    const groupStore = useInquiryGroupStore()
+    const group = groupStore.currentInquiryGroup
+    if (group && group.id === targetOverride.id) {
+      return createInquiryGroupContext(group)
+    }
+  }
+  // ...existing validation + return
 }
 
 export function createInquiryContext(inquiry: Inquiry): PermissionContext | null {
@@ -286,14 +310,14 @@ function isParticipantOfInquiry(): boolean {
     case 'users': {
       const inList = (policy.policyConfig?.user_ids ?? []).includes(user.id)
       if (!inList) return false
-      return resolveParticipationLevel(policy, user) !== PL_NONE
+      return resolveParticipationLevel(policy, user) !== PARTICIPATION_NONE
     }
     case 'groups': {
       const matched = (policy.policyConfig?.group_ids ?? []).some((g) =>
         (user.groups ?? []).includes(g)
       )
       if (!matched) return false
-      return resolveParticipationLevel(policy, user) !== PL_NONE
+      return resolveParticipationLevel(policy, user) !== PARTICIPATION_NONE
     }
     case 'lottery': {
       const selections = getLotterySelections(policy)
@@ -576,17 +600,17 @@ export function canShare(ctx: PermissionContext): boolean {
     return true
   }
 
-  if (!hasGroupAccess(ctx)) return false
+  if (ctx.userType === UserType.Guest) return false
 
   if (sessionStore.appPermissions.allAccess) return true
-
-  if (ctx.userType === UserType.Guest) return false
 
   if (ctx.userType === UserType.Moderator) {
     return getCurrentModeratorRights()?.addShares ?? true
   }
 
-  return ctx.isOwner
+  if (!hasGroupAccess(ctx)) return false
+
+  return false
 }
 
 export function canShareExternal(ctx: PermissionContext): boolean {
@@ -612,10 +636,12 @@ export function canUseResource(ctx: PermissionContext): boolean {
 
 export function canCreate(ctx: PermissionContext): boolean {
   const appSettings = useAppSettingsStore()
+  if (isContentBlocked(ctx)) return false
+  if (ctx.moderationStatus === 'rejected' || ctx.moderationStatus === 'pending') return false
   if (ctx.userType === UserType.Guest) {
-    return appSettings.allowGuestCreation
+    return appSettings.allowGuestCreation && ctx.visibilityLevel === 'everyone'
   }
-  return true
+  return hasGroupAccess(ctx)
 }
 
 /* ============================================================
@@ -833,27 +859,19 @@ export function canPerformOptionAction(ctx: PermissionContext, action: string): 
  * PARTICIPATION
  * ============================================================ */
 
-/** Bit values mirror OCA\Agora\Db\Trait\HasParticipationLevel */
-const PL_NONE = 0
-const PL_VOTE = 1
-const PL_COMMENT = 2
-const PL_OPTION = 4
-const PL_CREATE = 8
-const PL_ALL = 15
-
 /**
  * Returns the effective participation bitmask for `user` under `policy`.
  *
  * - `everyone` / `lottery` → the policy's global `participation_level`
  *                           every gid the user belongs to; falls back to
  *                           the global level per group when unset
- * - `none` / unknown      → `PL_NONE`
+ * - `none` / unknown      → `PARTICIPATION_NONE`
  */
 export function resolveParticipationLevel(
   policy: ParticipationPolicy | null | undefined,
   user: { id?: string; groups?: string[] } | null | undefined
 ): number {
-  if (!policy || !user?.id) return PL_NONE
+  if (!policy || !user?.id) return PARTICIPATION_NONE
   const cfg = policy.policyConfig ?? {}
 
   switch (policy.policyType) {
@@ -864,7 +882,7 @@ export function resolveParticipationLevel(
     case 'users': {
       const uid = user.id
       const list = cfg.user_ids ?? []
-      if (!list.includes(uid)) return PL_NONE
+      if (!list.includes(uid)) return PARTICIPATION_NONE
       const map = (cfg.user_levels ?? {}) as Record<string, number>
       const lvl = map[uid]
       return lvl !== undefined ? Number(lvl) : Number(cfg.participation_level ?? 15)
@@ -874,17 +892,17 @@ export function resolveParticipationLevel(
       const list = cfg.group_ids ?? []
       const userGroups = user.groups ?? []
       const matched = list.filter((g) => userGroups.includes(g))
-      if (matched.length === 0) return PL_NONE
+      if (matched.length === 0) return PARTICIPATION_NONE
       const map = (cfg.group_levels ?? {}) as Record<string, number>
       return matched.reduce((acc, gid) => {
         const lvl =
           map[gid] !== undefined ? Number(map[gid]) : Number(cfg.participation_level ?? 15)
         return acc | lvl
-      }, PL_NONE)
+      }, PARTICIPATION_NONE)
     }
 
     default:
-      return PL_NONE
+      return PARTICIPATION_NONE
   }
 }
 
@@ -894,7 +912,7 @@ export function resolveParticipationLevel(
  * A user is "in scope" when their uid/gid is listed (or the policy is
  * `everyone` / they're an accepted lottery winner), AND the effective
  * participation bitmask is non-zero. A policy that lists a user but grants
- * them `PL_NONE` (all checkboxes cleared) therefore denies participation —
+ * them `PARTICIPATION_NONE` (all checkboxes cleared) therefore denies participation —
  * which is the intent of the per-entity level editor.
  */
 export function canParticipate(
@@ -907,7 +925,10 @@ export function canParticipate(
   if (shareRights !== null && !shareRights.canParticipate) return false
 
   // No policy → share/visibility decides; unchanged behaviour.
-  if (!policy) return true
+  if (!policy) {
+    // No policy row: only allow when the context grants visibility
+    return canView(ctx)
+  }
 
   const user = useSessionStore().currentUser
   if (!user?.id) {
@@ -917,7 +938,7 @@ export function canParticipate(
       return shareRights.canParticipate
     }
     if (policy.policyType === 'everyone') {
-      return resolveParticipationLevel(policy, { id: '__guest__' }) !== PL_NONE
+      return resolveParticipationLevel(policy, { id: '__guest__' }) !== PARTICIPATION_NONE
     }
     return false
   }
@@ -947,7 +968,7 @@ export function canParticipate(
   if (!inScope) return false
 
   // The bitmask must grant at least one action.
-  return resolveParticipationLevel(policy, user) !== PL_NONE
+  return resolveParticipationLevel(policy, user) !== PARTICIPATION_NONE
 }
 
 /**
@@ -967,6 +988,13 @@ function getShareParticipationRights(): {
   canCreate: boolean
   canParticipate: boolean
 } | null {
+  const isRestricted = share.type === 'public' || !!share.groupId
+  const effectiveLevel = isRestricted
+    ? share.type === 'public'
+      ? maskPublicLevel(level)
+      : maskGroupLevel(level)
+    : level
+
   const sessionStore = useSessionStore()
   const share = sessionStore.share
   if (share?.deleted) {
@@ -986,11 +1014,12 @@ function getShareParticipationRights(): {
 
   const level = Number(share.participationLevel ?? 0)
   return {
-    canVote: share.canVote ?? (level & PARTICIPATION.VOTE) === PARTICIPATION.VOTE,
-    canComment: share.canComment ?? (level & PARTICIPATION.COMMENT) === PARTICIPATION.COMMENT,
-    canAccessOptions: (level & PARTICIPATION.OPTION) === PARTICIPATION.OPTION,
-    canCreate: (level & PARTICIPATION.CREATE) === PARTICIPATION.CREATE,
-    canParticipate: share.canParticipate ?? level !== PARTICIPATION.NONE,
+    canVote: share.canVote ?? (effectiveLevel & PARTICIPATION_VOTE) === PARTICIPATION_VOTE,
+    canComment:
+      share.canComment ?? (effectiveLevel & PARTICIPATION_COMMENT) === PARTICIPATION_COMMENT,
+    canAccessOptions: (effectiveLevel & PARTICIPATION_OPTION) === PARTICIPATION_OPTION,
+    canCreate: (effectiveLevel & PARTICIPATION_CREATE) === PARTICIPATION_CREATE,
+    canParticipate: share.canParticipate ?? effectiveLevel !== PARTICIPATION_NONE,
   }
 }
 export function canVoteInInquiry(
@@ -1004,7 +1033,7 @@ export function canVoteInInquiry(
     const shareRights = getShareParticipationRights()
     return shareRights?.canVote ?? false
   }
-  return (resolveParticipationLevel(policy, user) & PL_VOTE) === PL_VOTE
+  return (resolveParticipationLevel(policy, user) & PARTICIPATION_VOTE) === PARTICIPATION_VOTE
 }
 
 export function canCommentInInquiry(
@@ -1018,7 +1047,7 @@ export function canCommentInInquiry(
     const shareRights = getShareParticipationRights()
     return shareRights?.canComment ?? false
   }
-  return (resolveParticipationLevel(policy, user) & PL_COMMENT) === PL_COMMENT
+  return (resolveParticipationLevel(policy, user) & PARTICIPATION_COMMENT) === PARTICIPATION_COMMENT
 }
 
 export function canAccessOptionsInInquiry(
@@ -1032,7 +1061,7 @@ export function canAccessOptionsInInquiry(
     const shareRights = getShareParticipationRights()
     return shareRights?.canAccessOptions ?? false
   }
-  return (resolveParticipationLevel(policy, user) & PL_OPTION) === PL_OPTION
+  return (resolveParticipationLevel(policy, user) & PARTICIPATION_OPTION) === PARTICIPATION_OPTION
 }
 
 export function canCreateInInquiry(
@@ -1046,7 +1075,7 @@ export function canCreateInInquiry(
     const shareRights = getShareParticipationRights()
     return shareRights?.canCreate ?? false
   }
-  return (resolveParticipationLevel(policy, user) & PL_CREATE) === PL_CREATE
+  return (resolveParticipationLevel(policy, user) & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
 }
 
 export function canParticipateInInquiry(
@@ -1067,6 +1096,12 @@ export function getParticipationStatus(
   reason?: string
   status?: 'allowed' | 'denied' | 'pending' | 'selected'
 } {
+  if (!_ctx) {
+    return { canParticipate: false, reason: 'No context', status: 'denied' }
+  }
+  if (!canView(_ctx)) {
+    return { canParticipate: false, reason: 'Not visible', status: 'denied' }
+  }
   const sessionStore = useSessionStore()
   const user = sessionStore.currentUser
 
@@ -1098,7 +1133,7 @@ export function getParticipationStatus(
   if (!user?.id) {
     if (policy.policyType === 'everyone') {
       const lvl = Number(policy.policyConfig?.participation_level ?? 15)
-      return lvl !== PL_NONE
+      return lvl !== PARTICIPATION_NONE
         ? { canParticipate: true, status: 'allowed' }
         : {
             canParticipate: false,
@@ -1116,7 +1151,7 @@ export function getParticipationStatus(
   switch (policy.policyType) {
     case 'everyone': {
       const lvl = resolveParticipationLevel(policy, user)
-      return lvl !== PL_NONE
+      return lvl !== PARTICIPATION_NONE
         ? { canParticipate: true, status: 'allowed' }
         : {
             canParticipate: false,
@@ -1135,7 +1170,7 @@ export function getParticipationStatus(
         }
       }
       const lvl = resolveParticipationLevel(policy, user)
-      return lvl !== PL_NONE
+      return lvl !== PARTICIPATION_NONE
         ? { canParticipate: true, status: 'allowed' }
         : {
             canParticipate: false,
@@ -1156,7 +1191,7 @@ export function getParticipationStatus(
         }
       }
       const lvl = resolveParticipationLevel(policy, user)
-      return lvl !== PL_NONE
+      return lvl !== PARTICIPATION_NONE
         ? { canParticipate: true, status: 'allowed' }
         : {
             canParticipate: false,
@@ -1191,7 +1226,7 @@ export function getParticipationStatus(
           }
         case 'accepted': {
           const lvl = resolveParticipationLevel(policy, user)
-          return lvl !== PL_NONE
+          return lvl !== PARTICIPATION_NONE
             ? { canParticipate: true, status: 'allowed' }
             : {
                 canParticipate: false,

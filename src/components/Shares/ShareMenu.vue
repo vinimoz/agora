@@ -22,6 +22,12 @@ import { SentResults } from '../../Api/modules/shares.ts'
 import { useInquiryGroupsStore } from '../../stores/inquiryGroups.ts'
 import { useInquiryStore } from '../../stores/inquiry.ts'
 import { ShareIcons } from '../../utils/icons.ts'
+import {
+  PARTICIPATION_BITS,
+  GROUP_PARTICIPATION_BITS_LIST,
+  maskGroupLevel,
+  maskPublicLevel,
+} from '../../Types/participation.types.ts'
 
 const emit = defineEmits(['showQrCode'])
 
@@ -31,16 +37,17 @@ const sharesStore = useSharesStore()
 const inquiryGroupsStore = useInquiryGroupsStore()
 const inquiryStore = useInquiryStore()
 
-const isGroupShare = computed(() => !!share.groupId && share.inquiryId === null)
+const isGroupShare = computed(() => !!share.groupId)
 
-const participationBits = computed(() =>
-  isGroupShare.value
-    ? [
-        { bit: 1, label: 'Vote' },
-        { bit: 8, label: 'Create' },
-      ]
-    : PARTICIPATION_BITS
-)
+const participationBits = computed(() => {
+  if (isGroupShare.value || share.type === 'public') {
+    return [
+      { bit: 1, label: 'Vote' },
+      { bit: 8, label: 'Create' },
+    ] as const
+  }
+  return PARTICIPATION_BITS
+})
 
 const isDirectShare = computed(
   () =>
@@ -48,18 +55,23 @@ const isDirectShare = computed(
     share.inquiryId === inquiryStore.id
 )
 
-const PARTICIPATION_BITS = [
-  { bit: 1, label: 'Vote' },
-  { bit: 2, label: 'Comment' },
-  { bit: 4, label: 'Add option' },
-  { bit: 8, label: 'Create' },
-] as const
-
-const hasLevel = (bit: number): boolean => (share.participationLevel & bit) === bit
+const hasLevel = (bit: number): boolean =>
+  participationBits.value.some((b) => b.bit === bit) && (share.participationLevel & bit) === bit
 
 const setLevelBit = (bit: number, checked: boolean) => {
-  const next = checked ? share.participationLevel | bit : share.participationLevel & ~bit
-  sharesStore.setParticipationLevel({ share, level: next })
+  if (!participationBits.value.some((b) => b.bit === bit)) return
+  const current = isPublicShare.value
+    ? maskPublicLevel(share.participationLevel)
+    : isGroupShare.value
+      ? maskGroupLevel(share.participationLevel)
+      : share.participationLevel
+  const next = checked ? current | bit : current & ~bit
+  const level = isPublicShare.value
+    ? maskPublicLevel(next)
+    : isGroupShare.value
+      ? maskGroupLevel(next)
+      : next
+  sharesStore.setParticipationLevel({ share, level })
 }
 
 const resolving = ref(false)
@@ -384,7 +396,7 @@ async function submitLabel() {
 
     <template v-if="!share.groupId && !share.deleted">
       <NcActionCheckbox
-        v-for="b in PARTICIPATION_BITS"
+        v-for="b in participationBits"
         :key="b.bit"
         :model-value="hasLevel(b.bit)"
         :value="b.bit"

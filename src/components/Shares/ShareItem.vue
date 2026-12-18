@@ -12,6 +12,11 @@ import UserItem from '../User/UserItem.vue'
 import { Share } from '../../Types/share.types.ts'
 import ShareMenu from './ShareMenu.vue'
 
+import {
+  PARTICIPATION_BITS,
+  GROUP_PARTICIPATION_BITS_LIST,
+} from '../../Types/participation.types.ts'
+
 const emit = defineEmits(['showQrCode'])
 
 const { share } = defineProps<{ share: Share }>()
@@ -39,11 +44,10 @@ const userItemProps = computed(() => ({
 
 const participationLabel = computed(() => {
   const level = share.participationLevel
-  const parts: string[] = []
-  if (level & 1) parts.push(t('agora', 'Vote'))
-  if (level & 2) parts.push(t('agora', 'Comment'))
-  if (level & 4) parts.push(t('agora', 'Add option'))
-  if (level & 8) parts.push(t('agora', 'Create'))
+  // Public/group shares only display Vote + Create
+  const bits =
+    share.type === 'public' || share.groupId ? GROUP_PARTICIPATION_BITS_LIST : PARTICIPATION_BITS
+  const parts = bits.filter((b) => (level & b.bit) === b.bit).map((b) => t('agora', b.label))
   return parts.length ? parts.join(' + ') : t('agora', 'Read only')
 })
 

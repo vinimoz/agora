@@ -21,6 +21,7 @@ export interface ParticipationStore {
   participation: ParticipationPolicy | null
   lotteryStatus: LotteryConfigDto | null
   loading: { participation: boolean; lottery: boolean }
+  target: { type: ParticipationTargetType; id: number } | null
 }
 
 export const useParticipationStore = defineStore('participation', {
@@ -28,6 +29,7 @@ export const useParticipationStore = defineStore('participation', {
     participation: null,
     lotteryStatus: null,
     loading: { participation: false, lottery: false },
+    target: null as { type: ParticipationTargetType; id: number } | null,
   }),
 
   getters: {
@@ -59,7 +61,10 @@ export const useParticipationStore = defineStore('participation', {
 
     participationStatus(state) {
       const inquiryStore = useInquiryStore()
-      const ctx = createInquiryContext(inquiryStore)
+      const ctx = createInquiryContext(
+        inquiryStore,
+        state.target?.type === 'inquiry_group' ? state.target : undefined
+      )
       if (!ctx) {
         return {
           canParticipate: false,
@@ -81,21 +86,21 @@ export const useParticipationStore = defineStore('participation', {
     async loadParticipation(targetType: ParticipationTargetType, targetId: number): Promise<void> {
       this.loading.participation = true
       try {
+        this.target = { type: targetType, id: targetId }
         const response = await ParticipationAPI.getParticipation(targetType, targetId)
-        this.participation = response.data.participation
+        const policy = response.data.participation
+        this.participation = policy
+        // Hydrate lottery status from the hydrated policy config
+        this.lotteryStatus = (policy?.policyConfig?.lottery as LotteryConfigDto) ?? null
       } catch (error) {
         if ((error as AxiosError)?.code === 'ERR_CANCELED') return
-        Logger.error('Error loading participation', {
-          error,
-          targetType,
-          targetId,
-        })
+        Logger.error('Error loading participation', { error, targetType, targetId })
         this.participation = null
+        this.lotteryStatus = null
       } finally {
         this.loading.participation = false
       }
     },
-
     async setParticipation(
       targetType: ParticipationTargetType,
       targetId: number,
@@ -124,13 +129,10 @@ export const useParticipationStore = defineStore('participation', {
       try {
         await ParticipationAPI.deleteParticipation(targetType, targetId)
         this.participation = null
+        this.lotteryStatus = null
         Logger.info('Participation policy deleted', { targetType, targetId })
       } catch (error) {
-        Logger.error('Error deleting participation', {
-          error,
-          targetType,
-          targetId,
-        })
+        Logger.error('Error deleting participation', { error, targetType, targetId })
         throw error
       }
     },
@@ -139,13 +141,10 @@ export const useParticipationStore = defineStore('participation', {
       this.loading.lottery = true
       try {
         const response = await ParticipationAPI.getLotteryStatus(targetType, targetId)
+        this.lotteryStatus = response.data as LotteryConfigDto
         return response.data
       } catch (error) {
-        Logger.error('Error getting lottery status', {
-          error,
-          targetType,
-          targetId,
-        })
+        Logger.error('Error getting lottery status', { error, targetType, targetId })
         throw error
       } finally {
         this.loading.lottery = false
@@ -156,8 +155,11 @@ export const useParticipationStore = defineStore('participation', {
       try {
         await ParticipationAPI.resetLottery(targetType, targetId)
         // resetLottery() returns { deleted, deletedRuns, deletedSelections } —
-        // no policy object. Re-fetch so the store reflects "not_run".
+        // no policy object. Re-fetch participation AND lottery status.
         await this.loadParticipation(targetType, targetId)
+        this.lotteryStatus = this.participation?.policyConfig?.lottery
+          ? (this.participation.policyConfig.lottery as LotteryConfigDto)
+          : { status: 'not_run', is_validated: false }
         Logger.info('Lottery reset', { targetType, targetId })
       } catch (error) {
         Logger.error('Error resetting lottery', { error, targetType, targetId })
@@ -189,6 +191,7 @@ export const useParticipationStore = defineStore('participation', {
       try {
         const response = await ParticipationAPI.runLottery(targetType, targetId, seed)
         Logger.info('Lottery run completed', { targetType, targetId })
+        this.lotteryStatus = response.data?.lottery ?? this.lotteryStatus
         return response.data
       } catch (error) {
         Logger.error('Error running lottery', { error, targetType, targetId })
@@ -202,6 +205,7 @@ export const useParticipationStore = defineStore('participation', {
       this.loading.lottery = true
       try {
         const response = await ParticipationAPI.validateLottery(targetType, targetId)
+        this.lotteryStatus = response.data?.lottery ?? this.lotteryStatus
         return response.data
       } catch (error) {
         Logger.error('Error validating lottery', {
@@ -219,6 +223,7 @@ export const useParticipationStore = defineStore('participation', {
       this.loading.lottery = true
       try {
         const response = await ParticipationAPI.cancelLottery(targetType, targetId, reason)
+        this.lotteryStatus = response.data?.lottery ?? this.lotteryStatus
         return response.data
       } catch (error) {
         Logger.error('Error cancelling lottery', {
@@ -231,8 +236,10 @@ export const useParticipationStore = defineStore('participation', {
         this.loading.lottery = false
       }
     },
+
     reset(): void {
       this.participation = null
+      this.target = null
       this.lotteryStatus = null
       this.loading = { participation: false, lottery: false }
     },

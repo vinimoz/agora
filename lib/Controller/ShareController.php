@@ -71,8 +71,21 @@ class ShareController extends BaseController
     #[NoAdminRequired]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/inquiry/{inquiryId}/share')]
-    public function add(int $inquiryId, string $type, string $userId = '', string $displayName = '', string $emailAddress = ''): JSONResponse
+    public function add(int $inquiryId, string $type = Share::TYPE_USER, string $userId = '', string $displayName = '', string $emailAddress = ''): JSONResponse
     {
+        // Accept the frontend payload shape (see addForInquiryGroup).
+        if ($userId === '') {
+            $body = $this->request->getParams();
+            $userId = (string) (
+                $body['userId']
+                ?? $body['uid']
+                ?? $body['id']
+                ?? $body['user']['id']
+                ?? $body['user']['uid']
+                ?? ''
+            );
+        }
+
         return $this->response(
             fn () => ['share' => $this->shareService->add(
                 inquiryOrInquiryGroupId: $inquiryId,
@@ -95,12 +108,30 @@ class ShareController extends BaseController
     #[NoAdminRequired]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
     #[FrontpageRoute(verb: 'POST', url: '/inquirygroup/{inquiryGroupId}/share')]
-    public function addForInquiryGroup(int $inquiryGroupId, string $userId = ''): JSONResponse
-    {
+    public function addForInquiryGroup(
+        int $inquiryGroupId,
+        string $userId = '',
+        string $type = User::TYPE,
+    ): JSONResponse {
+        // Accept the frontend payload shape: the body may carry either a
+        // flat `userId` (curl / explicit callers) or the full User object
+        // posted by `addUserShare` ({ id, uid, displayName, ... }).
+        if ($userId === '') {
+            $body = $this->request->getParams();
+            $userId = (string) (
+                $body['userId']
+                ?? $body['uid']
+                ?? $body['id']
+                ?? $body['user']['id']
+                ?? $body['user']['uid']
+                ?? ''
+            );
+        }
+
         return $this->response(
             fn () => ['share' => $this->shareService->add(
                 inquiryOrInquiryGroupId: $inquiryGroupId,
-                type: User::TYPE,
+                type: $type,
                 userId: $userId,
                 purpose: 'inquiryGroup'
             )],

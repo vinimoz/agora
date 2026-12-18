@@ -170,10 +170,13 @@ class ParticipationService
 		}   	 elseif ($policyType === Participation::POLICY_GROUPS && !empty($groupIds)) {
 			$levels = $policyConfig['group_levels'] ?? [];
 			$groupLevels = [];
-			foreach ($groupIds as $gid) {
+						foreach ($groupIds as $gid) {
 				$lv = (int) ($levels[$gid] ?? $defaultLevel);
 				if (!ParticipationLevel::isValid($lv)) {
 					throw new Exception("Invalid participation level for group $gid: $lv");
+				}
+				if ($targetType === Participation::TARGET_INQUIRY_GROUP) {
+					$lv = ParticipationLevel::maskForGroup($lv);
 				}
 				$groupLevels[(string)$gid] = $lv;
 			}

@@ -28,7 +28,10 @@ import {
   PARTICIPATION_NONE,
   GROUP_PARTICIPATION_BITS,
   maskGroupLevel,
+  PARTICIPATION_BITS,
+  GROUP_PARTICIPATION_BITS_LIST,
 } from '../../Types/participation.types.ts'
+
 import type {
   ParticipationPolicyType,
   ParticipationTargetType,
@@ -36,10 +39,16 @@ import type {
   LotteryMethod,
 } from '../../Types/participation.types.ts'
 
-const participationLevelOptions = [
-  { value: PARTICIPATION_VOTE, label: 'Vote' },
-  { value: PARTICIPATION_CREATE, label: 'Create' },
-] as const
+// was:
+// const participationLevelOptions = [
+//   { value: PARTICIPATION_VOTE, label: 'Vote' },
+//   { value: PARTICIPATION_CREATE, label: 'Create' },
+// ] as const
+
+const participationLevelOptions = GROUP_PARTICIPATION_BITS_LIST.map((b) => ({
+  value: b.bit,
+  label: b.label,
+}))
 
 // ============================================================
 // TYPES
@@ -100,14 +109,19 @@ const localParticipationConfig = ref<ParticipationConfig>({
 })
 
 // ── Global participation level (bitmask) ────────────────────
-const participationLevel = computed(() => localParticipationConfig.value.participation_level)
+const participationLevel = computed(() =>
+  maskGroupLevel(localParticipationConfig.value.participation_level)
+)
 
-const hasParticipationLevel = (bit: number): boolean => (participationLevel.value & bit) === bit
+const hasParticipationLevel = (bit: number): boolean =>
+  GROUP_PARTICIPATION_BITS_LIST.some((b) => b.bit === bit) &&
+  (participationLevel.value & bit) === bit
 
 const toggleParticipationLevel = (bit: number) => {
   if (!canEdit.value) return
+  if (!GROUP_PARTICIPATION_BITS_LIST.some((b) => b.bit === bit)) return
   const current = participationLevel.value
-  const next = (current & bit) === bit ? current & ~bit : current | bit
+  const next = maskGroupLevel((current & bit) === bit ? current & ~bit : current | bit)
   handleParticipationConfigChange('participation_level', next)
 }
 
@@ -121,22 +135,39 @@ const setAllParticipationLevels = (enabled: boolean) => {
 
 // ── Per-entity participation level helpers (users / groups) ──
 const getUserLevel = (uid: string): number =>
-  localParticipationConfig.value.user_levels[uid] ??
-  localParticipationConfig.value.participation_level
+  maskGroupLevel(
+    localParticipationConfig.value.user_levels[uid] ??
+      localParticipationConfig.value.participation_level
+  )
 
 const getGroupLevel = (gid: string): number =>
-  localParticipationConfig.value.group_levels[gid] ??
-  localParticipationConfig.value.participation_level
+  maskGroupLevel(
+    localParticipationConfig.value.group_levels[gid] ??
+      localParticipationConfig.value.participation_level
+  )
 
 const hasEntityLevel = (level: number, bit: number): boolean => (level & bit) === bit
 
 const toggleUserLevel = (uid: string, bit: number) => {
   if (!canEdit.value) return
+  if (!GROUP_PARTICIPATION_BITS_LIST.some((b) => b.bit === bit)) return
   const current = getUserLevel(uid)
   const next = maskGroupLevel(hasEntityLevel(current, bit) ? current & ~bit : current | bit)
   localParticipationConfig.value = {
     ...localParticipationConfig.value,
     user_levels: { ...localParticipationConfig.value.user_levels, [uid]: next },
+  }
+  saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
+}
+
+const toggleGroupLevel = (gid: string, bit: number) => {
+  if (!canEdit.value) return
+  if (!GROUP_PARTICIPATION_BITS_LIST.some((b) => b.bit === bit)) return
+  const current = getGroupLevel(gid)
+  const next = maskGroupLevel(hasEntityLevel(current, bit) ? current & ~bit : current | bit)
+  localParticipationConfig.value = {
+    ...localParticipationConfig.value,
+    group_levels: { ...localParticipationConfig.value.group_levels, [gid]: next },
   }
   saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
 }

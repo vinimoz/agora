@@ -19,6 +19,7 @@ import type {
   ShareParticipationLevel,
   PublicInquiryEmailConditions,
 } from '../Types/share.types.ts'
+import { maskGroupLevel, maskPublicLevel } from '../Types/participation.types'
 
 export type { Share, Shares, ShareType, SharePurpose, PublicInquiryEmailConditions }
 
@@ -85,9 +86,12 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.getShares(inquiryOrInquiryGroupId, purpose)
         this.shares = response.data.shares
       } catch (error) {
-        this.handleError(error, 'Error loading shares', {
-          inquiryId: inquiryOrInquiryGroupId,
-        })
+        this.handleError(
+          error,
+          'Error loading shares',
+          { inquiryId: inquiryOrInquiryGroupId },
+          purpose
+        )
       }
     },
 
@@ -110,11 +114,12 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.addUserShare(inquiryOrInquiryGroupId, user, purpose)
         this.shares.push(response.data.share)
       } catch (error) {
-        this.handleError(error, 'Error adding user share', {
-          purpose,
-          id: inquiryOrInquiryGroupId,
-          payload: user,
-        })
+        this.handleError(
+          error,
+          'Error adding user share',
+          { purpose, id: inquiryOrInquiryGroupId, payload: user },
+          purpose
+        )
       }
     },
 
@@ -124,14 +129,22 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.addPublicShare(sessionStore.currentInquiryId)
         this.shares.push(response.data.share)
       } catch (error) {
-        this.handleError(error, 'Error adding public share', {
-          inquiryId: sessionStore.currentInquiryId,
-        })
+        this.handleError(
+          error,
+          'Error adding public share',
+          { inquiryId: sessionStore.currentInquiryId },
+          'inquiry'
+        )
       }
     },
 
     update(payload: { share: Share }): void {
       const foundIndex = this.shares.findIndex((share: Share) => share.id === payload.share.id)
+      if (foundIndex === -1) {
+        // Share not present (e.g. deleted on server) — append so state converges
+        this.shares.push(payload.share)
+        return
+      }
       Object.assign(this.shares[foundIndex], payload.share)
     },
 
@@ -142,7 +155,7 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.switchAdmin(payload.share.token, setTo)
         this.update(response.data)
       } catch (error) {
-        this.handleError(error, `Error switching type to ${setTo}`, payload)
+        this.handleError(error, `Error switching type to ${setTo}`, payload, 'inquiry')
       }
     },
 
@@ -150,11 +163,17 @@ export const useSharesStore = defineStore('shares', {
       share: Share
       level: ShareParticipationLevel
     }): Promise<void> {
+      const masked =
+        payload.share.type === 'public'
+          ? maskPublicLevel(payload.level)
+          : payload.share.groupId
+            ? maskGroupLevel(payload.level)
+            : payload.level
       try {
-        const response = await SharesAPI.setParticipationLevel(payload.share.token, payload.level)
+        const response = await SharesAPI.setParticipationLevel(payload.share.token, masked)
         this.update(response.data)
       } catch (error) {
-        this.handleError(error, 'Error setting participation level', payload)
+        this.handleError(error, 'Error setting participation level', payload, 'inquiry')
       }
     },
 
@@ -169,7 +188,7 @@ export const useSharesStore = defineStore('shares', {
         )
         this.update(response.data)
       } catch (error) {
-        this.handleError(error, 'Error changing email register setting', payload)
+        this.handleError(error, 'Error changing email register setting', payload, 'inquiry')
       }
     },
 
@@ -178,7 +197,7 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.writeLabel(payload.token, payload.label)
         this.update(response.data)
       } catch (error) {
-        this.handleError(error, 'Error writing label', payload)
+        this.handleError(error, 'Error writing label', payload, 'inquiry')
       }
     },
 
@@ -187,9 +206,10 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.inviteAll(payload.inquiryId)
         return response
       } catch (error) {
-        this.handleError(error, 'Error inviting all users', payload)
+        this.handleError(error, 'Error inviting all users', payload, 'inquiry')
       }
     },
+
     async sendInvitation(payload: { share: Share }): Promise<{
       share: Share
       sentResult: null | SentResults
@@ -198,7 +218,7 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.sendInvitation(payload.share.token)
         return response.data
       } catch (error) {
-        this.handleError(error, 'Error sending share invitation', payload)
+        this.handleError(error, 'Error sending share invitation', payload, 'inquiry')
       }
     },
 
@@ -207,7 +227,7 @@ export const useSharesStore = defineStore('shares', {
         await SharesAPI.resolveShare(payload.share.token)
         this.load()
       } catch (error) {
-        this.handleError(error, 'Error resolving group share', payload)
+        this.handleError(error, 'Error resolving group share', payload, 'inquiry')
       }
     },
 
@@ -216,7 +236,7 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.lockShare(payload.share.token)
         this.update(response.data)
       } catch (error) {
-        this.handleError(error, 'Error locking share', payload)
+        this.handleError(error, 'Error locking share', payload, 'inquiry')
       }
     },
 
@@ -225,35 +245,45 @@ export const useSharesStore = defineStore('shares', {
         const response = await SharesAPI.unlockShare(payload.share.token)
         this.update(response.data)
       } catch (error) {
-        this.handleError(error, 'Error unlocking share', payload)
+        this.handleError(error, 'Error unlocking share', payload, 'inquiry')
       }
     },
 
     async delete(payload: { share: Share }): Promise<void> {
       try {
-        const response = await SharesAPI.deleteShare(payload.share.token)
-        this.update(response.data)
+        await SharesAPI.deleteShare(payload.share.token)
+        this.update({ share: { ...payload.share, deleted: true } })
       } catch (error) {
-        this.handleError(error, 'Error deleting share', payload)
+        this.handleError(error, 'Error deleting share', payload, 'inquiry')
       }
     },
+
     async restore(payload: { share: Share }): Promise<void> {
       try {
-        const response = await SharesAPI.restoreShare(payload.share.token)
-        this.update(response.data)
+        await SharesAPI.restoreShare(payload.share.token)
+        this.update({ share: { ...payload.share, deleted: false } })
       } catch (error) {
-        this.handleError(error, 'Error restoring share', payload)
+        this.handleError(error, 'Error restoring share', payload, 'inquiry')
       }
     },
-    handleError(error: unknown, message: string, payload?: unknown): void {
+
+    reset(): void {
+      this.shares = []
+      this.purpose = null
+    },
+
+    handleError(
+      error: unknown,
+      message: string,
+      payload?: unknown,
+      purpose: SharePurpose = 'inquiry'
+    ): void {
       if ((error as AxiosError)?.code === 'ERR_CANCELED') return
 
-      Logger.error(message, {
-        error,
-        payload,
-      })
+      Logger.error(message, { error, payload })
 
-      this.load()
+      // Reload the correct context; swallow reload errors to avoid masking the original
+      this.load(purpose).catch(() => undefined)
       throw error
     },
   },

@@ -28,17 +28,20 @@ import type {
   ParticipationTargetType,
   LotteryMode,
   LotteryMethod,
+  PARTICIPATION_NONE,
+  PARTICIPATION_VOTE,
+  PARTICIPATION_COMMENT,
+  PARTICIPATION_OPTION,
+  PARTICIPATION_CREATE,
+  PARTICIPATION_ALL,
+  PARTICIPATION_BITS,
+  GROUP_PARTICIPATION_BITS,
+  maskGroupLevel,
 } from '../../Types/participation.types.ts'
 
 // ============================================================
 // PARTICIPATION LEVELS  (mirrors OCA\Agora\Db\Trait\HasParticipationLevel)
 // ============================================================
-const PARTICIPATION_NONE = 0
-const PARTICIPATION_VOTE = 1
-const PARTICIPATION_COMMENT = 2
-const PARTICIPATION_OPTION = 4
-const PARTICIPATION_CREATE = 8
-const PARTICIPATION_ALL = 15
 
 const participationLevelOptions = [
   { value: PARTICIPATION_VOTE, label: 'Vote' },
@@ -85,8 +88,11 @@ const localParticipationConfig = ref<ParticipationConfig>({
 
 // ── Global participation level (bitmask) ────────────────────
 const participationLevel = computed(() => localParticipationConfig.value.participation_level)
-
 const hasParticipationLevel = (bit: number): boolean => (participationLevel.value & bit) === bit
+
+const isLotteryLocked = computed(() => participationStore.lotteryStatus?.is_validated === true)
+const isLoadingLotteryStatus = computed(() => participationStore.loading.lottery)
+
 
 const toggleParticipationLevel = (bit: number) => {
   if (isLotteryLocked.value) {
@@ -216,12 +222,13 @@ const loading = computed(() => participationStore.loading)
 
 const participationConfig = computed({
   get: (): ParticipationConfig => localParticipationConfig.value,
-  set: (config: ParticipationConfig) => {
-    localParticipationConfig.value = config
-    if (localParticipationType.value !== 'lottery') {
-      saveParticipationPolicy(localParticipationType.value, config)
-    }
-  },
+set: (config: ParticipationConfig) => {
+  if (isLotteryLocked.value) return
+  localParticipationConfig.value = config
+  if (localParticipationType.value !== 'lottery') {
+    saveParticipationPolicy(localParticipationType.value, config)
+  }
+},
 })
 
 // ============================================================
@@ -235,13 +242,11 @@ const lotteryStatus = ref<{
   selections?: any[]
 } | null>(null)
 
-const isLotteryLocked = computed(() => lotteryStatus.value?.is_validated === true)
 const isLotteryRunning = ref(false)
 const showLotteryResults = ref(false)
 const showPoolInfo = ref(false)
 const poolInfo = ref<Array<{ id: string; displayName: string }>>([])
 const showLotteryConfig = ref(false)
-const isLoadingLotteryStatus = ref(false)
 
 const showLotteryConfirm = ref(false)
 const pendingLotteryRun = ref<(() => Promise<void>) | null>(null)
@@ -255,12 +260,12 @@ const isParticipationForced = computed(() => allowedParticipationOptions.value.l
 // ============================================================
 const visibilityType = computed({
   get: () => configuration.value?.visibility || 'private',
-  set: (value: string) => {
-    if (!configuration.value) return
-    if (value === 'groups' && (configuration.value.visibilityGroups ?? []).length === 0) {
-      configuration.value.visibility = value
-      return
-    }
+set: (value: string) => {
+  if (!configuration.value) return
+  configuration.value.visibility = value
+  if (value !== 'groups') configuration.value.visibilityGroups = []
+  inquiryStore.write()
+},
 
     configuration.value.visibility = value
     if (value !== 'groups') configuration.value.visibilityGroups = []
@@ -268,9 +273,11 @@ const visibilityType = computed({
   },
 })
 
-const allowedParticipationOptions = computed<ParticipationPolicyType[]>(
-  () => ALLOWED_PARTICIPATION[visibilityType.value] ?? ['everyone']
-)
+const allowedParticipationOptions = computed<ParticipationPolicyType[]>(() => {
+  const allowed = ALLOWED_PARTICIPATION[visibilityType.value]
+  if (allowed) return allowed
+  return ['none']
+})
 
 // Coerce incompatible current choice when visibility changes
 watch(visibilityType, (vis) => {
@@ -286,28 +293,24 @@ const extractIds = (items: Array<string | SearchItem>): string[] =>
   !items || !Array.isArray(items)
     ? []
     : (items
-        .map((it) =>
-          typeof it === 'string'
-            ? it
-            : it.id || it.userId || it.groupId || it.uid || it.value || null
-        )
-        .filter(Boolean) as string[])
+	.map((it) =>
+	  typeof it === 'string'
+	    ? it
+	    : it.id || it.userId || it.groupId || it.uid || it.value || null
+	)
+	.filter(Boolean) as string[])
 
 const visibilityGroups = computed({
   get: (): string[] => configuration.value?.visibilityGroups || [],
-  set: (groups: string[] | unknown[]) => {
-    const normalized = extractIds(groups)
-    if (!configuration.value) return
-
-    configuration.value.visibilityGroups = normalized
-
-    if (configuration.value.visibility === 'groups') {
-      if (normalized.length === 0) {
-        configuration.value.visibility = 'private'
-      }
-      inquiryStore.write()
-    }
-  },
+set: (groups: string[] | unknown[]) => {
+  const normalized = extractIds(groups)
+  if (!configuration.value) return
+  configuration.value.visibilityGroups = normalized
+  if (configuration.value.visibility === 'groups' && normalized.length === 0) {
+    configuration.value.visibility = 'private'
+  }
+  inquiryStore.write()
+},
 })
 
 const visibilityGroupsForDisplay = computed({
@@ -315,10 +318,10 @@ const visibilityGroupsForDisplay = computed({
     const groups = configuration.value?.visibilityGroups || []
     if (Array.isArray(groups) && groups.length > 0 && typeof groups[0] === 'string') {
       return groups.map((id) => ({
-        id,
-        groupId: id,
-        displayName: id,
-        type: 'group',
+	id,
+	groupId: id,
+	displayName: id,
+	type: 'group',
       }))
     }
     return groups
@@ -336,6 +339,10 @@ const localParticipationType = ref<ParticipationPolicyType>('everyone')
 const participationType = computed({
   get: (): ParticipationPolicyType => localParticipationType.value,
   set: (value: ParticipationPolicyType) => {
+    if (isLotteryLocked.value) {
+      showError(t('agora', 'Lottery is validated and cannot be changed'))
+      return
+    }
     localParticipationType.value = value
     showLotteryConfig.value = value === 'lottery'
     if (value !== 'lottery') {
@@ -404,6 +411,10 @@ const saveParticipationPolicy = async (
   config: ParticipationConfig
 ) => {
   if (!targetId.value) return
+  if (isLotteryLocked.value) {
+    showError(t('agora', 'Lottery is validated and cannot be changed'))
+    return
+  }
 
   if (participationGroupViolations.value.length > 0) {
     showError(t('agora', 'Participation groups must also be in the visibility groups.'))
@@ -460,7 +471,7 @@ const loadAccessData = async () => {
     localParticipationType.value = participationStore.participationType
     if (participationStore.participation) {
       localParticipationConfig.value = fromBackendConfig(
-        participationStore.participation.policyConfig
+	participationStore.participation.policyConfig
       )
     }
 
@@ -554,13 +565,13 @@ const executeLottery = async () => {
     await loadLotteryStatus()
     showSuccess(
       n(
-        'agora',
-        'Lottery completed successfully! {count} user selected.',
-        'Lottery completed successfully! {count} users selected.',
-        result.selection_count,
-        {
-          count: result.selection_count,
-        }
+	'agora',
+	'Lottery completed successfully! {count} user selected.',
+	'Lottery completed successfully! {count} users selected.',
+	result.selection_count,
+	{
+	  count: result.selection_count,
+	}
       )
     )
   } catch (error: any) {
@@ -568,6 +579,7 @@ const executeLottery = async () => {
     throw error
   }
 }
+
 
 const handleRunLottery = async () => {
   if (isLotteryLocked.value) {
@@ -584,16 +596,12 @@ const handleRunLottery = async () => {
       return
     }
     const requested = localParticipationConfig.value.selection_size || 1
-    if (poolInfo.value.length < requested) {
-      confirmMessage.value = t(
-        'agora',
-        'Only {available} users are available, but you requested {requested}. Continue?',
-        { available: poolInfo.value.length, requested }
-      )
-      pendingLotteryRun.value = executeLottery
-      showLotteryConfirm.value = true
-      return
-    }
+  if (poolInfo.value.length < requested) {
+    confirmMessage.value = t('agora', 'Only {available} users are available, but you requested {requested}. Continue?', { available: poolInfo.value.length, requested })
+    pendingLotteryRun.value = executeLottery
+    showLotteryConfirm.value = true
+    return
+  }
     await executeLottery()
   } catch (error: any) {
     showError(t('agora', 'Failed to run lottery: {error}', { error: error.message }))
@@ -611,7 +619,7 @@ const handleValidateLottery = async () => {
   } catch (error: any) {
     showError(
       t('agora', 'Failed to validate lottery: {error}', {
-        error: error.message,
+	error: error.message,
       })
     )
   }
@@ -695,7 +703,7 @@ const resetParticipation = async () => {
   } catch (error: any) {
     showError(
       t('agora', 'Failed to reset participation: {error}', {
-        error: error.message,
+	error: error.message,
       })
     )
   }
@@ -1349,8 +1357,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-								       SECTIONS (white cards)
-								       ============================================================ */
+       SECTIONS (white cards)
+       ============================================================ */
 .participation-section {
   background: var(--color-main-background);
   border: 1px solid var(--color-border);
@@ -1393,8 +1401,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-								       CONFIG PANELS (inset)
-								       ============================================================ */
+       CONFIG PANELS (inset)
+       ============================================================ */
 .config-panel {
   margin-top: 12px;
   padding: 12px;
@@ -1453,8 +1461,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-								       PARTICIPATION LEVEL (bitmask) — single global panel
-									       ============================================================ */
+       PARTICIPATION LEVEL (bitmask) — single global panel
+	       ============================================================ */
 .participation-level-panel {
   .level-header {
     display: flex;
@@ -1599,8 +1607,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-								       LOTTERY STATUS / ACTIONS / RESULTS
-									       ============================================================ */
+       LOTTERY STATUS / ACTIONS / RESULTS
+	       ============================================================ */
 .lottery-status {
   margin-top: 14px;
   padding-top: 14px;
@@ -1807,8 +1815,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-								       LOCKED / RESULTS
-									       ============================================================ */
+       LOCKED / RESULTS
+	       ============================================================ */
 .locked-notification {
   display: flex;
   align-items: center;
@@ -1920,8 +1928,8 @@ const resetParticipation = async () => {
 }
 
 /* ============================================================
-								       SPINNER
-									       ============================================================ */
+       SPINNER
+	       ============================================================ */
 .spinner {
   display: inline-block;
   width: 14px;

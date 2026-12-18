@@ -4,6 +4,29 @@
  */
 
 import type { User } from './user.types'
+import {
+  PARTICIPATION_NONE,
+  PARTICIPATION_VOTE,
+  PARTICIPATION_COMMENT,
+  PARTICIPATION_BOTH,
+  PARTICIPATION_OPTION,
+  PARTICIPATION_CREATE,
+  PARTICIPATION_ALL,
+} from './participation.types'
+
+/**
+ * @deprecated Use PARTICIPATION_* constants from './participation.types'.
+ * Kept as a compatibility shim for existing `PARTICIPATION.VOTE` references.
+ */
+export const PARTICIPATION = {
+  NONE: PARTICIPATION_NONE,
+  VOTE: PARTICIPATION_VOTE,
+  COMMENT: PARTICIPATION_COMMENT,
+  BOTH: PARTICIPATION_BOTH,
+  OPTION: PARTICIPATION_OPTION,
+  CREATE: PARTICIPATION_CREATE,
+  ALL: PARTICIPATION_ALL,
+} as const
 
 export type ShareType =
   | 'email'
@@ -15,16 +38,6 @@ export type ShareType =
   | 'public'
   | 'circle'
   | 'contactGroup'
-
-export const PARTICIPATION = {
-  NONE: 0,
-  VOTE: 1,
-  COMMENT: 2,
-  BOTH: 3,
-  OPTION: 4,
-  CREATE: 8,
-  ALL: 15,
-} as const
 
 export type PublicInquiryEmailConditions = 'mandatory' | 'optional' | 'disabled'
 

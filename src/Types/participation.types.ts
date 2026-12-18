@@ -20,14 +20,37 @@ export const ALLOWED_PARTICIPATION: Record<VisibilityType, ParticipationPolicyTy
   participants: ['none', 'everyone', 'users', 'groups', 'lottery'],
   everyone: ['none', 'everyone', 'groups', 'users', 'lottery'],
 }
-
+// ── Canonical participation bitmask (single source of truth) ──
 export const PARTICIPATION_NONE = 0
 export const PARTICIPATION_VOTE = 1
+export const PARTICIPATION_COMMENT = 2
+export const PARTICIPATION_OPTION = 4
 export const PARTICIPATION_CREATE = 8
 export const PARTICIPATION_ALL = 15
 
-export const GROUP_BITS = PARTICIPATION_VOTE | PARTICIPATION_CREATE
-export const maskGroupLevel = (n: number): number => n & GROUP_BITS
+// Convenience composites
+export const PARTICIPATION_BOTH = PARTICIPATION_VOTE | PARTICIPATION_COMMENT // 3
+
+// Group / public-share restricted bits (Vote + Create only)
+export const GROUP_PARTICIPATION_BITS = PARTICIPATION_VOTE | PARTICIPATION_CREATE // 9
+export const maskGroupLevel = (n: number): number => n & GROUP_PARTICIPATION_BITS
+
+// Public-share restricted bits (same as group restriction)
+export const PUBLIC_PARTICIPATION_BITS = GROUP_PARTICIPATION_BITS
+export const maskPublicLevel = (n: number): number => n & PUBLIC_PARTICIPATION_BITS
+
+// Bit descriptor list for UI iteration
+export const PARTICIPATION_BITS = [
+  { bit: PARTICIPATION_VOTE, label: 'Vote' },
+  { bit: PARTICIPATION_COMMENT, label: 'Comment' },
+  { bit: PARTICIPATION_OPTION, label: 'Add option' },
+  { bit: PARTICIPATION_CREATE, label: 'Create' },
+] as const
+
+export const GROUP_PARTICIPATION_BITS_LIST = [
+  { bit: PARTICIPATION_VOTE, label: 'Vote' },
+  { bit: PARTICIPATION_CREATE, label: 'Create' },
+] as const
 
 // ── Lottery sub-shapes (mirror LotteryRun / LotterySelection jsonSerialize) ──
 

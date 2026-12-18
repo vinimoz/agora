@@ -102,10 +102,13 @@ class ShareService
 			$this->shares = $this->shareMapper->findByInquiryGroup($inquiryOrInquiryGroupId);
 
             }
+	        } catch (ForbiddenException $e) {
+            return [];
         } catch (DoesNotExistException $e) {
             return [];
-        }
-        $this->sortByCategory();
+	}
+
+	$this->sortByCategory();
         return $this->shares;
     }
 

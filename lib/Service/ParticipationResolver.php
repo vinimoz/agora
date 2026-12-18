@@ -77,7 +77,9 @@ class ParticipationResolver
 	): int {
 		// Owner always has full participation on their own target.
 		if ($userId !== '' && $this->isTargetOwner($targetType, $targetId, $userId)) {
-			return \OCA\Agora\Db\ParticipationLevel::ALL;
+			return $targetType === Participation::TARGET_INQUIRY_GROUP
+				? ParticipationLevel::GROUP_MASK
+				: \OCA\Agora\Db\ParticipationLevel::ALL;
 		}
 
 		$policy = $this->participationMapper->findByTarget($targetType, $targetId);
