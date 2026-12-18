@@ -609,6 +609,7 @@ OC.L10N.register(
     "Moderation" : "Usimamizi",
     "None" : "Hakuna",
     "Threshold" : "Kizingiti",
+    "Closed" : "Imefungwa",
     "Unlimited" : "Isiyo na kikomo",
     "Enabled" : "Washwa",
     "Disabled" : "Ilizimwa",

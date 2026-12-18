@@ -567,6 +567,7 @@ OC.L10N.register(
     "Expiration" : "Lejárat",
     "Changes saved" : "Változtatások mentve",
     "optional" : "nem kötelező",
+    "Form" : "Űrlap",
     "File" : "Fájl",
     "Deck" : "Kártyák",
     "Confirm file deletion" : "Fájl törlés megerősítése",

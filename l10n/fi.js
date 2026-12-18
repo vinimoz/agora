@@ -280,6 +280,7 @@ OC.L10N.register(
     "Expiration" : "Vanheneminen",
     "Changes saved" : "Muutokset tallennettu",
     "optional" : "valinnainen",
+    "Form" : "Lomake",
     "File" : "Tiedosto",
     "Deck" : "Pakka",
     "Confirm file deletion" : "Vahvista tiedoston poisto",

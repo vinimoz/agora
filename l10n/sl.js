@@ -357,6 +357,7 @@ OC.L10N.register(
     "Change" : "Spreminjanje",
     "Expiration" : "Datum preteka",
     "optional" : "izbirno",
+    "Form" : "Vprašalnik",
     "File" : "Datoteka",
     "Deck" : "Deck",
     "Confirm file deletion" : "Potrdi brisanje",

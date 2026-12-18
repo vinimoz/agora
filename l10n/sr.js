@@ -583,6 +583,7 @@ OC.L10N.register(
     "Extended title" : "Проширени наслов",
     "Expiration" : "Истиче",
     "optional" : "необавезно",
+    "Form" : "Формулар",
     "File" : "Фајл",
     "Deck" : "Deck",
     "Confirm file deletion" : "Потврдите брисање фајла",

@@ -252,6 +252,7 @@ OC.L10N.register(
     "Change" : "Promijeni",
     "Expiration" : "Istječe",
     "optional" : "neobavezno",
+    "Form" : "Obrazac",
     "File" : "Datoteka",
     "Deck" : "Deck",
     "Delete file" : "Izbrisati datoteku",

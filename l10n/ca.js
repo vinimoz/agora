@@ -408,6 +408,7 @@ OC.L10N.register(
     "Expiration" : "Caducitat",
     "Changes saved" : "Canvis guardats",
     "optional" : "opcional",
+    "Form" : "Formulari",
     "File" : "Fitxer",
     "Deck" : "Targetes",
     "Delete file" : "Suprimeix el fitxer",

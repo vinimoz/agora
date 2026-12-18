@@ -376,6 +376,7 @@ OC.L10N.register(
     "Failed to save settings" : "Тохиргоог хадгалж чадсангүй",
     "Change" : "Өөрчлөх",
     "Extended title" : "Өргөтгөсөн гарчиг",
+    "Form" : "Маягт",
     "File" : "Файл",
     "Deck" : "–ê–∂–ª—ã–Ω —Ç–∞–ª–±–∞—Ä",
     "Delete file" : "Файл устгах",

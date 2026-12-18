@@ -398,6 +398,7 @@ OC.L10N.register(
     "Expiration" : "Utløpsdato",
     "Changes saved" : "Endringer lagret",
     "optional" : "valgfri",
+    "Form" : "Skjema",
     "File" : "Fil",
     "Deck" : "Stokk",
     "Confirm file deletion" : "Bekreft sletting av fil",

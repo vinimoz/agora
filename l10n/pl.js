@@ -335,6 +335,7 @@ OC.L10N.register(
     "Expiration" : "Wygaśnięcie",
     "Changes saved" : "Zmiany zapisane",
     "optional" : "opcjonalnie",
+    "Form" : "Formularz",
     "File" : "Plik",
     "Deck" : "Tablica",
     "Delete file" : "Usuń plik",

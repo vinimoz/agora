@@ -429,6 +429,7 @@ OC.L10N.register(
     "Expiration" : "Валидност",
     "Changes saved" : "Промените са запазени",
     "optional" : "по избор",
+    "Form" : "Формуляр",
     "File" : "Файл",
     "Deck" : "Deck",
     "Confirm file deletion" : "Потвърждаване на изтриването на файла",

@@ -447,6 +447,7 @@ OC.L10N.register(
     "Extended title" : "Titolo esteso",
     "Expiration" : "Scadenza",
     "optional" : "Facoltativo",
+    "Form" : "Modulo",
     "File" : "File",
     "Deck" : "Deck",
     "Delete file" : "Elimina file",

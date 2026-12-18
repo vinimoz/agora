@@ -700,6 +700,7 @@ OC.L10N.register(
     "Expiration" : "Дійсний до",
     "Changes saved" : "Зміни збережено",
     "optional" : "необов'язково",
+    "Form" : "Форма",
     "File" : "Файл",
     "Deck" : "Колода",
     "Confirm file deletion" : "Підтвердити вилучення файлу",
