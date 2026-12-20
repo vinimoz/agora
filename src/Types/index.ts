@@ -12,6 +12,7 @@ export * from './appSettings.types'
 export * from './comments.types'
 export * from './activity.types'
 export * from './share.types'
+export * from './participation.types'
 
 // ─── Group types ─────────────────────────────────────────────
 export type {

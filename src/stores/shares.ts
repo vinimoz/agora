@@ -65,33 +65,43 @@ export const useSharesStore = defineStore('shares', {
 
   actions: {
     async load(purpose: SharePurpose = 'inquiry'): Promise<void> {
-      let inquiryOrInquiryGroupId: number = 0
+      let inquiryOrInquiryGroupId = 0
 
       if (purpose === 'inquiryGroup') {
         const inquiryGroupStore = useInquiryGroupStore()
-        Logger.info('Loading group shares')
-
-        // Fixed: was `!inquiryGroupStore.id === 0` (always false)
         if (inquiryGroupStore.id === 0) {
-          throw new Error('Current group is not set')
+          // Not an error — group not yet loaded. Leave shares empty.
+          return
         }
         inquiryOrInquiryGroupId = inquiryGroupStore.id
       } else {
-        Logger.info('Loading inquiry shares')
         const sessionStore = useSessionStore()
         inquiryOrInquiryGroupId = sessionStore.currentInquiryId
+        if (!inquiryOrInquiryGroupId) return
       }
 
       try {
         const response = await SharesAPI.getShares(inquiryOrInquiryGroupId, purpose)
-        this.shares = response.data.shares
+        this.shares = response.data.shares ?? []
       } catch (error) {
-        this.handleError(
+        const axiosErr = error as AxiosError
+        if (axiosErr?.code === 'ERR_CANCELED') return
+
+        // 404 → the endpoint isn't implemented for this target type yet,
+        // or the resource genuinely has no shares. Treat as empty, not error.
+        if (axiosErr?.response?.status === 404) {
+          Logger.info('Shares endpoint returned 404 — treating as empty', {
+            payload: { purpose, id: inquiryOrInquiryGroupId },
+          })
+          this.shares = []
+          return
+        }
+
+        Logger.error('Error loading shares', {
           error,
-          'Error loading shares',
-          { inquiryId: inquiryOrInquiryGroupId },
-          purpose
-        )
+          payload: { purpose, id: inquiryOrInquiryGroupId },
+        })
+        // Read failures: don't throw. Leave shares unchanged.
       }
     },
 
@@ -269,7 +279,6 @@ export const useSharesStore = defineStore('shares', {
 
     reset(): void {
       this.shares = []
-      this.purpose = null
     },
 
     handleError(
@@ -279,11 +288,8 @@ export const useSharesStore = defineStore('shares', {
       purpose: SharePurpose = 'inquiry'
     ): void {
       if ((error as AxiosError)?.code === 'ERR_CANCELED') return
-
       Logger.error(message, { error, payload })
 
-      // Reload the correct context; swallow reload errors to avoid masking the original
-      this.load(purpose).catch(() => undefined)
       throw error
     },
   },

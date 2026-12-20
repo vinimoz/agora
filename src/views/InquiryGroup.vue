@@ -238,26 +238,41 @@
           <!-- STATE B / C — Type selected OR a specific slug                 -->
           <!-- ============================================================= -->
           <template v-else>
-            <div class="section-header">
-              <div class="section-title-block">
-                <!-- Back to types, only in state B -->
-                <NcButton
-                  v-if="!hasSlug && currentGroupType"
-                  type="tertiary"
-                  class="back-to-types"
-                  @click="clearSelectedType"
-                >
-                  ← {{ t('agora', 'All group types') }}
-                </NcButton>
-                <h3>{{ sectionTitle }}</h3>
-              </div>
+<div class="section-header">
+  <div class="section-title-block">
+    <!-- Back to types, only in state B -->
+    <NcButton
+      v-if="!hasSlug && currentGroupType"
+      type="tertiary"
+      class="back-to-types"
+      @click="clearSelectedType"
+    >
+      ← {{ t('agora', 'All group types') }}
+    </NcButton>
+    <h3>{{ sectionTitle }}</h3>
+  </div>
 
-              <div v-if="canUserEditGroup(currentInquiryGroup)" class="section-actions">
-                <NcButton class="create-button" @click="createInquiryGroup(currentGroupType)">
-                  ➕ {{ t('agora', 'Create group') }}
-                </NcButton>
-              </div>
-            </div>
+  <div
+    v-if="canUserEditGroup(currentInquiryGroup) || (hasSlug && canCreateInquiryHere)"
+    class="section-actions"
+  >
+    <NcButton
+      v-if="canUserEditGroup(currentInquiryGroup)"
+      class="create-button"
+      @click="createInquiryGroup(currentGroupType)"
+    >
+      ➕ {{ t('agora', 'Create group') }}
+    </NcButton>
+
+    <NcButton
+      v-if="hasSlug && canCreateInquiryHere"
+      class="create-button create-inquiry-button"
+      @click="handleCreateInquiry"
+    >
+      ➕ {{ t('agora', 'Create inquiry') }}
+    </NcButton>
+  </div>
+</div>
 
             <!-- Groups of the selected type (state B) or children (state C) -->
             <div v-if="displayedGroups.length > 0" class="groups-grid">
@@ -377,6 +392,13 @@
               >
                 {{ t('agora', 'Create first group') }}
               </NcButton>
+              <NcButton
+                v-if="hasSlug && canCreateInquiryHere"
+                type="primary"
+                @click="handleCreateInquiry"
+              >
+                {{ t('agora', 'Create first inquiry') }}
+              </NcButton>
             </div>
 
             <!--
@@ -485,6 +507,7 @@
           :family="createDialogFamily"
           :parent-inquiry-id="currentInquiryGroup?.id ?? null"
           :available-groups="availableGroups"
+          :parent-group-id="currentInquiryGroup?.id ?? null"
           @close="closeCreateDialog"
           @added="onInquiryAdded"
         />
@@ -528,7 +551,6 @@ import { getInquiryGroupTypeData } from '../helpers/modules/InquiryHelper.ts'
 import InquiryGroupCreateDlg from '../components/Create/InquiryGroupCreateDlg.vue'
 import InquiryCreateDlg from '../components/Create/InquiryCreateDlg.vue'
 import type { InquiryGroupType, InquiryGroup } from '../Types/inquiryGroups.types.ts'
-import { createInquiryGroupContext, canArchive, canEdit, canDelete } from '../utils/permissions.ts'
 import InquiryGroupViewMain from '../components/InquiryGroup/InquiryGroupViewMain.vue'
 import ExperienceRenderer from '../components/Experience/ExperienceRenderer.vue'
 import ExperienceSwitcher from '../components/Experience/ExperienceSwitcher.vue'
@@ -538,6 +560,13 @@ import type { ExperienceKey, DisplayMode } from '../composables/useExperience'
 import type { DisplayType } from '../Types/experience.types'
 import type { Inquiry, Option } from '../Types/index.ts'
 import InquiryInteractionShell from '../components/Inquiry/InquiryInteractionShell.vue'
+import {
+  createInquiryGroupContext,
+  canArchive,
+  canEdit,
+  canDelete,
+  canCurrentUserCreateInGroup,
+} from '../utils/permissions.ts'
 
 // ============================================================
 // Props (route-provided)
@@ -566,7 +595,11 @@ const createGroupDlgToggle = ref(false)
 const selectedInquiryGroupTypeForCreation = ref<InquiryGroupType | null>(null)
 const groupNotFound = ref(false)
 
-const showCreateDialog = computed(() => route.query.viewMode === 'create')
+const localCreateDialogOpen = ref(false)
+
+const showCreateDialog = computed(
+  () => route.query.viewMode === 'create' || localCreateDialogOpen.value
+)
 
 const showDeleteDialog = ref(false)
 const deleteDialogGroup = ref<InquiryGroup | null>(null)
@@ -651,6 +684,24 @@ function handleOpenPanel(payload: { inquiry: Inquiry; zone: string; target: stri
 const canCreateInFamily = computed(
   () => sessionStore.currentUser.isAdmin === true || sessionStore.currentUser.isGroupEditor === true
 )
+
+function closeCreateDialog() {
+  localCreateDialogOpen.value = false
+  // clear the query flag if it was set by routing
+  if (route.query.viewMode === 'create') {
+    const query = { ...route.query }
+    delete query.viewMode
+    router.replace({ query })
+  }
+}
+
+// ============================================================
+// Permission: can the current user create an inquiry in this group?
+// ============================================================
+const canCreateInquiryHere = computed<boolean>(() => {
+  if (!currentInquiryGroup.value) return false
+  return canCurrentUserCreateInGroup(currentInquiryGroup.value)
+})
 
 const activeTool = ref<string>('')
 
@@ -855,13 +906,17 @@ function familyKeyOf(f: { family_type?: string; type?: string }): string {
   return f.family_type || f.type || ''
 }
 
-function handleCreateInquiry() {
+	function handleCreateInquiry() {
   if (!currentInquiryGroup.value) return
-  router.push({
-    name: 'group-list',
-    params: { slug: currentInquiryGroup.value.slug },
-    query: { ...route.query, viewMode: 'create' },
-  })
+  const slug = currentInquiryGroup.value.slug
+  const query = { ...route.query, viewMode: 'create' }
+
+  if (slug) {
+    router.push({ name: 'group-list', params: { slug }, query })
+  } else if (currentInquiryGroup.value.id) {
+    // fallback: stay on the same route, just toggle the query flag
+    router.replace({ query })
+  }
 }
 
 function groupsOfType(typeKey: string): InquiryGroup[] {

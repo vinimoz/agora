@@ -34,15 +34,17 @@ import NcRichContenteditable from '@nextcloud/vue/components/NcRichContenteditab
 import InquiryEditor from '../Editor/InquiryEditor.vue'
 import OptionEditView from '../Options/OptionEditView.vue'
 import { InquiryGeneralIcons, StatusIcons } from '../../utils/icons.ts'
+import type { Inquiry, InquiryType, OptionType } from '@Types/'
+
+import { useParticipationStore } from '../../stores/participation'
 import {
   canSupport,
-  canComment,
+  canCommentInInquiry,
+  canParticipateInInquiry,
   canEdit,
-  canParticipate,
   canView,
   createInquiryContext,
 } from '../../utils/permissions.ts'
-import type { Inquiry, InquiryType, OptionType } from '@Types/'
 
 // Props
 const props = defineProps<{
@@ -58,6 +60,23 @@ const inquiriesStore = useInquiriesStore()
 const route = useRoute()
 const router = useRouter()
 const attachmentsStore = useAttachmentsStore()
+const participationStore = useParticipationStore()
+const participationPolicy = computed(() => participationStore.participation)
+
+// Context for permissions
+const context = computed(() => {
+  if (!isStoreReady.value) return null
+  return createInquiryContext(inquiryStore, sessionStore.appSettings)
+})
+
+const canEditHere = computed(() => context.value && canEdit(context.value))
+const canSupportHere = computed(() => (context.value ? canSupport(context.value) : false))
+const canCommentHere = computed(() =>
+  context.value ? canCommentInInquiry(context.value, participationPolicy.value) : false
+)
+const canParticipateHere = computed(() =>
+  context.value ? canParticipateInInquiry(context.value, participationPolicy.value) : false
+)
 
 const imageFileInput = ref(null)
 const currentCoverUrl = ref('')
@@ -76,12 +95,6 @@ const isStoreReady = computed(
     sessionStore.appSettings &&
     Object.keys(sessionStore.appSettings).length > 0
 )
-
-// Context for permissions
-const context = computed(() => {
-  if (!isStoreReady.value) return null
-  return createInquiryContext(inquiryStore, sessionStore.appSettings)
-})
 
 // Form fields
 const selectedCategory = ref(inquiryStore.categoryId || 0)
@@ -478,8 +491,6 @@ const timeExpirationRelative = computed(() => {
   return t('agora', 'never')
 })
 
-const canCommentOnInquiry = computed(() => (context.value ? canComment(context.value) : false))
-
 // Add this with your other computed properties
 const canSupportInquiry = computed(() =>
   // You might have a context or permission check here
@@ -489,11 +500,6 @@ const canSupportInquiry = computed(() =>
 const canEditInquiry = computed(() =>
   // You might have a context or permission check here
   context.value ? canEdit(context.value) : false
-)
-
-const canParticipateInquiry = computed(() =>
-  // You might have a context or permission check here
-  context.value ? canParticipate(context.value) : false
 )
 
 // Format date
@@ -677,7 +683,7 @@ const expirationDate = computed({
 
         <!-- Counters -->
         <div class="counters-section">
-          <div v-if="canCommentOnInquiry" class="counter-item">
+          <div v-if="canCommentInInquiry" class="counter-item">
             <div class="counter-icon">
               <component :is="InquiryGeneralIcons.Comment" :size="20" />
             </div>
@@ -927,7 +933,7 @@ const expirationDate = computed({
       </div>
     </div>
 
-    <OptionEditView v-if="canParticipateInquiry" :has-visible-families="hasVisibleFamilies" />
+    <OptionEditView v-if="canParticipateInInquiry" :has-visible-families="hasVisibleFamilies" />
   </div>
 </template>
 

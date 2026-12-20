@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useSessionStore } from '../stores/session.ts'
+import { useInquiryGroupStore } from '../stores/inquiryGroup.ts'
 import { useAppSettingsStore } from '../stores/appSettings.ts'
 import { useParticipationStore } from '../stores/participation.ts'
 import { isInquiryFinalStatus } from '../helpers/modules/InquiryHelper'
+import type { ParticipationPolicy, ParticipationTargetType } from '../Types/participation.types.ts'
 import type { Inquiry, InquiryGroup, Option, VisibilityType } from '../Types/index.ts'
-import type { ParticipationPolicy } from '../Types/participation.types.ts'
 import {
   PARTICIPATION_NONE,
   PARTICIPATION_VOTE,
@@ -205,21 +206,23 @@ function isContentOwner(contentOwnerId: string): boolean {
 
 export function createInquiryContext(
   inquiry: Inquiry,
-  targetOverride?: { type: ParticipationTargetType; id: number }
+  targetOverride?: {
+    type: ParticipationTargetType
+    id: number
+  }
 ): PermissionContext | null {
   if (targetOverride?.type === 'inquiry_group') {
     const groupStore = useInquiryGroupStore()
-    const group = groupStore.currentInquiryGroup
-    if (group && group.id === targetOverride.id) {
+    const group = groupStore.inquiryGroup // ← typed as InquiryGroup
+
+    if (group.id === targetOverride.id) {
       return createInquiryGroupContext(group)
     }
   }
-  // ...existing validation + return
-}
 
-export function createInquiryContext(inquiry: Inquiry): PermissionContext | null {
   if (!inquiry) return null
-  if (!inquiry?.owner || !inquiry.configuration || !inquiry.status) {
+
+  if (!inquiry.owner || !inquiry.configuration || !inquiry.status) {
     console.warn('createInquiryContext: invalid inquiry', inquiry)
     return null
   }
@@ -268,13 +271,16 @@ export function createOptionContext(
   }
 }
 
-export function createInquiryGroupContext(group: InquiryGroup): PermissionContext {
+export function createInquiryGroupContext(
+  group: InquiryGroup | null | undefined
+): PermissionContext | null {
+  if (!group || !group.owner || !group.configuration || !group.status) return null
   return {
     userType: getCurrentUserType(),
     contentType: ContentType.InquiryGroup,
     isOwner: isContentOwner(group.owner.id),
 
-    visibilityLevel: group.configuration.visibility as VisibilityType,
+    visibilityLevel: group.configuration.visibility,
     visibilityGroups: group.configuration.visibilityGroups ?? [],
     visibilityUsers: group.configuration.visibilityUsers ?? [],
 
@@ -590,25 +596,27 @@ export function canLock(ctx: PermissionContext): boolean {
  * ============================================================ */
 
 export function canShare(ctx: PermissionContext): boolean {
-  const sessionStore = useSessionStore()
-
+  console.log(' CAN SHARE ', ctx)
   if (ctx.isArchived || ctx.isDeleted) return false
 
+  console.log(' CAN SHARE ', 1)
   if (ctx.moderationStatus === 'pending' && ctx.userType !== UserType.Moderator) return false
 
+  console.log(' CAN SHARE ', 2)
   if (ctx.userType === UserType.Admin || ctx.isOwner) {
     return true
   }
-
+  console.log(' CAN SHARE ', 3)
   if (ctx.userType === UserType.Guest) return false
 
-  if (sessionStore.appPermissions.allAccess) return true
-
+  console.log(' CAN SHARE ', 4)
   if (ctx.userType === UserType.Moderator) {
     return getCurrentModeratorRights()?.addShares ?? true
   }
+  console.log(' CAN SHARE ', 5)
 
   if (!hasGroupAccess(ctx)) return false
+  console.log(' CAN SHARE ', 6)
 
   return false
 }
@@ -971,6 +979,46 @@ export function canParticipate(
   return resolveParticipationLevel(policy, user) !== PARTICIPATION_NONE
 }
 
+/* ============================================================
+ * INQUIRY GROUP — PARTICIPATION-BASED CREATION
+ * ============================================================ */
+
+/**
+ * Check whether the current user has the PARTICIPATION_CREATE bit
+ * on the given inquiry group (via its participation policy).
+ *
+ * Falls back to the legacy group-editor / admin check when no
+ * participation policy is attached to the group.
+ */
+export function canCreateInquiryInGroup(
+  group: InquiryGroup | null | undefined,
+  policy?: ParticipationPolicy | null
+): boolean {
+  if (!group) return false
+  const ctx = createInquiryGroupContext(group)
+  if (!ctx) return false
+  if (ctx.isArchived || ctx.isDeleted) return false
+  if (ctx.userType === UserType.Admin || ctx.isOwner) return true
+  if (useSessionStore().currentUser?.isGroupEditor) return true
+  return canCreateInGroup(ctx, policy)
+}
+
+/**
+ * Convenience wrapper: resolves the group's participation policy
+ * from the participation store and delegates to `canCreateInquiryInGroup`.
+ *
+ * Use this in components when you don't already have the policy object.
+ */
+export function canCurrentUserCreateInGroup(group: InquiryGroup | null | undefined): boolean {
+  if (!group) return false
+  const store = useParticipationStore()
+  if (store.target?.type === 'inquiry_group' && store.target.id === group.id) {
+    policy = store.participation
+  }
+  const isCurrentTarget = store.target?.type === 'inquiry_group' && store.target.id === group.id
+  return canCreateInquiryInGroup(group, isCurrentTarget ? store.participation : null)
+}
+
 /**
  * Participation rights granted by the current share context.
  *
@@ -988,15 +1036,9 @@ function getShareParticipationRights(): {
   canCreate: boolean
   canParticipate: boolean
 } | null {
-  const isRestricted = share.type === 'public' || !!share.groupId
-  const effectiveLevel = isRestricted
-    ? share.type === 'public'
-      ? maskPublicLevel(level)
-      : maskGroupLevel(level)
-    : level
-
   const sessionStore = useSessionStore()
   const share = sessionStore.share
+
   if (share?.deleted) {
     return {
       canVote: false,
@@ -1006,6 +1048,7 @@ function getShareParticipationRights(): {
       canParticipate: false,
     }
   }
+
   if (!share || !share.type) return null
 
   const PUBLIC_SHARE_TYPES = ['public', 'email', 'contact', 'external']
@@ -1013,6 +1056,14 @@ function getShareParticipationRights(): {
   if (!isGuestShareContext) return null
 
   const level = Number(share.participationLevel ?? 0)
+
+  const isRestricted = share.type === 'public' || !!share.groupId
+  const effectiveLevel = isRestricted
+    ? share.type === 'public'
+      ? maskPublicLevel(level)
+      : maskGroupLevel(level)
+    : level
+
   return {
     canVote: share.canVote ?? (effectiveLevel & PARTICIPATION_VOTE) === PARTICIPATION_VOTE,
     canComment:
@@ -1022,6 +1073,29 @@ function getShareParticipationRights(): {
     canParticipate: share.canParticipate ?? effectiveLevel !== PARTICIPATION_NONE,
   }
 }
+
+// ── Group-scoped participation helpers ──────────────────────────
+// Group policies only carry VOTE and CREATE bits
+// (see GROUP_PARTICIPATION_BITS in participation.types.ts).
+// COMMENT and OPTION are inquiry-scope concepts and are not valid
+// on a group policy — no helpers are provided for them here.
+
+export function canVoteInGroup(
+  ctx: PermissionContext,
+  policy?: ParticipationPolicy | null
+): boolean {
+  if (ctx.contentType !== ContentType.InquiryGroup) return false
+  return canVoteInInquiry(ctx, policy)
+}
+
+export function canCreateInGroup(
+  ctx: PermissionContext,
+  policy?: ParticipationPolicy | null
+): boolean {
+  if (ctx.contentType !== ContentType.InquiryGroup) return false
+  return canCreateInInquiry(ctx, policy)
+}
+
 export function canVoteInInquiry(
   ctx: PermissionContext,
   policy?: ParticipationPolicy | null
@@ -1466,6 +1540,8 @@ export default {
   canShareExternal,
   canUseResource,
   canVoteInInquiry,
+  canVoteInGroup,
+  canCreateInGroup,
   canCommentInInquiry,
   canAccessOptionsInInquiry,
   canCreateInInquiry,
@@ -1500,6 +1576,8 @@ export default {
   canParticipate,
   canParticipateInInquiry,
   getParticipationStatus,
+  canCreateInquiryInGroup,
+  canCurrentUserCreateInGroup,
 
   // Moderation
   canEditResult,

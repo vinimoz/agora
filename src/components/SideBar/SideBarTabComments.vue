@@ -16,13 +16,25 @@ import CommentsIcon from 'vue-material-design-icons/CommentProcessingOutline.vue
 
 import { useInquiryStore } from '../../stores/inquiry'
 import { useCommentsStore } from '../../stores/comments'
+import { useParticipationStore } from '../../stores/participation'
 import ConfigBox from '../Base/modules/ConfigBox.vue'
 import CardDiv from '../Base/modules/CardDiv.vue'
+
+import { canCommentInInquiry, createInquiryContext } from '../../utils/permissions.ts'
 
 const props = defineProps<{ inquiry?: Inquiry }>()
 
 const inquiryStore = useInquiryStore()
 const commentsStore = useCommentsStore()
+const participationStore = useParticipationStore()
+
+const commentContext = computed(() => (inquiryStore.id ? createInquiryContext(inquiryStore) : null))
+
+const canComposeComment = computed(() =>
+  commentContext.value
+    ? canCommentInInquiry(commentContext.value, participationStore.participation)
+    : false
+)
 
 const currentInquiryId = computed(() => props.inquiry?.id ?? inquiryStore.id)
 
@@ -69,8 +81,9 @@ onBeforeRouteLeave(() => {
     </CardDiv>
   </ConfigBox>
 
-  <CommentAdd />
+  <CommentAdd v-if="canComposeComment" />
   <Comments v-if="!showEmptyContent" :inquiry-only="true" />
+
   <NcEmptyContent v-else v-bind="emptyContentProps">
     <template #icon>
       <CommentsIcon />

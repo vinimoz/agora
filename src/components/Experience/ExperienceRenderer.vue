@@ -628,7 +628,9 @@ const effectiveArchitecture = computed(() => {
 // ============================================================
 const heroStats = computed(() => {
   const uid = context.value.userId
+
   const list = props.inquiries || []
+
   if (!uid) {
     return { shared: 0, withParticipants: 0, owned: 0, groupInquiries: 0 }
   }

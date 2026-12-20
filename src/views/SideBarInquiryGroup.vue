@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { emit, subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { t } from '@nextcloud/l10n'
 
@@ -18,32 +18,35 @@ import {
   SideBarTabAccessInquiryGroup,
   SideBarTabGroupMisc,
 } from '../components/SideBar/index.js'
+import { useInquiryGroupStore } from '../stores/inquiryGroup.ts'
+import {
+  createInquiryGroupContext,
+  canModifyInquiryGroup,
+  canShare,
+  canViewInquiryGroup,
+} from '../utils/permissions.ts'
 
 const showSidebar = ref(window.innerWidth > 920)
 const activeTab = ref(t('agora', 'Comments').toLowerCase())
 
+const groupStore = useInquiryGroupStore()
+const groupContext = computed(() => (groupStore.id ? createInquiryGroupContext(groupStore) : null))
+
+const onSidebarToggle = (payload: { open?: boolean; activeTab?: string }) => {
+  showSidebar.value = payload?.open ?? !showSidebar.value
+  activeTab.value = payload?.activeTab ?? activeTab.value
+}
+const onSidebarChangeTab = (payload: { activeTab?: string }) => {
+  activeTab.value = payload?.activeTab ?? activeTab.value
+}
+
 onMounted(() => {
-  subscribe(Event.SidebarToggle, (payload) => {
-    showSidebar.value = payload?.open ?? !showSidebar.value
-    activeTab.value = payload?.activeTab ?? activeTab.value
-  })
-  subscribe(Event.SidebarChangeTab, (payload) => {
-    activeTab.value = payload?.activeTab ?? activeTab.value
-  })
+  subscribe(Event.SidebarToggle, onSidebarToggle)
+  subscribe(Event.SidebarChangeTab, onSidebarChangeTab)
 })
-
 onUnmounted(() => {
-  // Store the toggle handler to properly unsubscribe
-  const toggleHandler = (payload: any) => {
-    showSidebar.value = payload?.open ?? !showSidebar.value
-    activeTab.value = payload?.activeTab ?? activeTab.value
-  }
-  const changeTabHandler = (payload: any) => {
-    activeTab.value = payload?.activeTab ?? activeTab.value
-  }
-
-  unsubscribe(Event.SidebarToggle, toggleHandler)
-  unsubscribe(Event.SidebarChangeTab, changeTabHandler)
+  unsubscribe(Event.SidebarToggle, onSidebarToggle)
+  unsubscribe(Event.SidebarChangeTab, onSidebarChangeTab)
 })
 
 function closeSideBar() {
@@ -60,21 +63,36 @@ function closeSideBar() {
       :name="t('agora', 'Details')"
       @close="closeSideBar()"
     >
-      <NcAppSidebarTab id="configuration" :order="1" :name="t('agora', 'Configuration')">
+      <NcAppSidebarTab
+        v-if="groupContext && canModifyInquiryGroup(groupContext)"
+        id="configuration"
+        :order="1"
+        :name="t('agora', 'Configuration')"
+      >
         <template #icon>
           <component :is="InquiryGeneralIcons.Wrench" />
         </template>
         <SideBarTabConfigurationInquiryGroup />
       </NcAppSidebarTab>
 
-      <NcAppSidebarTab id="misc" :order="2" :name="t('agora', 'Settings')">
+      <NcAppSidebarTab
+        v-if="groupContext && canModifyInquiryGroup(groupContext)"
+        id="misc"
+        :order="2"
+        :name="t('agora', 'Settings')"
+      >
         <template #icon>
           <component :is="InquiryGeneralIcons.Map" />
         </template>
         <SideBarTabGroupMisc />
       </NcAppSidebarTab>
 
-      <NcAppSidebarTab id="sharing" :order="3" :name="t('agora', 'Access')">
+      <NcAppSidebarTab
+        v-if="groupContext && canShare(groupContext)"
+        id="sharing"
+        :order="3"
+        :name="t('agora', 'Access')"
+      >
         <template #icon>
           <component :is="InquiryGeneralIcons.Share" />
         </template>

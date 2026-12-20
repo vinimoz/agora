@@ -117,10 +117,14 @@ const municipalityDefaults: HomeConfig = {
   },
 }
 
-export const HOME_TEMPLATES: Record<OrganizationType, HomeConfig> = {
+export const FALLBACK_HOME_TEMPLATE: HomeConfig = municipalityDefaults
+
+export const HOME_TEMPLATES: Partial<Record<OrganizationType, HomeConfig>> = {
   municipality: municipalityDefaults,
 }
-export const HOME_DEFAULTS = HOME_TEMPLATES.municipality
+
+export const HOME_DEFAULTS: HomeConfig = FALLBACK_HOME_TEMPLATE
+
 export function getHomeTemplate(type: OrganizationType = 'municipality'): HomeConfig {
-  return HOME_TEMPLATES[type] ?? HOME_TEMPLATES.municipality
+  return HOME_TEMPLATES[type] ?? FALLBACK_HOME_TEMPLATE
 }

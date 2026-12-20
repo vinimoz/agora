@@ -23,11 +23,7 @@ import SharesListUnsent from '../Shares/SharesListUnsent.vue'
 import SharesListLocked from '../Shares/SharesListLocked.vue'
 
 import { ALLOWED_PARTICIPATION } from '../../Types/participation.types.ts'
-import type {
-  ParticipationPolicyType,
-  ParticipationTargetType,
-  LotteryMode,
-  LotteryMethod,
+import {
   PARTICIPATION_NONE,
   PARTICIPATION_VOTE,
   PARTICIPATION_COMMENT,
@@ -38,17 +34,21 @@ import type {
   GROUP_PARTICIPATION_BITS,
   maskGroupLevel,
 } from '../../Types/participation.types.ts'
+import type {
+  ParticipationPolicyType,
+  ParticipationTargetType,
+  LotteryMode,
+  LotteryMethod,
+} from '../../Types/participation.types.ts'
 
 // ============================================================
 // PARTICIPATION LEVELS  (mirrors OCA\Agora\Db\Trait\HasParticipationLevel)
 // ============================================================
 
-const participationLevelOptions = [
-  { value: PARTICIPATION_VOTE, label: 'Vote' },
-  { value: PARTICIPATION_COMMENT, label: 'Comment' },
-  { value: PARTICIPATION_OPTION, label: 'Add option' },
-  { value: PARTICIPATION_CREATE, label: 'Create' },
-] as const
+const participationLevelOptions = PARTICIPATION_BITS.map((b) => ({
+  value: b.bit,
+  label: b.label,
+}))
 
 // ============================================================
 // TYPES
@@ -92,7 +92,6 @@ const hasParticipationLevel = (bit: number): boolean => (participationLevel.valu
 
 const isLotteryLocked = computed(() => participationStore.lotteryStatus?.is_validated === true)
 const isLoadingLotteryStatus = computed(() => participationStore.loading.lottery)
-
 
 const toggleParticipationLevel = (bit: number) => {
   if (isLotteryLocked.value) {
@@ -222,13 +221,13 @@ const loading = computed(() => participationStore.loading)
 
 const participationConfig = computed({
   get: (): ParticipationConfig => localParticipationConfig.value,
-set: (config: ParticipationConfig) => {
-  if (isLotteryLocked.value) return
-  localParticipationConfig.value = config
-  if (localParticipationType.value !== 'lottery') {
-    saveParticipationPolicy(localParticipationType.value, config)
-  }
-},
+  set: (config: ParticipationConfig) => {
+    if (isLotteryLocked.value) return
+    localParticipationConfig.value = config
+    if (localParticipationType.value !== 'lottery') {
+      saveParticipationPolicy(localParticipationType.value, config)
+    }
+  },
 })
 
 // ============================================================
@@ -260,13 +259,8 @@ const isParticipationForced = computed(() => allowedParticipationOptions.value.l
 // ============================================================
 const visibilityType = computed({
   get: () => configuration.value?.visibility || 'private',
-set: (value: string) => {
-  if (!configuration.value) return
-  configuration.value.visibility = value
-  if (value !== 'groups') configuration.value.visibilityGroups = []
-  inquiryStore.write()
-},
-
+  set: (value: string) => {
+    if (!configuration.value) return
     configuration.value.visibility = value
     if (value !== 'groups') configuration.value.visibilityGroups = []
     inquiryStore.write()
@@ -293,24 +287,24 @@ const extractIds = (items: Array<string | SearchItem>): string[] =>
   !items || !Array.isArray(items)
     ? []
     : (items
-	.map((it) =>
-	  typeof it === 'string'
-	    ? it
-	    : it.id || it.userId || it.groupId || it.uid || it.value || null
-	)
-	.filter(Boolean) as string[])
+        .map((it) =>
+          typeof it === 'string'
+            ? it
+            : it.id || it.userId || it.groupId || it.uid || it.value || null
+        )
+        .filter(Boolean) as string[])
 
 const visibilityGroups = computed({
   get: (): string[] => configuration.value?.visibilityGroups || [],
-set: (groups: string[] | unknown[]) => {
-  const normalized = extractIds(groups)
-  if (!configuration.value) return
-  configuration.value.visibilityGroups = normalized
-  if (configuration.value.visibility === 'groups' && normalized.length === 0) {
-    configuration.value.visibility = 'private'
-  }
-  inquiryStore.write()
-},
+  set: (groups: string[] | unknown[]) => {
+    const normalized = extractIds(groups)
+    if (!configuration.value) return
+    configuration.value.visibilityGroups = normalized
+    if (configuration.value.visibility === 'groups' && normalized.length === 0) {
+      configuration.value.visibility = 'private'
+    }
+    inquiryStore.write()
+  },
 })
 
 const visibilityGroupsForDisplay = computed({
@@ -318,10 +312,10 @@ const visibilityGroupsForDisplay = computed({
     const groups = configuration.value?.visibilityGroups || []
     if (Array.isArray(groups) && groups.length > 0 && typeof groups[0] === 'string') {
       return groups.map((id) => ({
-	id,
-	groupId: id,
-	displayName: id,
-	type: 'group',
+        id,
+        groupId: id,
+        displayName: id,
+        type: 'group',
       }))
     }
     return groups
@@ -471,7 +465,7 @@ const loadAccessData = async () => {
     localParticipationType.value = participationStore.participationType
     if (participationStore.participation) {
       localParticipationConfig.value = fromBackendConfig(
-	participationStore.participation.policyConfig
+        participationStore.participation.policyConfig
       )
     }
 
@@ -565,13 +559,13 @@ const executeLottery = async () => {
     await loadLotteryStatus()
     showSuccess(
       n(
-	'agora',
-	'Lottery completed successfully! {count} user selected.',
-	'Lottery completed successfully! {count} users selected.',
-	result.selection_count,
-	{
-	  count: result.selection_count,
-	}
+        'agora',
+        'Lottery completed successfully! {count} user selected.',
+        'Lottery completed successfully! {count} users selected.',
+        result.selection_count,
+        {
+          count: result.selection_count,
+        }
       )
     )
   } catch (error: any) {
@@ -579,7 +573,6 @@ const executeLottery = async () => {
     throw error
   }
 }
-
 
 const handleRunLottery = async () => {
   if (isLotteryLocked.value) {
@@ -596,12 +589,16 @@ const handleRunLottery = async () => {
       return
     }
     const requested = localParticipationConfig.value.selection_size || 1
-  if (poolInfo.value.length < requested) {
-    confirmMessage.value = t('agora', 'Only {available} users are available, but you requested {requested}. Continue?', { available: poolInfo.value.length, requested })
-    pendingLotteryRun.value = executeLottery
-    showLotteryConfirm.value = true
-    return
-  }
+    if (poolInfo.value.length < requested) {
+      confirmMessage.value = t(
+        'agora',
+        'Only {available} users are available, but you requested {requested}. Continue?',
+        { available: poolInfo.value.length, requested }
+      )
+      pendingLotteryRun.value = executeLottery
+      showLotteryConfirm.value = true
+      return
+    }
     await executeLottery()
   } catch (error: any) {
     showError(t('agora', 'Failed to run lottery: {error}', { error: error.message }))
@@ -619,18 +616,26 @@ const handleValidateLottery = async () => {
   } catch (error: any) {
     showError(
       t('agora', 'Failed to validate lottery: {error}', {
-	error: error.message,
+        error: error.message,
       })
     )
   }
 }
 
+const showCancelLotteryDialog = ref(false)
+const cancelReason = ref('')
+
 const handleCancelLottery = async () => {
   if (!targetId.value) return
-  const reason = window.prompt(t('agora', 'Please provide a reason for cancellation:'))
-  if (reason === null) return
+  cancelReason.value = ''
+  showCancelLotteryDialog.value = true
+}
+
+const confirmCancelLottery = async () => {
+  showCancelLotteryDialog.value = false
+  if (!targetId.value) return
   try {
-    await participationStore.cancelLottery(targetType.value, targetId.value, reason)
+    await participationStore.cancelLottery(targetType.value, targetId.value, cancelReason.value)
     await loadLotteryStatus()
     showSuccess(t('agora', 'Lottery cancelled successfully'))
   } catch (error: any) {
@@ -703,7 +708,7 @@ const resetParticipation = async () => {
   } catch (error: any) {
     showError(
       t('agora', 'Failed to reset participation: {error}', {
-	error: error.message,
+        error: error.message,
       })
     )
   }

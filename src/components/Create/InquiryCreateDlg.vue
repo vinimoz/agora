@@ -26,6 +26,8 @@ import {
   type InquiryType,
 } from '../../helpers/modules/InquiryHelper.ts'
 import type { InquiryFamily } from '../../Types/inquiry.types.ts'
+import { canCurrentUserCreateInGroup } from '../../utils/permissions.ts'
+import { useInquiryGroupsStore } from '../../stores/inquiryGroups.ts'
 
 // Define props
 interface Props {
@@ -36,6 +38,7 @@ interface Props {
   availableGroups?: string[]
   parentInquiryId?: string | number | null
   defaultTitle?: string | null
+  parentGroupId?: number | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -46,6 +49,7 @@ const props = withDefaults(defineProps<Props>(), {
   availableGroups: () => [],
   parentInquiryId: null,
   defaultTitle: null,
+  parentGroupId: null,
 })
 
 const emit = defineEmits<{
@@ -56,6 +60,17 @@ const emit = defineEmits<{
 
 const inquiryStore = useInquiryStore()
 const sessionStore = useSessionStore()
+const inquiryGroupsStore = useInquiryGroupsStore()
+
+const canCreateInThisGroup = computed<boolean>(() => {
+  if (!props.parentGroupId) return true // not in a group context → no extra gate
+  const group = inquiryGroupsStore.inquiryGroups.find((g) => g.id === props.parentGroupId)
+  return canCurrentUserCreateInGroup(group ?? null)
+})
+
+const disableAddButton = computed(
+  () => titleIsEmpty.value || adding.value || !canCreateInThisGroup.value
+)
 
 // ----------------------------------------------------------------------------
 // Wizard state
@@ -221,7 +236,6 @@ watch(
 )
 
 const titleIsEmpty = computed(() => inquiryTitle.value.trim() === '')
-const disableAddButton = computed(() => titleIsEmpty.value || adding.value)
 
 interface InquiryData {
   type: string
@@ -233,16 +247,22 @@ interface InquiryData {
   categoryId?: number | string | null
   ownedGroup?: string
   description?: string
+  groupId?: number | null
 }
 
 async function addInquiry() {
   try {
+    if (!canCreateInThisGroup.value) {
+      showError(t('agora', 'You do not have permission into this group.'))
+      return
+    }
     adding.value = true
     const inquiryData: InquiryData = {
       type: selectedType.value,
       title: inquiryTitle.value.trim(),
       // Family from props (transform/response flow) or from the wizard step 1
       family: props.family || selectedFamily.value || '',
+      ...(props.parentGroupId ? { groupId: props.parentGroupId } : {}),
     }
 
     if (props.parentInquiryId) {

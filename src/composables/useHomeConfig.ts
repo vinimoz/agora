@@ -7,7 +7,7 @@ import { computed } from 'vue'
 import { useSessionStore } from '../stores/session'
 import { getHomeTemplate } from './homeDefaults'
 import { ORGANIZATION_TYPES, type OrganizationType } from '../Types/experience.types'
-import type { HomeConfig, HomeConfigData } from '../Types/appSettings.types.ts'
+import type { HomeConfig, HomeConfigData, HeroAction } from '../Types/appSettings.types.ts'
 
 export function useHomeConfig() {
   const session = useSessionStore()

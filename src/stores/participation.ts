@@ -6,7 +6,6 @@ import { defineStore } from 'pinia'
 import { ParticipationAPI } from '../Api'
 import { Logger } from '../helpers/modules/logger'
 import { useInquiryStore } from './inquiry'
-import { getParticipationStatus, createInquiryContext } from '../utils/permissions'
 import type { AxiosError } from '@nextcloud/axios'
 import type {
   ParticipationPolicy,
@@ -16,12 +15,46 @@ import type {
   LotteryMethod,
   LotteryConfigDto,
 } from '../Types/participation.types.ts'
+import {
+  getParticipationStatus,
+  createInquiryContext,
+  createInquiryGroupContext,
+  canParticipateInInquiry,
+  canVoteInInquiry,
+  canCommentInInquiry,
+  canAccessOptionsInInquiry,
+  canCreateInInquiry,
+  canParticipate,
+  canVoteInGroup,
+  canCreateInGroup,
+  PermissionContext,
+} from '../utils/permissions'
+import { useInquiryGroupStore } from './inquiryGroup'
 
 export interface ParticipationStore {
   participation: ParticipationPolicy | null
   lotteryStatus: LotteryConfigDto | null
   loading: { participation: boolean; lottery: boolean }
   target: { type: ParticipationTargetType; id: number } | null
+}
+
+function buildParticipationContext(state: ParticipationStore): PermissionContext | null {
+  const target = state.target
+  if (!target) return null
+
+  if (target.type === 'inquiry_group') {
+    const groupStore = useInquiryGroupStore()
+    const group =
+      groupStore.byId(target.id) ??
+      (groupStore.id === target.id ? groupStore.inquiryGroup : undefined)
+    if (!group) return null
+    return createInquiryGroupContext(group)
+  }
+
+  // 'inquiry' | 'option' | 'engine' → inquiry-scoped for now
+  const inquiryStore = useInquiryStore()
+  if (!inquiryStore.id) return null
+  return createInquiryContext(inquiryStore)
 }
 
 export const useParticipationStore = defineStore('participation', {
@@ -60,11 +93,15 @@ export const useParticipationStore = defineStore('participation', {
     },
 
     participationStatus(state) {
-      const inquiryStore = useInquiryStore()
-      const ctx = createInquiryContext(
-        inquiryStore,
-        state.target?.type === 'inquiry_group' ? state.target : undefined
-      )
+      const ctx = buildParticipationContext(state)
+      if (!ctx) {
+        return { canParticipate: false, reason: 'No context', status: 'denied' as const }
+      }
+      return getParticipationStatus(ctx, state.participation)
+    },
+
+    participationRights(state) {
+      const ctx = buildParticipationContext(state)
       if (!ctx) {
         return {
           canParticipate: false,
@@ -75,7 +112,26 @@ export const useParticipationStore = defineStore('participation', {
           isOwner: false,
         }
       }
-      return getParticipationStatus(ctx, state.participation)
+
+      if (state.target?.type === 'inquiry_group') {
+        return {
+          canParticipate: canParticipate(ctx, state.participation),
+          canVote: canVoteInGroup(ctx, state.participation),
+          canComment: false,
+          canAccessOptions: false,
+          canCreate: canCreateInGroup(ctx, state.participation),
+          isOwner: ctx.isOwner,
+        }
+      }
+
+      return {
+        canParticipate: canParticipateInInquiry(ctx, state.participation),
+        canVote: canVoteInInquiry(ctx, state.participation),
+        canComment: canCommentInInquiry(ctx, state.participation),
+        canAccessOptions: canAccessOptionsInInquiry(ctx, state.participation),
+        canCreate: canCreateInInquiry(ctx, state.participation),
+        isOwner: ctx.isOwner,
+      }
     },
 
     canCurrentUserParticipate(): boolean {
@@ -87,6 +143,22 @@ export const useParticipationStore = defineStore('participation', {
       this.loading.participation = true
       try {
         this.target = { type: targetType, id: targetId }
+
+        // Ensure the context source for this target is loaded.
+        if (targetType === 'inquiry_group') {
+          const groupStore = useInquiryGroupStore()
+          if (groupStore.id !== targetId) {
+            await groupStore.load(targetId)
+          }
+        } else if (targetType === 'inquiry' || targetType === 'option' || targetType === 'engine') {
+          const inquiryStore = useInquiryStore()
+          if (inquiryStore.id !== targetId) {
+            // Only load when not already the current inquiry — avoid clobbering
+            // a mounted inquiry view. The caller is responsible for having the
+            // right inquiry loaded; this is a best-effort safety net.
+            // (If you'd rather not touch inquiryStore here, drop this branch.)
+          }
+        }
         const response = await ParticipationAPI.getParticipation(targetType, targetId)
         const policy = response.data.participation
         this.participation = policy
@@ -101,6 +173,7 @@ export const useParticipationStore = defineStore('participation', {
         this.loading.participation = false
       }
     },
+
     async setParticipation(
       targetType: ParticipationTargetType,
       targetId: number,

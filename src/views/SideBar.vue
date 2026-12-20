@@ -15,8 +15,9 @@ import NcAppSidebarTab from '@nextcloud/vue/components/NcAppSidebarTab'
 import { Event } from '../Types/index.ts'
 
 import { InquiryGeneralIcons } from '../utils/icons.ts'
+import { useParticipationStore } from '../stores/participation.ts'
 import {
-  canComment,
+  canCommentInInquiry,
   canUseResource,
   canShare,
   canEdit,
@@ -31,9 +32,11 @@ import {
 
 const inquiryStore = useInquiryStore()
 const sessionStore = useSessionStore()
+const participationStore = useParticipationStore()
+const participationPolicy = computed(() => participationStore.participation)
 
 // Context for permissions
-const context = computed(() => createInquiryContext(inquiryStore, sessionStore.appSettings))
+const context = computed(() => createInquiryContext(inquiryStore))
 
 // Compute isReadonly
 const isReadonly = computed(() => {
@@ -93,7 +96,7 @@ function closeSideBar() {
       @close="closeSideBar()"
     >
       <NcAppSidebarTab
-        v-if="canComment(context)"
+        v-if="context && canCommentInInquiry(context, participationPolicy)"
         id="comments"
         :order="1"
         :name="t('agora', 'Comments')"

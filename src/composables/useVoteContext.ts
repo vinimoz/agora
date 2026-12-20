@@ -36,6 +36,13 @@ import type {
   SupportEngine,
   SupportValue,
 } from '../Types/index'
+import { useParticipationStore } from '../stores/participation.ts'
+import {
+  canVoteInInquiry,
+  canParticipate,
+  createInquiryContext,
+  createInquiryGroupContext,
+} from '../utils/permissions.ts'
 
 /** Accept a raw value, a Ref, or a getter — all reactive. */
 type MaybeRefOrGetter<T> = T | Ref<T> | (() => T)
@@ -44,6 +51,8 @@ const unwrap = <T>(v: MaybeRefOrGetter<T>): T => {
   if (isRef(v)) return v.value
   return v
 }
+
+// STORES
 
 export interface MajorityJudgmentSummary {
   median: string
@@ -248,11 +257,10 @@ export function useVoteContext(
   const inquiriesStore = useInquiriesStore()
   const inquiryGroupsStore = useInquiryGroupsStore()
   const resultStore = useSupportResultStore()
+  const participationStore = useParticipationStore()
 
-  /** Fully reactive parent id.
-   *  - targetType = 'option'  → parent is the inquiry id
-   *  - targetType = 'inquiry' → parent is the inquiry-group id
-   */
+  const participationPolicy = computed(() => participationStore.participation)
+
   const parentId = computed<number | null>(() => unwrap(parentIdInput))
 
   // ---------- Engine management ----------
@@ -269,6 +277,21 @@ export function useVoteContext(
     if (!pid) return []
     if (targetType === 'option') return engineStore.getEnginesByInquiry(pid)
     return engineStore.getEnginesByInquiryGroup(pid)
+  })
+
+  /**
+   * Permission context for the current vote target.
+   *   - option target  → inquiry context (Case 2 / Case 3)
+   *   - inquiry target → group context  (Case 1 / Case 4)
+   */
+  const voteContext = computed(() => {
+    if (targetType === 'option') {
+      return inquiryStore.id ? createInquiryContext(inquiryStore) : null
+    }
+    const pid = parentId.value
+    if (!pid) return null
+    const group = inquiryGroupsStore.byId(pid)
+    return group ? createInquiryGroupContext(group) : null
   })
 
   const currentEngine = computed<SupportEngine | null>(() => {
@@ -571,8 +594,20 @@ export function useVoteContext(
   const canVote = computed(() => {
     const engine = currentEngine.value
     if (!engine || engine.status !== 'active' || inquiryStore.isClosed) return false
-    return true
+    if (!voteContext.value) return false
+
+    if (targetType === 'option') {
+      // Voting on an option (Case 2 / Case 3): gated by PARTICIPATION_VOTE.
+      // NOTE: do NOT require PARTICIPATION_OPTION — per your spec, option-family
+      // votes must work even when the option bit is not ticked.
+      return canVoteInInquiry(voteContext.value, participationPolicy.value)
+    }
+
+    // Inquiry-group ballot (Case 1 / Case 4): no group-level policy exists yet,
+    // so fall back to visibility + share gating via canParticipate.
+    return canParticipate(voteContext.value, participationPolicy.value)
   })
+
   // ---------- Lookups ----------
   const hasUserVotedFor = (itemId: number): boolean => getUserVoteValueForItem(itemId) !== null
 

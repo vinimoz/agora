@@ -255,7 +255,7 @@ export const useInquiryStore = defineStore('inquiry', {
           this.status.publicationStatus = 'published'
           const firstKey = appSettingsStore.getFirstStatusKeyByInquiryType(this.type)
           this.status.inquiryStatus = (firstKey ?? 'draft') as InquiryWorkflowStatus
-          this.configuration.visibility = 'everyone'
+          this.configuration.visibility = 'private'
         } else if (action === 'submit_for_rejected') {
           this.status.moderationStatus = 'rejected'
           this.status.publicationStatus = 'draft'
@@ -292,7 +292,7 @@ export const useInquiryStore = defineStore('inquiry', {
       const commentsStore = useCommentsStore()
       const attachmentsStore = useAttachmentsStore()
       const subscriptionStore = useSubscriptionStore()
-      const participationStore = useParticipationStore() // ← add
+      const participationStore = useParticipationStore()
 
       try {
         const response = await PublicAPI.getInquiry(token)
@@ -311,13 +311,10 @@ export const useInquiryStore = defineStore('inquiry', {
         subscriptionStore.subscribed = response.data.subscribed ?? false
         attachmentsStore.attachments = data.attachments ?? []
 
-        // ← add: sync participation policy for public shares
         const policies = data.participationPolicies
-        if (Array.isArray(policies) && policies.length > 0) {
-          participationStore.$patch({ participation: policies[0] })
-        } else {
-          participationStore.$patch({ participation: null })
-        }
+        participationStore.$patch((state) => {
+          state.participation = policies?.[0] ?? null
+        })
 
         this.meta.status = 'loaded'
       } catch (error) {
@@ -326,6 +323,7 @@ export const useInquiryStore = defineStore('inquiry', {
         throw error
       }
     },
+
     async load(inquiryId: number | null = null): Promise<unknown> {
       const sessionStore = useSessionStore()
       const optionsStore = useOptionsStore()
@@ -376,11 +374,9 @@ export const useInquiryStore = defineStore('inquiry', {
         const participationStore = useParticipationStore()
         const policies = (response.data as { participationPolicies?: ParticipationPolicy[] })
           .participationPolicies
-        if (Array.isArray(policies) && policies.length > 0) {
-          participationStore.$patch({ participation: policies[0] })
-        } else {
-          participationStore.$patch({ participation: null })
-        }
+        participationStore.$patch((state) => {
+          state.participation = policies?.[0] ?? null
+        })
 
         const supportEngine = data.supportEngine ?? []
         await supportEngineStore.initializeFromInquiry(this.id, supportEngine)

@@ -172,17 +172,6 @@ const toggleGroupLevel = (gid: string, bit: number) => {
   saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
 }
 
-const toggleGroupLevel = (gid: string, bit: number) => {
-  if (!canEdit.value) return
-  const current = getGroupLevel(gid)
-  const next = maskGroupLevel(hasEntityLevel(current, bit) ? current & ~bit : current | bit)
-  localParticipationConfig.value = {
-    ...localParticipationConfig.value,
-    group_levels: { ...localParticipationConfig.value.group_levels, [gid]: next },
-  }
-  saveParticipationPolicy(localParticipationType.value, localParticipationConfig.value)
-}
-
 const bulkSetUserLevels = (level: number) => {
   if (!canEdit.value) return
   const masked = maskGroupLevel(level)
@@ -491,9 +480,20 @@ const loadAccessData = async () => {
 
 onMounted(async () => {
   if (!inquiryGroupStore.id) {
-    await inquiryGroupStore.load()
+    try {
+      await inquiryGroupStore.load()
+    } catch (err) {
+      Logger.error('Failed to load inquiry group', { err })
+      showError(t('agora', 'Failed to load group'))
+    }
   }
-  await sharesStore.load('inquiryGroup')
+
+  try {
+    await sharesStore.load('inquiryGroup')
+  } catch (err) {
+    Logger.error('Failed to load group shares', { err })
+  }
+
   await loadAccessData()
 })
 

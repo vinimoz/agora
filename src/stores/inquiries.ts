@@ -85,6 +85,7 @@ const inquiryCategories: InquiryCategoryList = {
     showInNavigation: () => true,
     filterCondition: (i) => isRelevant(i),
   },
+
   to_vote: {
     id: 'to_vote',
     title: t('agora', 'To vote'),
@@ -94,6 +95,7 @@ const inquiryCategories: InquiryCategoryList = {
     showInNavigation: () => true,
     filterCondition: (i) => isRelevant(i) && ['vote', 'poll'].includes(i.type),
   },
+
   debates: {
     id: 'debates',
     title: t('agora', 'Debates'),
@@ -135,6 +137,7 @@ const inquiryCategories: InquiryCategoryList = {
       return inquiry.currentUserStatus.isOwner
     },
   },
+
   my: {
     id: 'my',
     title: t('agora', 'My inquiries'),
@@ -148,6 +151,7 @@ const inquiryCategories: InquiryCategoryList = {
     filterCondition: (inquiry: Inquiry) =>
       !inquiry.status.isArchived && inquiry.currentUserStatus.isOwner,
   },
+
   private: {
     id: 'private',
     title: t('agora', 'Private inquiries'),
@@ -176,6 +180,7 @@ const inquiryCategories: InquiryCategoryList = {
     filterCondition: (inquiry: Inquiry) =>
       !inquiry.status.isArchived && inquiry.status.countParticipants > 0,
   },
+
   shared: {
     id: 'shared' as FilterType,
     title: t('agora', 'Shared'),
@@ -187,7 +192,7 @@ const inquiryCategories: InquiryCategoryList = {
     pinned: false,
     showInNavigation: () => true,
     filterCondition: (inquiry: Inquiry) =>
-      !inquiry.status.isArchived && inquiry.permissions.view && inquiry.currentUserStatus.isShared,
+      !inquiry.status.isArchived && inquiry.currentUserStatus.isShared,
   },
 
   group: {
@@ -203,9 +208,10 @@ const inquiryCategories: InquiryCategoryList = {
     filterCondition: (inquiry: Inquiry) =>
       !inquiry.status.isArchived &&
       inquiry.permissions.view &&
-      inquiry.configuration.visibility === 'groups' &&
-      inquiry.status.inquiryStatus !== 'draft' &&
-      (useSessionStore().currentUser?.groups ?? []).includes(inquiry.ownedGroup),
+      inquiry.configuration.visibility === 'groups',
+    // inquiry.configuration.visibility === 'groups' &&
+    //    inquiry.status.inquiryStatus !== 'draft' &&
+    //   (useSessionStore().currentUser?.groups ?? []).includes(inquiry.ownedGroup),
   },
   open: {
     id: 'open',
