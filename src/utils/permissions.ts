@@ -940,7 +940,6 @@ export function canParticipate(
 
   const user = useSessionStore().currentUser
   if (!user?.id) {
-    const shareRights = getShareParticipationRights()
     if (shareRights !== null) {
       // guest via share — share's participationLevel governs
       return shareRights.canParticipate
@@ -1159,6 +1158,8 @@ export function canParticipateInInquiry(
   if (!canView(ctx)) return false
   if (ctx.isLocked || ctx.isArchived || ctx.isDeleted) return false
   if (ctx.moderationStatus === 'rejected' || ctx.moderationStatus === 'pending') return false
+ console.log(" CAN PARTICIPATE IN INQUIRY CTX ",ctx)
+ console.log(" CAN PARTICIPATE IN INQUIRY POLICY ",policy)
   return canParticipate(ctx, policy)
 }
 

@@ -1008,7 +1008,7 @@ if ($dto->categoryId !== null)  { $this->inquiry->setCategoryId($dto->categoryId
 			break;
 
 		case 'submit_for_accepted':
-			$inquiry->setVisibility(Inquiry::VISIBILITY_EVERYONE);
+			$inquiry->setVisibility(Inquiry::VISIBILITY_PRIVATE);
 			$inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PUBLISHED);
 			$inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PUBLISHED);
 			$inquiry->setLastInteraction($timestamp);

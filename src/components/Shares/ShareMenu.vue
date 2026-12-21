@@ -39,6 +39,8 @@ const inquiryStore = useInquiryStore()
 
 const isGroupShare = computed(() => !!share.groupId)
 
+const isPublicShare = computed(() => share.type === 'public')
+
 const participationBits = computed(() => {
   if (isGroupShare.value || share.type === 'public') {
     return [
