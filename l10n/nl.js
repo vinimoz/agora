@@ -393,7 +393,7 @@ OC.L10N.register(
     "Archive inquiry" : "Onderwerp archiveren",
     "Delete inquiry" : "Onderwerp verwijderen",
     "Transfer inquiry" : "Onderwerp overdragen",
-    "Collapse long descriptions" : "Lange beschrijvingen inklappen",
+    "Collapse long descriptions" : "Lange beschrijvingen samenvouwen",
     "Force confidential comments (only visible to you and the author)" : "Reacties altijd vertrouwelijk (alleen zichtbaar voor jou en de schrijver)",
     "Force confidential comments (only visible to {displayName} and the author)" : "Reacties altijd vertrouwelijk (alleen zichtbaar voor {displayName} en de schrijver)",
     "Limit \"yes\" inquiries per participant" : "Aantal \"ja\"-stemmen per deelnemer beperken",
