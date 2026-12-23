@@ -238,41 +238,41 @@
           <!-- STATE B / C — Type selected OR a specific slug                 -->
           <!-- ============================================================= -->
           <template v-else>
-<div class="section-header">
-  <div class="section-title-block">
-    <!-- Back to types, only in state B -->
-    <NcButton
-      v-if="!hasSlug && currentGroupType"
-      type="tertiary"
-      class="back-to-types"
-      @click="clearSelectedType"
-    >
-      ← {{ t('agora', 'All group types') }}
-    </NcButton>
-    <h3>{{ sectionTitle }}</h3>
-  </div>
+            <div class="section-header">
+              <div class="section-title-block">
+                <!-- Back to types, only in state B -->
+                <NcButton
+                  v-if="!hasSlug && currentGroupType"
+                  type="tertiary"
+                  class="back-to-types"
+                  @click="clearSelectedType"
+                >
+                  ← {{ t('agora', 'All group types') }}
+                </NcButton>
+                <h3>{{ sectionTitle }}</h3>
+              </div>
 
-  <div
-    v-if="canUserEditGroup(currentInquiryGroup) || (hasSlug && canCreateInquiryHere)"
-    class="section-actions"
-  >
-    <NcButton
-      v-if="canUserEditGroup(currentInquiryGroup)"
-      class="create-button"
-      @click="createInquiryGroup(currentGroupType)"
-    >
-      ➕ {{ t('agora', 'Create group') }}
-    </NcButton>
+              <div
+                v-if="canUserEditGroup(currentInquiryGroup) || (hasSlug && canCreateInquiryHere)"
+                class="section-actions"
+              >
+                <NcButton
+                  v-if="canUserEditGroup(currentInquiryGroup)"
+                  class="create-button"
+                  @click="createInquiryGroup(currentGroupType)"
+                >
+                  ➕ {{ t('agora', 'Create group') }}
+                </NcButton>
 
-    <NcButton
-      v-if="hasSlug && canCreateInquiryHere"
-      class="create-button create-inquiry-button"
-      @click="handleCreateInquiry"
-    >
-      ➕ {{ t('agora', 'Create inquiry') }}
-    </NcButton>
-  </div>
-</div>
+                <NcButton
+                  v-if="hasSlug && canCreateInquiryHere"
+                  class="create-button create-inquiry-button"
+                  @click="handleCreateInquiry"
+                >
+                  ➕ {{ t('agora', 'Create inquiry') }}
+                </NcButton>
+              </div>
+            </div>
 
             <!-- Groups of the selected type (state B) or children (state C) -->
             <div v-if="displayedGroups.length > 0" class="groups-grid">
@@ -491,53 +491,53 @@
               </div>
             </template>
           </template>
-	    </div>
+        </div>
       </template>
 
-<!-- ===== Inquiry dialog (own NcDialog) ===== -->
-<NcDialog
-  v-if="showCreateDialog"
-  :name="t('agora', 'Create new inquiry')"
-  :enable-slide-up="false"
-  @close="closeCreateDialog"
->
-<InquiryCreateDlg
-  :family="createDialogFamily"
-  :parent-inquiry-id="currentInquiryGroup?.id ?? null"
-  :available-groups="availableGroups"
-  :parent-group-id="currentInquiryGroup?.id ?? null"
-  @close="closeCreateDialog"
-  @added="onInquiryAdded"
-/>
-</NcDialog>
+      <!-- ===== Inquiry dialog (own NcDialog) ===== -->
+      <NcDialog
+        v-if="showCreateDialog"
+        :name="t('agora', 'Create new inquiry')"
+        :enable-slide-up="false"
+        @close="closeCreateDialog"
+      >
+        <InquiryCreateDlg
+          :family="createDialogFamily"
+          :parent-inquiry-id="currentInquiryGroup?.id ?? null"
+          :available-groups="availableGroups"
+          :parent-group-id="currentInquiryGroup?.id ?? null"
+          @close="closeCreateDialog"
+          @added="onInquiryAdded"
+        />
+      </NcDialog>
 
-<!-- ===== Group dialog (own NcDialog) ===== -->
-<NcDialog
-  v-if="createGroupDlgToggle"
-  :name="t('agora', 'Create new inquiry group')"
-  :enable-slide-up="false"
-  @close="handleCloseGroupDialog"
->
-  <InquiryGroupCreateDlg
-    :inquiry-group-type="selectedInquiryGroupTypeForCreation"
-    :parent-group-id="selectedParentId"
-    :available-groups="availableGroups"
-    :family="createDialogFamily"
-    @added="inquiryGroupAdded"
-    @close="handleCloseGroupDialog"
-  />
-</NcDialog>
+      <!-- ===== Group dialog (own NcDialog) ===== -->
+      <NcDialog
+        v-if="createGroupDlgToggle"
+        :name="t('agora', 'Create new inquiry group')"
+        :enable-slide-up="false"
+        @close="handleCloseGroupDialog"
+      >
+        <InquiryGroupCreateDlg
+          :inquiry-group-type="selectedInquiryGroupTypeForCreation"
+          :parent-group-id="selectedParentId"
+          :available-groups="availableGroups"
+          :family="createDialogFamily"
+          @added="inquiryGroupAdded"
+          @close="handleCloseGroupDialog"
+        />
+      </NcDialog>
 
       <!-- Dialogs -->
 
       <NcDialog
-		      v-if="deleteDialogGroup"
-		      v-model:open="showDeleteDialog"
-		      :name="deleteDialogTitle"
-		      :message="deleteDialogMessage"
-		      :buttons="deleteDialogButtons"
-		      />
-	</div>
+        v-if="deleteDialogGroup"
+        v-model:open="showDeleteDialog"
+        :name="deleteDialogTitle"
+        :message="deleteDialogMessage"
+        :buttons="deleteDialogButtons"
+      />
+    </div>
   </NcAppContent>
   <InquiryInteractionShell ref="shellRef" />
 </template>
@@ -705,7 +705,7 @@ function closeCreateDialog() {
 
 function handleCloseGroupDialog() {
   createGroupDlgToggle.value = false
-   selectedParentId.value = null
+  selectedParentId.value = null
   selectedInquiryGroupTypeForCreation.value = null
 }
 
@@ -782,7 +782,7 @@ const familyRootTypeKeys = computed<string[]>(() => {
   return (sessionStore.appSettings?.inquiryGroupTypeTab || [])
     .filter(
       (gt: InquiryGroupType & { family?: string; family_type?: string }) =>
-	gt.is_root === true && (gt.family === fam || gt.family_type === fam)
+        gt.is_root === true && (gt.family === fam || gt.family_type === fam)
     )
     .map((gt) => gt.type || gt.group_type || '')
     .filter(Boolean)
@@ -854,11 +854,11 @@ const displayedGroups = computed<InquiryGroup[]>(() => {
     if (!currentGroupType.value) return [] // ← route-derived
     return inquiryGroupsStore.inquiryGroups
       .filter((g) => {
-	const isRoot = g.parentId === null || g.parentId === 0 || g.parentId === undefined
-	if (!isRoot) return false
-	if (g.status?.groupStatus === 'archived') return false
-	if (familyKeys.size > 0 && !familyKeys.has(g.type)) return false
-	return g.type === currentGroupType.value // ← route-derived
+        const isRoot = g.parentId === null || g.parentId === 0 || g.parentId === undefined
+        if (!isRoot) return false
+        if (g.status?.groupStatus === 'archived') return false
+        if (familyKeys.size > 0 && !familyKeys.has(g.type)) return false
+        return g.type === currentGroupType.value // ← route-derived
       })
       .sort((a, b) => a.title.localeCompare(b.title))
   }
@@ -926,17 +926,11 @@ const createDialogType = computed<InquiryType | null>(() => {
   const groupTypeKey = currentGroupType.value || selectedTypeData.value?.type
   if (!groupTypeKey) return null
   // resolve to the actual InquiryType object from appSettings.inquiryTypeTab
-  return (
-    getInquiryTypeData(groupTypeKey, sessionStore.appSettings.inquiryTypeTab || []) ?? null
-  )
+  return getInquiryTypeData(groupTypeKey, sessionStore.appSettings.inquiryTypeTab || []) ?? null
 })
 
 const createDialogFamily = computed(() => {
-  return (
-    activeFamily.value ||
-    currentInquiryGroup.value?.inquiryGroupType?.family ||
-    ''
-  )
+  return activeFamily.value || currentInquiryGroup.value?.inquiryGroupType?.family || ''
 })
 
 function handleCreateExperienceInquiry() {
@@ -958,10 +952,7 @@ async function onInquiryAdded(newInquiry: { id: number; title: string }) {
   try {
     // 1. Attach the inquiry to the current group (API + collection store)
     if (currentInquiryGroup.value && newInquiry?.id) {
-      await inquiryGroupsStore.addInquiryToInquiryGroup(
-        currentInquiryGroup.value.id,
-        newInquiry.id
-      )
+      await inquiryGroupsStore.addInquiryToInquiryGroup(currentInquiryGroup.value.id, newInquiry.id)
     }
     // 2. Refresh the inquiries list so the new inquiry shows up
     await inquiriesStore.load()
@@ -989,7 +980,7 @@ const currentIconComponent = computed(() => {
     const fam = activeFamily.value
     const family = (sessionStore.appSettings?.inquiryFamilyTab || []).find(
       (f: { family_type?: string; type?: string; icon?: string }) =>
-	(f.family_type || f.type) === fam
+        (f.family_type || f.type) === fam
     )
     const icon = family?.icon
     return icon ? (InquiryGeneralIcons as Record<string, unknown>)[icon] || 'Folder' : 'Folder'
@@ -1022,20 +1013,20 @@ const familiesWithRootTypes = computed<FamilyWithTypes[]>(() => {
     .map((family) => {
       const key = familyKeyOf(family)
       const rootTypes = groupTypes.filter(
-	(gt: InquiryGroupType & { family?: string; family_type?: string }) =>
-	  gt.is_root === true &&
-	  (gt.family === key || gt.family_type === key) &&
-	  // ← only types that have at least one root group
-	  groupsOfType(getTypeKey(gt)).length > 0
+        (gt: InquiryGroupType & { family?: string; family_type?: string }) =>
+          gt.is_root === true &&
+          (gt.family === key || gt.family_type === key) &&
+          // ← only types that have at least one root group
+          groupsOfType(getTypeKey(gt)).length > 0
       )
       return {
-	key,
-	label: family.label || key,
-	icon:
-	  (InquiryGeneralIcons as Record<string, unknown>)[family.icon as string] ||
-	  InquiryGeneralIcons.FolderMultiple,
-	description: family.description,
-	rootTypes,
+        key,
+        label: family.label || key,
+        icon:
+          (InquiryGeneralIcons as Record<string, unknown>)[family.icon as string] ||
+          InquiryGeneralIcons.FolderMultiple,
+        description: family.description,
+        rootTypes,
       }
     })
     .filter((f) => f.rootTypes.length > 0 && f.key !== '')
@@ -1145,7 +1136,6 @@ function modifyGroup(group: InquiryGroup) {
   })
 }
 
-
 function createInquiryGroup(inquiryGroupType: InquiryGroupType | string) {
   if (hasSlug.value) {
     selectedParentId.value = currentInquiryGroup?.value.id ?? null
@@ -1171,12 +1161,12 @@ async function performDeleteGroup(group: InquiryGroup) {
 
     if (currentInquiryGroup.value?.id === group.id) {
       const parent = group.parentId
-	? inquiryGroupsStore.inquiryGroups.find((g) => g.id === group.parentId)
-	: null
+        ? inquiryGroupsStore.inquiryGroups.find((g) => g.id === group.parentId)
+        : null
       if (parent?.slug) {
-	router.push({ name: 'group-list', params: { slug: parent.slug } })
+        router.push({ name: 'group-list', params: { slug: parent.slug } })
       } else {
-	router.push({ name: 'home' })
+        router.push({ name: 'home' })
       }
     }
   } catch (error) {
@@ -1197,7 +1187,6 @@ async function archiveGroup(group: InquiryGroup) {
     showError(t('agora', 'Failed to archive group'), error)
   }
 }
-
 
 function inquiryGroupAdded(newGroup: InquiryGroup) {
   createGroupDlgToggle.value = false
@@ -1316,9 +1305,9 @@ onMounted(async () => {
       const slug = route.params.slug as string
       const group = inquiryGroupsStore.bySlug(slug)
       if (group) {
-	await inquiryGroupStore.load(group.id)
+        await inquiryGroupStore.load(group.id)
       } else {
-	groupNotFound.value = true
+        groupNotFound.value = true
       }
     }
   } catch (error) {
@@ -1338,9 +1327,9 @@ watch(
     if (hasSlug.value) {
       const group = inquiryGroupsStore.bySlug(route.params.slug as string)
       if (group) {
-	await inquiryGroupStore.load(group.id)
+        await inquiryGroupStore.load(group.id)
       } else {
-	groupNotFound.value = true
+        groupNotFound.value = true
       }
     }
     isLoading.value = false
@@ -1353,832 +1342,832 @@ watch(
 // DESIGN TOKENS (local, composable with Nextcloud vars)
 // ============================================================
 .inquiry-group-page {
-	--ig-radius-sm: 8px;
-	--ig-radius: 12px;
-	--ig-radius-lg: 16px;
+  --ig-radius-sm: 8px;
+  --ig-radius: 12px;
+  --ig-radius-lg: 16px;
 
-	--ig-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-	--ig-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-	--ig-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
-	--ig-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12), 0 4px 8px rgba(15, 23, 42, 0.06);
+  --ig-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ig-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ig-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --ig-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12), 0 4px 8px rgba(15, 23, 42, 0.06);
 
-	--ig-accent: var(--color-primary-element, #4a6f8f);
-	--ig-accent-soft: rgba(74, 111, 143, 0.08);
+  --ig-accent: var(--color-primary-element, #4a6f8f);
+  --ig-accent-soft: rgba(74, 111, 143, 0.08);
 
-	--ig-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ig-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
-	width: 100%;
-	min-height: 100vh;
-	background: transparent;
+  width: 100%;
+  min-height: 100vh;
+  background: transparent;
 }
 
-  // ============================================================
-  // BREADCRUMB
-	  // ============================================================
-  .breadcrumb-bar {
-	  background: linear-gradient(135deg, #1f2a37 0%, #2c3e50 55%, #34495e 100%);
-	  padding: 12px 0;
-	  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-	  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
-	  .breadcrumb-family {
-		  background: rgba(255, 255, 255, 0.15) !important;
-		  border-left: 2px solid var(--color-primary-element, #2196f3);
-	  }
-
-	  .breadcrumb-container {
-		  max-width: 1600px;
-		  margin: 0 auto;
-		  padding: 0 24px;
-		  display: flex;
-		  align-items: center;
-		  gap: 6px;
-		  flex-wrap: wrap;
-
-		  .breadcrumb-home,
-		  .breadcrumb-item {
-			  color: rgba(255, 255, 255, 0.92);
-			  font-weight: 500;
-			  font-size: 13px;
-			  padding: 6px 10px;
-			  background: transparent;
-			  border-radius: var(--ig-radius-sm);
-			  transition:
-				  background 0.18s var(--ig-ease),
-			  color 0.18s var(--ig-ease);
-		  min-width: auto;
-
-		  &:hover {
-			  background: rgba(255, 255, 255, 0.08);
-			  color: white;
-		  }
-		  }
-
-		  .breadcrumb-label {
-			  margin-left: 6px;
-		  }
-
-		  .breadcrumb-separator {
-			  color: rgba(255, 255, 255, 0.35);
-			  font-weight: 300;
-			  font-size: 13px;
-			  padding: 0 2px;
-		  }
-
-		  .breadcrumb-current {
-			  display: inline-flex;
-			  align-items: center;
-			  gap: 8px;
-			  padding: 6px 12px;
-			  background: rgba(255, 255, 255, 0.12);
-			  border-radius: var(--ig-radius-sm);
-			  color: white;
-			  font-weight: 600;
-			  font-size: 13px;
-			  border-left: 2px solid var(--color-primary-element, #2196f3);
-		  }
-
-		  .breadcrumb-count {
-			  font-weight: 500;
-			  font-size: 11px;
-			  opacity: 0.85;
-			  background: rgba(255, 255, 255, 0.18);
-			  padding: 1px 8px;
-			  border-radius: 999px;
-		  }
-
-		  .breadcrumb-icon {
-			  width: 16px;
-			  height: 16px;
-			  display: inline-flex;
-		  }
-	  }
+// ============================================================
+// BREADCRUMB
+// ============================================================
+.breadcrumb-bar {
+  background: linear-gradient(135deg, #1f2a37 0%, #2c3e50 55%, #34495e 100%);
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  .breadcrumb-family {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border-left: 2px solid var(--color-primary-element, #2196f3);
   }
 
-  // ============================================================
-  // HEADER
-	  // ============================================================
-  .section-title-block {
-	  display: flex;
-	  align-items: center;
-	  gap: 12px;
-	  flex-wrap: wrap;
+  .breadcrumb-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+
+    .breadcrumb-home,
+    .breadcrumb-item {
+      color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+      font-size: 13px;
+      padding: 6px 10px;
+      background: transparent;
+      border-radius: var(--ig-radius-sm);
+      transition:
+        background 0.18s var(--ig-ease),
+        color 0.18s var(--ig-ease);
+      min-width: auto;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+      }
+    }
+
+    .breadcrumb-label {
+      margin-left: 6px;
+    }
+
+    .breadcrumb-separator {
+      color: rgba(255, 255, 255, 0.35);
+      font-weight: 300;
+      font-size: 13px;
+      padding: 0 2px;
+    }
+
+    .breadcrumb-current {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: var(--ig-radius-sm);
+      color: white;
+      font-weight: 600;
+      font-size: 13px;
+      border-left: 2px solid var(--color-primary-element, #2196f3);
+    }
+
+    .breadcrumb-count {
+      font-weight: 500;
+      font-size: 11px;
+      opacity: 0.85;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .breadcrumb-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+    }
+  }
+}
+
+// ============================================================
+// HEADER
+// ============================================================
+.section-title-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.back-to-types {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 24px;
+  background: var(--color-main-background, #fff);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+
+  .group-icon-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--ig-radius-lg);
+    background: linear-gradient(135deg, #6c8eb2 0%, #4a6f8f 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(74, 111, 143, 0.28);
+    flex-shrink: 0;
+
+    .group-icon {
+      width: 28px;
+      height: 28px;
+      color: white;
+    }
   }
 
-  .back-to-types {
-	  font-size: 12.5px;
-	  font-weight: 600;
+  .group-title-section {
+    flex: 1;
+    min-width: 0;
+
+    .group-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--color-main-text, #111827);
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .group-subtitle {
+      margin-top: 6px;
+
+      p {
+        color: var(--color-text-maxcontrast, #6b7280);
+        font-size: 14.5px;
+        line-height: 1.5;
+        margin: 0 0 10px 0;
+        max-width: 800px;
+      }
+
+      .inquiry-count-badge,
+      .groups-count-badge {
+        display: inline-flex;
+        align-items: center;
+        background: var(--ig-accent-soft);
+        color: var(--ig-accent);
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.01em;
+      }
+    }
+  }
+
+  .header-right {
+    flex-shrink: 0;
+  }
+}
+
+// ============================================================
+// CONTENT
+// ============================================================
+.content-area {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--color-main-text, #111827);
+    margin: 0;
+  }
+
+  .create-button {
+    background: var(--ig-accent);
+    color: white;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--ig-radius-sm);
+    box-shadow: var(--ig-shadow-sm);
+    transition:
+      transform 0.15s var(--ig-ease),
+      box-shadow 0.15s var(--ig-ease),
+      background 0.15s var(--ig-ease);
+
+    &:hover {
+      background: #3d5d78;
+      transform: translateY(-1px);
+      box-shadow: var(--ig-shadow-md);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}
+
+.inquiry-group-content {
+  margin-top: 24px;
+}
+
+.experience-container {
+  margin-top: 24px;
+}
+
+// ============================================================
+// GROUPS GRID + VIGNETTES — modernized
+// ============================================================
+.groups-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 32px;
+}
+
+.group-vignette-wrapper {
+  position: relative;
+  display: flex;
+}
+
+.vignette-container {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56px;
+  display: flex;
+
+  &:hover {
+    .owner-menu-under {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+  }
+}
+
+.group-vignette {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  background: var(--color-main-background, #fff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: var(--ig-radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--ig-shadow-xs);
+  transition:
+    transform 0.22s var(--ig-ease),
+    box-shadow 0.22s var(--ig-ease),
+    border-color 0.22s var(--ig-ease);
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-primary-element, #2196f3);
+    box-shadow: var(--ig-shadow-lg);
+
+    .vignette-cover img {
+      transform: scale(1.04);
+    }
+
+    .view-group-button {
+      color: var(--ig-accent);
+      background: var(--ig-accent-soft);
+
+      .chevron {
+        transform: translateX(2px);
+      }
+    }
+  }
+
+  // ---------- Cover ----------
+  .vignette-cover {
+    height: 130px;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, #eef2f7 0%, #dbe3ec 100%);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s var(--ig-ease);
+    }
+
+    .vignette-cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 55%, rgba(15, 23, 42, 0.35));
+    }
+  }
+
+  // ---------- Content ----------
+  .vignette-content {
+    flex: 1;
+    padding: 18px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .vignette-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6c8eb2 0%, #4a6f8f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 4px 10px rgba(74, 111, 143, 0.22);
+
+      :deep(svg),
+      :deep(img) {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    h4 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      margin: 0;
+      color: var(--color-main-text, #111827);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .vignette-description {
+      color: var(--color-text-maxcontrast, #6b7280);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 39px; // 2 lines × 19.5px ≈ consistent height
+    }
+
+    // ---------- Stats chips ----------
+    .vignette-stats {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+
+      .stat-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        background: var(--color-background-dark, #f3f4f6);
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--color-text-maxcontrast, #6b7280);
+        line-height: 1.4;
+
+        .stat-icon {
+          font-size: 12px;
+          line-height: 1;
+          opacity: 0.9;
+        }
+
+        .stat-value {
+          font-weight: 600;
+          color: var(--color-main-text, #111827);
+        }
+      }
+    }
+
+    // ---------- CTA ----------
+    .vignette-footer {
+      margin-top: 6px;
+
+      .view-group-button {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 12px;
+        background: transparent;
+        color: var(--color-text-maxcontrast, #4b5563);
+        border: none;
+        border-radius: var(--ig-radius-sm);
+        font-weight: 600;
+        font-size: 12.5px;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition:
+          background 0.18s var(--ig-ease),
+          color 0.18s var(--ig-ease);
+
+        .chevron {
+          transition: transform 0.18s var(--ig-ease);
+        }
+      }
+    }
+  }
+}
+
+// ============================================================
+// OWNER MENU — floating pill card
+// ============================================================
+.owner-menu-under {
+  position: absolute;
+  top: calc(100% - 52px); // sits just under the card
+  left: 0;
+  right: 0;
+  z-index: 50;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.2s var(--ig-ease),
+    transform 0.2s var(--ig-ease),
+    visibility 0.2s var(--ig-ease);
+
+  .owner-menu-content {
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    background: var(--color-main-background, #fff);
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: var(--ig-radius);
+    box-shadow: var(--ig-shadow-md);
+
+    .menu-item {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border-radius: var(--ig-radius-sm);
+      background: transparent;
+      color: var(--color-text-maxcontrast, #4b5563);
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        background 0.15s var(--ig-ease),
+        color 0.15s var(--ig-ease);
+
+      :deep(svg) {
+        width: 13px;
+        height: 13px;
+        fill: currentColor;
+        flex-shrink: 0;
+      }
+
+      &:hover {
+        background: var(--color-background-hover, #f3f4f6);
+      }
+
+      &.modify:hover {
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.08);
+      }
+
+      &.delete:hover {
+        color: #dc2626;
+        background: rgba(220, 38, 38, 0.08);
+      }
+
+      &.archive:hover {
+        color: #059669;
+        background: rgba(5, 150, 105, 0.08);
+      }
+    }
+  }
+}
+
+.section-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+}
+
+// ============================================================
+// FAMILY BROWSER — type vignettes
+// ============================================================
+.types-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.type-vignette {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-main-background, #fff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: var(--ig-radius-lg);
+  padding: 22px;
+  gap: 14px;
+  box-shadow: var(--ig-shadow-xs);
+  transition:
+    transform 0.2s var(--ig-ease),
+    box-shadow 0.2s var(--ig-ease),
+    border-color 0.2s var(--ig-ease);
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-primary-element, #2196f3);
+    box-shadow: var(--ig-shadow-md);
+  }
+
+  &__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--ig-radius);
+    background: linear-gradient(135deg, #6c8eb2 0%, #4a6f8f 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 4px 12px rgba(74, 111, 143, 0.22);
+
+    :deep(svg),
+    :deep(img) {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    color: var(--color-main-text, #111827);
+  }
+
+  &__desc {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--color-text-maxcontrast, #6b7280);
+    line-height: 1.5;
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    background: var(--ig-accent-soft);
+    color: var(--ig-accent);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+// ============================================================
+// LOADING
+// ============================================================
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--color-border, #e5e7eb);
+    border-top-color: var(--color-primary-element, #2196f3);
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    animation: spin 0.9s linear infinite;
+  }
+
+  p {
+    color: var(--color-text-maxcontrast, #6b7280);
+    font-size: 14px;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ============================================================
+// NOT FOUND / EMPTY
+// ============================================================
+.not-found-state,
+.empty-state {
+  text-align: center;
+  padding: 72px 20px;
+  max-width: 1600px;
+  margin: 0 auto;
+
+  .not-found-icon,
+  .empty-icon {
+    font-size: 56px;
+    margin-bottom: 20px;
+    opacity: 0.45;
+  }
+
+  h2,
+  h3 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--color-main-text, #111827);
+    margin: 0 0 12px;
+  }
+
+  p {
+    color: var(--color-text-maxcontrast, #6b7280);
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0 auto 26px;
+    max-width: 500px;
+  }
+}
+
+// ============================================================
+// VIEW TOOLBAR — experience + display switches under vignettes
+// ============================================================
+.view-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: var(--color-main-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--ig-radius);
+
+  &__left,
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+.view-toolbar__tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-background-dark, #f3f4f6);
+  border-radius: 8px;
+}
+
+.view-toolbar__tabs button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--color-text-maxcontrast, #4b5563);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background 0.18s var(--ig-ease),
+    color 0.18s var(--ig-ease);
+
+  &:hover {
+    background: var(--color-background-hover, #e5e7eb);
+  }
+
+  &.active {
+    background: var(--color-main-background, #fff);
+    color: var(--color-main-text, #111827);
+    box-shadow: var(--ig-shadow-sm);
+  }
+}
+
+.experience-static {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-text-maxcontrast);
+  background: var(--color-background-dark);
+  border-radius: 7px;
+
+  :deep(svg) {
+    opacity: 0.7;
+  }
+}
+
+// ============================================================
+// RESPONSIVE
+// ============================================================
+@media (max-width: 768px) {
+  .view-toolbar {
+    flex-wrap: wrap;
+    padding: 8px;
+
+    &__left,
+    &__right {
+      width: 100%;
+      justify-content: flex-start;
+    }
   }
 
   .group-header {
-	  display: flex;
-	  align-items: center;
-	  gap: 20px;
-	  padding: 28px 24px;
-	  background: var(--color-main-background, #fff);
-	  border-bottom: 1px solid var(--color-border, #e5e7eb);
-	  margin-bottom: 32px;
-	  flex-wrap: wrap;
+    padding: 22px 18px;
 
-	  .group-icon-badge {
-		  width: 60px;
-		  height: 60px;
-		  border-radius: var(--ig-radius-lg);
-		  background: linear-gradient(135deg, #6c8eb2 0%, #4a6f8f 100%);
-		  display: flex;
-		  align-items: center;
-		  justify-content: center;
-		  box-shadow: 0 6px 16px rgba(74, 111, 143, 0.28);
-		  flex-shrink: 0;
+    .group-icon-badge {
+      width: 52px;
+      height: 52px;
+    }
 
-		  .group-icon {
-			  width: 28px;
-			  height: 28px;
-			  color: white;
-		  }
-	  }
-
-	  .group-title-section {
-		  flex: 1;
-		  min-width: 0;
-
-		  .group-title {
-			  font-size: 26px;
-			  font-weight: 700;
-			  margin: 0;
-			  color: var(--color-main-text, #111827);
-			  letter-spacing: -0.015em;
-			  line-height: 1.2;
-		  }
-
-		  .group-subtitle {
-			  margin-top: 6px;
-
-			  p {
-				  color: var(--color-text-maxcontrast, #6b7280);
-				  font-size: 14.5px;
-				  line-height: 1.5;
-				  margin: 0 0 10px 0;
-				  max-width: 800px;
-			  }
-
-			  .inquiry-count-badge,
-			  .groups-count-badge {
-				  display: inline-flex;
-				  align-items: center;
-				  background: var(--ig-accent-soft);
-				  color: var(--ig-accent);
-				  padding: 4px 11px;
-				  border-radius: 999px;
-				  font-weight: 600;
-				  font-size: 12px;
-				  letter-spacing: 0.01em;
-			  }
-		  }
-	  }
-
-	  .header-right {
-		  flex-shrink: 0;
-	  }
+    .group-title {
+      font-size: 21px;
+    }
   }
 
-  // ============================================================
-  // CONTENT
-	  // ============================================================
+  .breadcrumb-bar .breadcrumb-container {
+    padding: 0 16px;
+    gap: 4px;
+
+    .breadcrumb-home,
+    .breadcrumb-item {
+      font-size: 12px;
+      padding: 5px 8px;
+    }
+  }
+
   .content-area {
-	  max-width: 1600px;
-	  margin: 0 auto;
-	  padding: 0 24px 48px;
+    padding: 0 16px 32px;
   }
 
   .section-header {
-	  display: flex;
-	  justify-content: space-between;
-	  align-items: center;
-	  margin-bottom: 20px;
-	  gap: 16px;
-	  flex-wrap: wrap;
-
-	  h3 {
-		  font-size: 18px;
-		  font-weight: 600;
-		  letter-spacing: -0.005em;
-		  color: var(--color-main-text, #111827);
-		  margin: 0;
-	  }
-
-	  .create-button {
-		  background: var(--ig-accent);
-		  color: white;
-		  font-weight: 600;
-		  font-size: 13px;
-		  padding: 8px 16px;
-		  border: none;
-		  border-radius: var(--ig-radius-sm);
-		  box-shadow: var(--ig-shadow-sm);
-		  transition:
-			  transform 0.15s var(--ig-ease),
-		  box-shadow 0.15s var(--ig-ease),
-		  background 0.15s var(--ig-ease);
-
-		  &:hover {
-			  background: #3d5d78;
-			  transform: translateY(-1px);
-			  box-shadow: var(--ig-shadow-md);
-		  }
-
-		  &:active {
-			  transform: translateY(0);
-		  }
-	  }
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .inquiry-group-content {
-	  margin-top: 24px;
-  }
-
-  .experience-container {
-	  margin-top: 24px;
-  }
-
-  // ============================================================
-  // GROUPS GRID + VIGNETTES — modernized
-	  // ============================================================
-  .groups-grid {
-	  display: grid;
-	  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-	  gap: 20px;
-	  align-items: stretch;
-	  margin-bottom: 32px;
-  }
-
-  .group-vignette-wrapper {
-	  position: relative;
-	  display: flex;
-  }
-
-  .vignette-container {
-	  position: relative;
-	  width: 100%;
-	  padding-bottom: 56px;
-	  display: flex;
-
-	  &:hover {
-		  .owner-menu-under {
-			  opacity: 1;
-			  visibility: visible;
-			  transform: translateY(0);
-			  pointer-events: auto;
-		  }
-	  }
-  }
-
-  .group-vignette {
-	  position: relative;
-	  width: 100%;
-	  display: flex;
-	  flex-direction: column;
-	  min-height: 280px;
-	  background: var(--color-main-background, #fff);
-	  border: 1px solid var(--color-border, #e5e7eb);
-	  border-radius: var(--ig-radius-lg);
-	  overflow: hidden;
-	  cursor: pointer;
-	  box-shadow: var(--ig-shadow-xs);
-	  transition:
-		  transform 0.22s var(--ig-ease),
-	  box-shadow 0.22s var(--ig-ease),
-	  border-color 0.22s var(--ig-ease);
-
-	  &:hover {
-		  transform: translateY(-3px);
-		  border-color: var(--color-primary-element, #2196f3);
-		  box-shadow: var(--ig-shadow-lg);
-
-		  .vignette-cover img {
-			  transform: scale(1.04);
-		  }
-
-		  .view-group-button {
-			  color: var(--ig-accent);
-			  background: var(--ig-accent-soft);
-
-			  .chevron {
-				  transform: translateX(2px);
-			  }
-		  }
-	  }
-
-	  // ---------- Cover ----------
-	  .vignette-cover {
-		  height: 130px;
-		  overflow: hidden;
-		  position: relative;
-		  background: linear-gradient(135deg, #eef2f7 0%, #dbe3ec 100%);
-
-		  img {
-			  width: 100%;
-			  height: 100%;
-			  object-fit: cover;
-			  transition: transform 0.5s var(--ig-ease);
-		  }
-
-		  .vignette-cover-overlay {
-			  position: absolute;
-			  inset: 0;
-			  background: linear-gradient(to bottom, transparent 55%, rgba(15, 23, 42, 0.35));
-		  }
-	  }
-
-	  // ---------- Content ----------
-	  .vignette-content {
-		  flex: 1;
-		  padding: 18px 20px 16px;
-		  display: flex;
-		  flex-direction: column;
-		  gap: 10px;
-
-		  .vignette-icon {
-			  width: 38px;
-			  height: 38px;
-			  border-radius: 10px;
-			  background: linear-gradient(135deg, #6c8eb2 0%, #4a6f8f 100%);
-			  display: flex;
-			  align-items: center;
-			  justify-content: center;
-			  color: white;
-			  box-shadow: 0 4px 10px rgba(74, 111, 143, 0.22);
-
-			  :deep(svg),
-			  :deep(img) {
-				  width: 18px;
-				  height: 18px;
-			  }
-		  }
-
-		  h4 {
-			  font-size: 16px;
-			  font-weight: 600;
-			  letter-spacing: -0.005em;
-			  margin: 0;
-			  color: var(--color-main-text, #111827);
-			  line-height: 1.35;
-			  display: -webkit-box;
-			  -webkit-line-clamp: 2;
-			  -webkit-box-orient: vertical;
-			  overflow: hidden;
-		  }
-
-		  .vignette-description {
-			  color: var(--color-text-maxcontrast, #6b7280);
-			  font-size: 13px;
-			  line-height: 1.5;
-			  margin: 0;
-			  display: -webkit-box;
-			  -webkit-line-clamp: 2;
-			  -webkit-box-orient: vertical;
-			  overflow: hidden;
-			  min-height: 39px; // 2 lines × 19.5px ≈ consistent height
-		  }
-
-		  // ---------- Stats chips ----------
-		  .vignette-stats {
-			  display: flex;
-			  gap: 6px;
-			  flex-wrap: wrap;
-			  margin-top: auto;
-
-			  .stat-item {
-				  display: inline-flex;
-				  align-items: center;
-				  gap: 5px;
-				  padding: 3px 9px;
-				  background: var(--color-background-dark, #f3f4f6);
-				  border-radius: 999px;
-				  font-size: 11.5px;
-				  font-weight: 500;
-				  color: var(--color-text-maxcontrast, #6b7280);
-				  line-height: 1.4;
-
-				  .stat-icon {
-					  font-size: 12px;
-					  line-height: 1;
-					  opacity: 0.9;
-				  }
-
-				  .stat-value {
-					  font-weight: 600;
-					  color: var(--color-main-text, #111827);
-				  }
-			  }
-		  }
-
-		  // ---------- CTA ----------
-		  .vignette-footer {
-			  margin-top: 6px;
-
-			  .view-group-button {
-				  width: 100%;
-				  display: inline-flex;
-				  align-items: center;
-				  justify-content: center;
-				  gap: 6px;
-				  padding: 8px 12px;
-				  background: transparent;
-				  color: var(--color-text-maxcontrast, #4b5563);
-				  border: none;
-				  border-radius: var(--ig-radius-sm);
-				  font-weight: 600;
-				  font-size: 12.5px;
-				  letter-spacing: 0.01em;
-				  cursor: pointer;
-				  transition:
-					  background 0.18s var(--ig-ease),
-				  color 0.18s var(--ig-ease);
-
-				  .chevron {
-					  transition: transform 0.18s var(--ig-ease);
-				  }
-			  }
-		  }
-	  }
-  }
-
-  // ============================================================
-  // OWNER MENU — floating pill card
-	  // ============================================================
-  .owner-menu-under {
-	  position: absolute;
-	  top: calc(100% - 52px); // sits just under the card
-		  left: 0;
-	  right: 0;
-	  z-index: 50;
-	  opacity: 0;
-	  visibility: hidden;
-	  transform: translateY(-6px);
-	  transition:
-		  opacity 0.2s var(--ig-ease),
-	  transform 0.2s var(--ig-ease),
-	  visibility 0.2s var(--ig-ease);
-
-	  .owner-menu-content {
-		  display: flex;
-		  gap: 4px;
-		  padding: 6px;
-		  background: var(--color-main-background, #fff);
-		  border: 1px solid var(--color-border, #e5e7eb);
-		  border-radius: var(--ig-radius);
-		  box-shadow: var(--ig-shadow-md);
-
-		  .menu-item {
-			  flex: 1;
-			  display: inline-flex;
-			  align-items: center;
-			  justify-content: center;
-			  gap: 6px;
-			  padding: 7px 8px;
-			  font-size: 11.5px;
-			  font-weight: 600;
-			  letter-spacing: 0.01em;
-			  border-radius: var(--ig-radius-sm);
-			  background: transparent;
-			  color: var(--color-text-maxcontrast, #4b5563);
-			  border: none;
-			  cursor: pointer;
-			  white-space: nowrap;
-			  transition:
-				  background 0.15s var(--ig-ease),
-			  color 0.15s var(--ig-ease);
-
-			  :deep(svg) {
-				  width: 13px;
-				  height: 13px;
-				  fill: currentColor;
-				  flex-shrink: 0;
-			  }
-
-			  &:hover {
-				  background: var(--color-background-hover, #f3f4f6);
-			  }
-
-			  &.modify:hover {
-				  color: #2563eb;
-				  background: rgba(37, 99, 235, 0.08);
-			  }
-
-			  &.delete:hover {
-				  color: #dc2626;
-				  background: rgba(220, 38, 38, 0.08);
-			  }
-
-			  &.archive:hover {
-				  color: #059669;
-				  background: rgba(5, 150, 105, 0.08);
-			  }
-		  }
-	  }
-  }
-
-  .section-actions {
-	  display: flex;
-	  flex-direction: row;
-	  align-items: center;
-	  gap: 0.5rem;
-	  flex-wrap: nowrap;
-  }
-
-  // ============================================================
-  // FAMILY BROWSER — type vignettes
-	  // ============================================================
+  .groups-grid,
   .types-grid {
-	  display: grid;
-	  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-	  gap: 20px;
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 
-  .type-vignette {
-	  display: flex;
-	  flex-direction: column;
-	  background: var(--color-main-background, #fff);
-	  border: 1px solid var(--color-border, #e5e7eb);
-	  border-radius: var(--ig-radius-lg);
-	  padding: 22px;
-	  gap: 14px;
-	  box-shadow: var(--ig-shadow-xs);
-	  transition:
-		  transform 0.2s var(--ig-ease),
-	  box-shadow 0.2s var(--ig-ease),
-	  border-color 0.2s var(--ig-ease);
-
-	  &:hover {
-		  transform: translateY(-2px);
-		  border-color: var(--color-primary-element, #2196f3);
-		  box-shadow: var(--ig-shadow-md);
-	  }
-
-	  &__icon {
-		  width: 52px;
-		  height: 52px;
-		  border-radius: var(--ig-radius);
-		  background: linear-gradient(135deg, #6c8eb2 0%, #4a6f8f 100%);
-		  display: flex;
-		  align-items: center;
-		  justify-content: center;
-		  color: white;
-		  box-shadow: 0 4px 12px rgba(74, 111, 143, 0.22);
-
-		  :deep(svg),
-		  :deep(img) {
-			  width: 24px;
-			  height: 24px;
-		  }
-	  }
-
-	  &__body {
-		  flex: 1;
-		  min-width: 0;
-	  }
-
-	  &__title {
-		  margin: 0 0 6px;
-		  font-size: 17px;
-		  font-weight: 700;
-		  letter-spacing: -0.005em;
-		  color: var(--color-main-text, #111827);
-	  }
-
-	  &__desc {
-		  margin: 0 0 10px;
-		  font-size: 13px;
-		  color: var(--color-text-maxcontrast, #6b7280);
-		  line-height: 1.5;
-	  }
-
-	  &__count {
-		  display: inline-flex;
-		  align-items: center;
-		  background: var(--ig-accent-soft);
-		  color: var(--ig-accent);
-		  font-size: 11.5px;
-		  font-weight: 600;
-		  padding: 3px 10px;
-		  border-radius: 999px;
-	  }
-
-	  &__actions {
-		  display: flex;
-		  justify-content: flex-end;
-		  gap: 8px;
-	  }
+  // Disable the hover-only reveal on touch; show owner menu inline under card
+  .vignette-container {
+    padding-bottom: 8px;
   }
 
-  // ============================================================
-  // LOADING
-	  // ============================================================
-  .loading-state {
-	  text-align: center;
-	  padding: 60px 20px;
+  .owner-menu-under {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    margin-top: 8px;
 
-	  .spinner {
-		  width: 40px;
-		  height: 40px;
-		  border: 3px solid var(--color-border, #e5e7eb);
-		  border-top-color: var(--color-primary-element, #2196f3);
-		  border-radius: 50%;
-		  margin: 0 auto 18px;
-		  animation: spin 0.9s linear infinite;
-	  }
+    .owner-menu-content {
+      flex-wrap: wrap;
 
-	  p {
-		  color: var(--color-text-maxcontrast, #6b7280);
-		  font-size: 14px;
-	  }
+      .menu-item {
+        flex: 1 0 auto;
+      }
+    }
   }
-
-  @keyframes spin {
-	  to {
-		  transform: rotate(360deg);
-	  }
-  }
-
-  // ============================================================
-  // NOT FOUND / EMPTY
-	  // ============================================================
-  .not-found-state,
-  .empty-state {
-	  text-align: center;
-	  padding: 72px 20px;
-	  max-width: 1600px;
-	  margin: 0 auto;
-
-	  .not-found-icon,
-	  .empty-icon {
-		  font-size: 56px;
-		  margin-bottom: 20px;
-		  opacity: 0.45;
-	  }
-
-	  h2,
-	  h3 {
-		  font-size: 22px;
-		  font-weight: 600;
-		  color: var(--color-main-text, #111827);
-		  margin: 0 0 12px;
-	  }
-
-	  p {
-		  color: var(--color-text-maxcontrast, #6b7280);
-		  font-size: 15px;
-		  line-height: 1.55;
-		  margin: 0 auto 26px;
-		  max-width: 500px;
-	  }
-  }
-
-  // ============================================================
-  // VIEW TOOLBAR — experience + display switches under vignettes
-	  // ============================================================
-  .view-toolbar {
-	  display: flex;
-	  align-items: center;
-	  justify-content: space-between;
-	  gap: 16px;
-	  margin: 0 0 16px;
-	  padding: 8px 12px;
-	  background: var(--color-main-background);
-	  border: 1px solid var(--color-border);
-	  border-radius: var(--ig-radius);
-
-	  &__left,
-	  &__right {
-		  display: flex;
-		  align-items: center;
-		  gap: 8px;
-	  }
-  }
-  .view-toolbar__tabs {
-	  display: inline-flex;
-	  align-items: center;
-	  gap: 2px;
-	  padding: 2px;
-	  background: var(--color-background-dark, #f3f4f6);
-	  border-radius: 8px;
-  }
-
-  .view-toolbar__tabs button {
-	  appearance: none;
-	  border: none;
-	  background: transparent;
-	  padding: 5px 11px;
-	  font-size: 12.5px;
-	  font-weight: 600;
-	  letter-spacing: 0.01em;
-	  color: var(--color-text-maxcontrast, #4b5563);
-	  border-radius: 6px;
-	  cursor: pointer;
-	  transition:
-		  background 0.18s var(--ig-ease),
-	  color 0.18s var(--ig-ease);
-
-	  &:hover {
-		  background: var(--color-background-hover, #e5e7eb);
-	  }
-
-	  &.active {
-		  background: var(--color-main-background, #fff);
-		  color: var(--color-main-text, #111827);
-		  box-shadow: var(--ig-shadow-sm);
-	  }
-  }
-
-  .experience-static {
-	  display: inline-flex;
-	  align-items: center;
-	  gap: 6px;
-	  padding: 5px 10px;
-	  font-size: 12.5px;
-	  font-weight: 500;
-	  color: var(--color-text-maxcontrast);
-	  background: var(--color-background-dark);
-	  border-radius: 7px;
-
-	  :deep(svg) {
-		  opacity: 0.7;
-	  }
-  }
-
-  // ============================================================
-  // RESPONSIVE
-	  // ============================================================
-  @media (max-width: 768px) {
-	  .view-toolbar {
-		  flex-wrap: wrap;
-		  padding: 8px;
-
-		  &__left,
-		  &__right {
-			  width: 100%;
-			  justify-content: flex-start;
-		  }
-	  }
-
-	  .group-header {
-		  padding: 22px 18px;
-
-		  .group-icon-badge {
-			  width: 52px;
-			  height: 52px;
-		  }
-
-		  .group-title {
-			  font-size: 21px;
-		  }
-	  }
-
-	  .breadcrumb-bar .breadcrumb-container {
-		  padding: 0 16px;
-		  gap: 4px;
-
-		  .breadcrumb-home,
-		  .breadcrumb-item {
-			  font-size: 12px;
-			  padding: 5px 8px;
-		  }
-	  }
-
-	  .content-area {
-		  padding: 0 16px 32px;
-	  }
-
-	  .section-header {
-		  flex-direction: column;
-		  align-items: flex-start;
-	  }
-
-	  .groups-grid,
-	  .types-grid {
-		  grid-template-columns: 1fr;
-		  gap: 16px;
-	  }
-
-	  // Disable the hover-only reveal on touch; show owner menu inline under card
-		  .vignette-container {
-		  padding-bottom: 8px;
-	  }
-
-	  .owner-menu-under {
-		  position: static;
-		  opacity: 1;
-		  visibility: visible;
-		  transform: none;
-		  margin-top: 8px;
-
-		  .owner-menu-content {
-			  flex-wrap: wrap;
-
-			  .menu-item {
-				  flex: 1 0 auto;
-			  }
-		  }
-	  }
-  }
+}
 </style>

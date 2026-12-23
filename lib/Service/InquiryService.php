@@ -355,7 +355,7 @@ class InquiryService
 
 			$this->inquiry->setVisibilityGroups($groups);
 			$this->inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PUBLISHED);
-			$this->inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PUBLISHED);
+			$this->inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_ACCEPTED);
 		} else {
 			$this->inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_DRAFT);
 			$this->inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_DRAFT);
@@ -1010,7 +1010,7 @@ if ($dto->categoryId !== null)  { $this->inquiry->setCategoryId($dto->categoryId
 		case 'submit_for_accepted':
 			$inquiry->setVisibility(Inquiry::VISIBILITY_PRIVATE);
 			$inquiry->setPublicationStatus(Inquiry::PUBLICATION_STATUS_PUBLISHED);
-			$inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_PUBLISHED);
+			$inquiry->setModerationStatus(Inquiry::MODERATION_STATUS_ACCEPTED);
 			$inquiry->setLastInteraction($timestamp);
 
 			// ← Preserve the creator's chosen status if it is still valid

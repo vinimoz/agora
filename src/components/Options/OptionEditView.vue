@@ -6,10 +6,10 @@
 <template>
   <div class="inquiry-options-view">
     <!-- Family Tabs with NcCounterBubble -->
-    <div v-if="props.hasVisibleFamilies" class="family-tabs-container">
+    <div v-if="visibleFamiliesWithOptions" class="family-tabs-container">
       <div class="family-tabs">
         <NcButton
-          v-for="family in familiesWithOptions"
+          v-for="family in visibleFamiliesWithOptions"
           :key="family.key"
           :class="['family-tab', { active: activeFamily === family.key }]"
           @click="setActiveFamily(family.key)"
@@ -66,6 +66,27 @@
               </template>
               + {{ optionType.label || optionType.option_type }}
             </NcButton>
+          </div>
+
+          <!-- Empty state A: type has families, user can't see any -->
+          <div v-else-if="props.hasVisibleFamilies" class="no-families">
+            <component :is="InquiryOptionIcons.Options" :size="64" />
+            <h3>{{ t('agora', 'No options available for you') }}</h3>
+            <p>
+              {{
+                t(
+                  'agora',
+                  'Your participation level does not grant access to any option family here.'
+                )
+              }}
+            </p>
+          </div>
+
+          <!-- Empty state B: type has no families at all -->
+          <div v-else-if="inquiryStore.type" class="no-families">
+            <component :is="InquiryOptionIcons.Options" :size="64" />
+            <h3>{{ t('agora', 'No option families available') }}</h3>
+            <p>{{ t('agora', "This inquiry type doesn't support any option families") }}</p>
           </div>
 
           <!-- No engine message for vote family -->
@@ -200,6 +221,7 @@ import FamilyLayoutKanban from '../FamilyLayouts/FamilyLayoutKanban.vue'
 import FamilyLayoutTimeline from '../FamilyLayouts/FamilyLayoutTimeline.vue'
 import FamilyLayoutVote from '../FamilyLayouts/FamilyLayoutVote.vue'
 
+import type { ParticipationPolicy } from '../../Types/participation.types.ts'
 // Import option cards and modals
 import OptionAddModal from '../Modals/OptionAddModal.vue'
 import OptionDetailModal from '../Modals/OptionDetailModal.vue'
@@ -218,9 +240,13 @@ import {
 } from '../../helpers/modules/InquiryOptionHelper'
 
 import { toItems } from '../../helpers/modules/itemHelpers'
+import { resolveParticipationLevel } from '../../utils/permissions.ts'
+import { PARTICIPATION_VOTE, PARTICIPATION_OPTION } from '../../Types/participation.types.ts'
 
 const props = defineProps<{
   hasVisibleFamilies?: boolean
+  participation?: ParticipationPolicy | null
+  participationStatus?: { canParticipate: boolean; status: string }
 }>()
 
 // Stores
@@ -292,9 +318,13 @@ const unifiedItems = computed<Item[]>(() => toItems(familyItems.value as (Option
 const showCreateOptionButtons = computed(() => {
   const family = activeFamilyData.value
   if (!family) return false
-  const allowCreation = true
 
-  // For vote family, additionally check if there's an active engine
+  const level = props.participation
+    ? resolveParticipationLevel(props.participation, sessionStore.currentUser)
+    : 15 // no policy → legacy behavior
+
+  const allowCreation = Boolean(level)
+
   if (family.key === 'vote') {
     return allowCreation && hasActiveEngineForActiveFamily.value && inquiryStore.permissions.edit
   }
@@ -434,6 +464,23 @@ const familiesWithOptions = computed(() => {
   }))
 })
 
+const visibleFamiliesWithOptions = computed(() => {
+  const families = familiesWithOptions.value
+
+  // No participation policy → legacy: show everything
+  if (!props.participation) return families
+
+  const level = resolveParticipationLevel(props.participation, sessionStore.currentUser)
+
+  const canSeeVote = Boolean(level & PARTICIPATION_VOTE)
+  const canSeeOthers = Boolean(level & PARTICIPATION_OPTION)
+
+  return families.filter((f) => {
+    if (f.key === 'vote') return canSeeVote
+    return canSeeOthers
+  })
+})
+
 // Handle vote-specific actions
 const handleConfigureEngine = () => {
   // console.log('Configure voting engine')
@@ -445,7 +492,7 @@ const handleAddToVote = () => {
 
 const activeFamilyData = computed(() => {
   if (!activeFamily.value) return null
-  return familiesWithOptions.value.find((f) => f.key === activeFamily.value)
+  return visibleFamiliesWithOptions.value.find((f) => f.key === activeFamily.value)
 })
 
 const currentFamilyLayout = computed(() => {
@@ -611,8 +658,19 @@ const handleEventReceive = (eventInfo: unknown) => {
 
 // Initialize
 onMounted(() => {
-  if (familiesWithOptions.value.length > 0) {
-    activeFamily.value = familiesWithOptions.value[0].key
+  if (visibleFamiliesWithOptions.value.length > 0) {
+    activeFamily.value = visibleFamiliesWithOptions.value[0].key
+  }
+})
+
+watch(visibleFamiliesWithOptions, (families) => {
+  if (families.length === 0) {
+    activeFamily.value = ''
+    return
+  }
+  // If current active family is no longer accessible, switch to first
+  if (!families.some((f) => f.key === activeFamily.value)) {
+    activeFamily.value = families[0].key
   }
 })
 

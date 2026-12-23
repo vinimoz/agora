@@ -22,6 +22,7 @@ import {
   getAvailableResponseTypesWithPermissions,
   getAvailableTransformTypesWithPermissions,
   createInquiryContext,
+  canEdit,
 } from '../../utils/permissions.ts'
 
 // Props
@@ -75,6 +76,7 @@ const inquiryAccess = computed({
     }
   },
 })
+const canEditInquiry = computed(() => !props.isReadonly)
 
 watch(
   () => props.inquiryStore.status.moderationStatus,
@@ -125,8 +127,11 @@ const availableTransformTypes = computed(() => {
 })
 
 // Check if menus should be shown (just check if any types available)
+const isEditor = computed(() => (context.value ? canEdit(context.value) : false))
 
-const showActionsMenu = computed(() => availableResponseTypes.value.length > 0 && props.canCreate)
+console.log(' SHOW ACTIONS AVAILABLE ', availableResponseTypes.value.length)
+
+const showActionsMenu = computed(() => availableResponseTypes.value.length > 0)
 const showTransformActionsMenu = computed(() => availableTransformTypes.value.length > 0)
 
 // Enriched types for display
@@ -154,8 +159,6 @@ const enrichedTransformTypes = computed(() => {
     }
   })
 })
-
-const canEditInquiry = computed(() => !props.isReadonly)
 
 // Check if save button should be shown
 const showSaveButton = computed(() => canEditInquiry.value)

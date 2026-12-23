@@ -37,6 +37,7 @@ import { InquiryGeneralIcons, StatusIcons } from '../../utils/icons.ts'
 import type { Inquiry, InquiryType, OptionType } from '@Types/'
 
 import { useParticipationStore } from '../../stores/participation'
+
 import {
   canSupport,
   canCommentInInquiry,
@@ -77,6 +78,8 @@ const canCommentHere = computed(() =>
 const canParticipateHere = computed(() =>
   context.value ? canParticipateInInquiry(context.value, participationPolicy.value) : false
 )
+
+const isEditor = computed(() => (context.value ? canEdit(context.value) : false))
 
 const imageFileInput = ref(null)
 const currentCoverUrl = ref('')
@@ -933,7 +936,12 @@ const expirationDate = computed({
       </div>
     </div>
 
-    <OptionEditView v-if="canParticipateInInquiry" :has-visible-families="hasVisibleFamilies" />
+    <OptionEditView
+      v-if="isEditor || participationStore.hasPolicy"
+      :has-visible-families="hasVisibleFamilies"
+      :participation="participationStore.participation"
+      :participation-status="participationStore.participationStatus"
+    />
   </div>
 </template>
 

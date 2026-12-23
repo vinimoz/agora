@@ -244,6 +244,116 @@ class AppSettings implements JsonSerializable
 		return array_merge($appSettingsArray, $this->getPublicAppSettings());
 	}
 
+
+/**
+ * Return the inquiry-type tab configuration, i.e. the rows from
+ * `agora_inquiry_types` (the `inquiryTypeTab` frontend calls it by).
+ *
+ * Mirrors `getAppSettings()['inquiryTypeTab']` but is callable directly
+ * from server-side permission code without going through the serialized
+ * app-settings array.
+ *
+ * Returns an associative array keyed by `inquiry_type` for O(1) lookup.
+ * Empty array when the service is unavailable or the table is empty.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+public function getInquiryTypeTab(): array
+{
+    $rows = $this->inquiryTypeService?->findAll() ?? [];
+
+    // The service returns entity objects (InquiryType) that implement
+    // JsonSerializable; normalise to plain arrays keyed by inquiry_type
+    // so both PHP-side callers and the frontend see the same shape.
+    $indexed = [];
+    foreach ($rows as $row) {
+        $data = is_array($row) ? $row : (array) $row->jsonSerialize();
+
+        $typeKey = $data['inquiry_type']
+            ?? ($data['inquiryType'] ?? null);
+
+        if ($typeKey === null || $typeKey === '') {
+            continue;
+        }
+        $indexed[(string) $typeKey] = $data;
+    }
+
+    return $indexed;
+
+}
+
+/**
+ * Does the inquiry-option-type template permit comments?
+ *
+ * Option comments are NOT gated by the inquiry's participation COMMENT bit
+ * (participation is inquiry-scope). Options inherit only the template gate.
+ */
+public function optionTypeAllowsComment(string $optionType): bool
+{
+    if ($optionType === '') {
+        return false;
+    }
+
+    $rows = $this->inquiryOptionTypeService?->findAll() ?? [];
+    foreach ($rows as $row) {
+        $data = is_array($row) ? $row : (array) $row->jsonSerialize();
+        $typeKey = $data['option_type'] ?? ($data['optionType'] ?? null);
+        if ((string) $typeKey !== $optionType) {
+            continue;
+        }
+        if (!array_key_exists('allow_comment', $data)) {
+            return false;
+        }
+        $allow = $data['allow_comment'];
+        return $allow !== null && (int) $allow !== 0;
+    }
+    return false;
+}
+
+/**
+ * Does the inquiry-type template permit comments?
+ *
+ * Resolution order — mirrors the frontend `templateAllowsComment()`:
+ *   1. `inquiryTypeRights[type].commentInquiry` — explicit boolean.
+ *      `false` / `null` → disabled.
+ *   2. `inquiryTypeTab[type].allow_comment` — numeric toggle.
+ *      `null` / `0` → disabled, anything else → enabled.
+ *   3. No template info at all → disabled (safe default).
+ *
+ * NOTE: this is the *template* gate only. The per-inquiry `allowComment`
+ * column (0/1/null) and the participation COMMENT bit are layered on top
+ * by `Inquiry::getAllowCommenting()`.
+ */
+public function inquiryTypeAllowsComment(string $inquiryType): bool
+{
+    if ($inquiryType === '') {
+        return false;
+    }
+
+    // 1. inquiryTypeRights — the authoritative per-type rights map.
+    $rights = $this->getInquiryTypeRights();
+    if (isset($rights[$inquiryType]) && is_array($rights[$inquiryType])) {
+        $entry = $rights[$inquiryType];
+        if (array_key_exists('commentInquiry', $entry)) {
+            $v = $entry['commentInquiry'];
+            // false / null → disabled; true → enabled
+            return $v !== false && $v !== null;
+        }
+    }
+
+    // 2. inquiryTypeTab — the DB row, `allow_comment` column.
+    $tab = $this->getInquiryTypeTab()[$inquiryType] ?? null;
+    if (is_array($tab) && array_key_exists('allow_comment', $tab)) {
+        $allow = $tab['allow_comment'];
+        // Matches frontend: allow_comment !== null && allow_comment !== 0
+        return $allow !== null && (int) $allow !== 0;
+    }
+
+    // 3. No template data → deny.
+    return false;
+}
+
+
 	public function setOrganizationType(string $type): void
 	{
 		$allowed = ['municipality', 'university', 'association', 'cooperative', 'company'];

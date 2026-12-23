@@ -99,7 +99,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	// ModerationStatus types
 	public const MODERATION_STATUS_DRAFT = 'draft';
 	public const MODERATION_STATUS_PENDING = 'pending';
-	public const MODERATION_STATUS_PUBLISHED = 'published';
+	public const MODERATION_STATUS_ACCEPTED = 'accepted';
 	public const MODERATION_STATUS_REJECTED = 'rejected';
 
 	// Show results types
@@ -529,6 +529,58 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 		];
 	}
 
+	/**
+	 * Template gate for commenting.
+	 *
+	 * `allowComment` is tri-state:
+	 *   1    → enabled on this inquiry
+	 *   0    → explicitly disabled on this inquiry
+	 *   null → inherit from the inquiry-type template
+	 *
+	 * A disabled template is a hard floor — participation cannot override it.
+	 */
+	private function templateAllowsComment(): bool
+	{
+		$column = $this->getAllowComment();
+
+		// Explicit value on the inquiry wins.
+		if ($column !== null) {
+			return (int) $column > 0;
+		}
+
+		// null → resolve from the inquiry type template.
+		return $this->inquiryTypeAllowsComment($this->getType());
+	}
+
+	/**
+	 * Ask the inquiry-type configuration whether comments are permitted.
+	 * Mirrors the frontend `getEditPermissions()` / `templateAllowsComment`.
+	 */
+	private function inquiryTypeAllowsComment(string $inquiryType): bool
+	{
+		// Preferred source: inquiryTypeRights[type].commentInquiry
+		$rights = $this->appSettings->getInquiryTypeRights($inquiryType);
+		if (is_array($rights) && array_key_exists('commentInquiry', $rights)) {
+			$v = $rights['commentInquiry'];
+			return $v !== false && $v !== null;
+		}
+
+		// Fallback: inquiryTypeTab entry with matching inquiry_type
+		$tabs = $this->appSettings->getInquiryTypeTab() ?? [];
+		foreach ($tabs as $tab) {
+			$tabType = $tab['inquiry_type'] ?? ($tab['inquiryType'] ?? null);
+			if ($tabType !== $inquiryType) {
+				continue;
+			}
+			$allow = $tab['allow_comment'] ?? null;
+			// Mirrors frontend: allow_comment !== null && allow_comment !== 0
+			return $allow !== null && (int) $allow !== 0;
+		}
+
+		// No template info → deny (safe default).
+		return false;
+	}
+
 	public function deserializeArray(array $inquiryConfiguration): self
 	{
 		$this->setPublicationStatus($inquiryConfiguration['publicationStatus'] ?? $this->getPublicationStatus());
@@ -580,8 +632,9 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 		}
 
 		$this->participationPolicy = $policy;
-		 $this->grantLevelCache = null;
+		$this->grantLevelCache = null;
 	}
+
 	/**
 	 * Whether the current user may perform $action on this inquiry.
 	 *
@@ -1215,34 +1268,53 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	}
 
 	/**
-	 * Comments are participation — the user must be able to see the inquiry
-	 * AND be allowed to participate according to the visibility/policy rules.
+	 * Effective allow-comment gate.
+	 *
+	 * `allowComment` is tri-state:
+	 *   1    → enabled on this inquiry
+	 *   0    → explicitly disabled on this inquiry
+	 *   null → inherit from the inquiry-type template
+	 *
+	 * Template is a hard floor — participation cannot override a disabled
+	 * template. Participation COMMENT bit is applied only when the template
+	 * (or the per-inquiry column) permits comments.
 	 */
 	private function getAllowCommenting(): bool
 	{
+		// ── 1. Template / per-inquiry allow-comment gate (hard floor) ──
+		$column = $this->getAllowComment();
+
+		if ($column !== null) {
+			if ((int) $column === 0) {
+				return false;
+			}
+		} else {
+			// null → inherit from the inquiry-type template
+			if (!$this->appSettings->inquiryTypeAllowsComment($this->getType())) {
+				return false;
+			}
+		}
+
+		// ── 2. Visibility ──
 		if (!$this->getAllowVisibilityInquiry()) {
 			return false;
 		}
 
-		// Owner bypasses eligibility — mirrors canParticipate().
-		if ($this->getIsInquiryOwner()) {
-			// Owner still subject to the inquiry's own "allowComment" toggle.
-			if ($this->userSession->getShare()->getType() === 'public') {
-				return false;
-			}
-			return (bool) $this->getAllowComment();
-		}
-
-		if (!$this->canParticipate(UserRelation::PARTICIPATION_COMMENT)) {
-			return false;
-		}
-
+		// ── 3. Public share never comments ──
 		if ($this->userSession->getShare()->getType() === 'public') {
 			return false;
 		}
 
-		return (bool) $this->getAllowComment();
+		// ── 4. Owner bypasses participation eligibility ──
+		if ($this->getIsInquiryOwner()) {
+			return true;
+		}
+
+		// ── 5. Participation COMMENT bit ──
+		return $this->canParticipate(UserRelation::PARTICIPATION_COMMENT);
 	}
+
+
 
 	/**
 	 * Voting/support is participation — same gate as commenting.

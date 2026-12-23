@@ -129,6 +129,18 @@ const primaryNav = computed<NavItem[]>(() => [
           query: { filter: 'debates' },
         },
       },
+      {
+        key: 'all',
+        label: t('agora', 'All inquiries'),
+        icon: NavigationIcons.All,
+        to: { name: 'list', params: { type: 'all' } },
+      },
+      {
+        key: 'everyone',
+        label: t('agora', 'Everyone'),
+        icon: NavigationIcons.Open,
+        to: { name: 'list', params: { type: 'everyone' } },
+      },
     ],
   },
 
@@ -193,18 +205,6 @@ const primaryNav = computed<NavItem[]>(() => [
         icon: NavigationIcons.Administration,
         to: { name: 'list', params: { type: 'admin' } },
         visible: () => isAdmin.value,
-      },
-      {
-        key: 'all',
-        label: t('agora', 'All inquiries'),
-        icon: NavigationIcons.All,
-        to: { name: 'list', params: { type: 'all' } },
-      },
-      {
-        key: 'open',
-        label: t('agora', 'Open'),
-        icon: NavigationIcons.Open,
-        to: { name: 'list', params: { type: 'open' } },
       },
       {
         key: 'closed',
