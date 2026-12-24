@@ -981,6 +981,7 @@ OC.L10N.register(
     "Enable the inquiry creation globally" : "Ativar a criação de consultas globalmente",
     "Enable only for the following groups" : "Ativar apenas para os seguintes grupos",
     "Leave empty to disable globally" : "Deixe em branco para desativar globalmente",
+    "{count} responses" : "{count} respostas",
     "Hide" : "Ocultar",
     "Key" : "Chave",
     "Label" : "Legenda",

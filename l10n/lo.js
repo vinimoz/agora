@@ -779,6 +779,7 @@ OC.L10N.register(
     "Enable the inquiry creation globally" : "ເປີດໃຊ້ການສ້າງການສອບຖາມທົ່ວລະບົບ",
     "Enable only for the following groups" : "ເປີດໃຊ້ສະເພາະກຸ່ມຕໍ່ໄປນີ້",
     "Leave empty to disable globally" : "ປະວ່າງໄວ້ເພື່ອປິດການໃຊ້ງານທົ່ວລະບົບ",
+    "{count} responses" : "{count} ຄຳຕອບ",
     "Hide" : "ເຊື່ຶອງ",
     "Key" : "Key",
     "Label" : "ປ້າຍກຳກັບ",

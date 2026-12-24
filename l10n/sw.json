@@ -723,6 +723,7 @@
     "Enable the inquiry creation globally" : "Washa uundaji wa uchunguzi duniani kote",
     "Enable only for the following groups" : "Washa kwa vikundi vifuatavyo pekee",
     "Leave empty to disable globally" : "Acha tupu ili kuzima kimataifa",
+    "{count} responses" : "majibu {count}",
     "Hide" : "Ficha",
     "Key" : "Ufunguo",
     "Label" : "Lebo",

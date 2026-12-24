@@ -378,6 +378,7 @@ OC.L10N.register(
     "Select an icon" : "Избери икона",
     "Sort order" : "Сортиране на реда",
     "Save changes" : "Запиши промените",
+    "{count} responses" : "{count} отговора",
     "Hide" : "Скриване",
     "Key" : "Ключ",
     "Required" : "Препоръчително",

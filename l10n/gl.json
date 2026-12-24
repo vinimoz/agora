@@ -727,6 +727,7 @@
     "Enable the inquiry creation globally" : "Activar a creación de consultas de xeito global",
     "Enable only for the following groups" : "Activar só para seguintes grupos",
     "Leave empty to disable globally" : "Deixar baleiro para desactivar de xeito global",
+    "{count} responses" : "{count} respostas",
     "Hide" : "Agochar",
     "Key" : "Chave",
     "Label" : "Etiqueta",

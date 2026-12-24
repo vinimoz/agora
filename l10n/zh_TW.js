@@ -692,6 +692,7 @@ OC.L10N.register(
     "Save changes" : "保存變更",
     "Enable only for the following groups" : "僅對以下群組啟用",
     "Leave empty to disable globally" : "留空以全域停用",
+    "{count} responses" : "{count} 個回應",
     "Hide" : "隱藏",
     "Key" : "密鑰",
     "Label" : "標籤",

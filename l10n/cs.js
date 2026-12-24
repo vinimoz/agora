@@ -989,6 +989,7 @@ OC.L10N.register(
     "Enable the inquiry creation globally" : "Zapnout vytváření dotazů globálně",
     "Enable only for the following groups" : "Povolit pouze vybraným skupinám",
     "Leave empty to disable globally" : "Nevyplňujte pokud má být přístupné všem",
+    "{count} responses" : "{count} odpovědi",
     "Hide" : "Skrýt",
     "Fields" : "Kolonky",
     "Key" : "Klíč",

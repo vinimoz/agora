@@ -311,6 +311,7 @@ OC.L10N.register(
     "Select an icon" : "Izbor ikone",
     "Sort order" : "Razvrščanje",
     "Save changes" : "Shrani spremembe",
+    "{count} responses" : "{count} odzivov",
     "Hide" : "Skrij",
     "Key" : "Ključ",
     "Required" : "Zahtevano",

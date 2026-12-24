@@ -1084,6 +1084,7 @@ OC.L10N.register(
     "Enable the inquiry creation globally" : "Καθολική ενεργοποίηση δημιουργίας δημοσκοπήσεων",
     "Enable only for the following groups" : "Ενεργοποίηση μόνο για τις ακόλουθες ομάδες",
     "Leave empty to disable globally" : "Αφήστε κενό για καθολική απενεργοποίηση",
+    "{count} responses" : "{count} απαντήσεις",
     "Hide" : "Απόκρυψη",
     "Key" : "Κλειδί",
     "Label" : "Ετικέτα",

@@ -235,6 +235,7 @@ OC.L10N.register(
     "Icon" : "Kuvake",
     "Select an icon" : "Valitse kuvake",
     "Save changes" : "Tallenna muutokset",
+    "{count} responses" : "{count} vastausta",
     "Hide" : "Piilota",
     "Key" : "Avain",
     "Label" : "Nimike",

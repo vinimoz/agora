@@ -312,6 +312,7 @@ OC.L10N.register(
     "Save changes" : "”®”©—Ä—á–ª”©–ª—Ç–∏–π–≥ —Ö–∞–¥–≥–∞–ª–∞—Ö",
     "Enable only for the following groups" : "Зөвхөн дараах бүлгүүдэд идэвхжүүлэх",
     "Leave empty to disable globally" : "Дэлхий даяар идэвхгүй болгохын тулд хоосон үлдээнэ үү",
+    "{count} responses" : "{count} хариулт",
     "Hide" : "Нуух",
     "Label" : "–•–∞—è–≥",
     "Required" : "–®–∞–∞—Ä–¥–ª–∞–≥–∞—Ç–∞–π",

@@ -502,6 +502,7 @@ OC.L10N.register(
     "Save changes" : "Сачувај измене",
     "Enable only for the following groups" : "Уљкучи само за следеће групе",
     "Leave empty to disable globally" : "Оставите празно да искључите за све",
+    "{count} responses" : "{count} одговора",
     "Hide" : "Сакриј",
     "Key" : "Кључ",
     "Label" : "Ознака",

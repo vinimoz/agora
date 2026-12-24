@@ -1166,6 +1166,7 @@ OC.L10N.register(
     "Enable the inquiry creation globally" : "Įgalinti užklausų kūrimą visuotinai",
     "Enable only for the following groups" : "Leisti tik šioms grupėms",
     "Leave empty to disable globally" : "Palikite tuštai, kad išjungtumėte visuotinai",
+    "{count} responses" : "{count} atsakymų",
     "Hide" : "Slėpti",
     "Key" : "Raktas",
     "Label" : "Etiketė",

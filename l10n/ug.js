@@ -656,6 +656,7 @@ OC.L10N.register(
     "Enable the inquiry creation globally" : "دۇنيا مىقياسىدا سوئال-جاۋاب تۈزۈشنى ئىشقا ئاشۇرۇڭ",
     "Enable only for the following groups" : "پەقەت تۆۋەندىكى گۇرۇپپىلارنىلا قوزغىتىڭ",
     "Leave empty to disable globally" : "دۇنيا مىقياسىدا چەكلەش ئۈچۈن بوش قويۇڭ",
+    "{count} responses" : "{count} جاۋاب",
     "Hide" : "يوشۇر",
     "Key" : "ئاچقۇچ",
     "Label" : "بەلگە",

@@ -515,6 +515,7 @@ OC.L10N.register(
     "Save changes" : "Guardar cambios",
     "Enable only for the following groups" : "Habilitar solamente para los siguientes grupos",
     "Leave empty to disable globally" : "Deje vacío para deshabilitarla globalmente",
+    "{count} responses" : "{count} respuestas",
     "Hide" : "Ocultar",
     "Key" : "Llave",
     "Label" : "Etiqueta",

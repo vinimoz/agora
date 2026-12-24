@@ -279,6 +279,7 @@ OC.L10N.register(
     "Select an icon" : "Wybierz ikonę",
     "Sort order" : "Kolejność sortowania",
     "Save changes" : "Zapisz zmiany",
+    "{count} responses" : "{count} odpowiedzi",
     "Hide" : "Ukryj",
     "Key" : "Klucz",
     "Label" : "Etykieta",

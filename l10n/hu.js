@@ -507,6 +507,7 @@ OC.L10N.register(
     "Select an icon" : "Válasszon egy ikont",
     "Sort order" : "Rendezési sorrend",
     "Save changes" : "Változások mentése",
+    "{count} responses" : "{count} válasz",
     "Hide" : "Elrejtés",
     "Key" : "Kulcs",
     "Label" : "Címke",

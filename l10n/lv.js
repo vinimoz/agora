@@ -178,6 +178,7 @@ OC.L10N.register(
     "Receive notification email on activity" : "Saņemt paziņojuma e-pasta ziņojumu par darbībām",
     "Public link" : "Publiskā saite",
     "View mode" : "Skatīšanās režīms",
+    "Switch to list view" : "Pārslēgties uz saraksta skatu",
     "Choose language" : "Izvēlēties valodu",
     "Language" : "Valoda",
     "Confirm" : "Apstiprināt",

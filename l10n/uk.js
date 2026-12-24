@@ -573,6 +573,7 @@ OC.L10N.register(
     "Enable the inquiry creation globally" : "Увімкніть створення запитів по всьому світу",
     "Enable only for the following groups" : "Увімкнути тільки для наступних груп",
     "Leave empty to disable globally" : "Залиште порожнім, щоб вимкнути глобально",
+    "{count} responses" : "{count} відповідей",
     "Hide" : "Сховати",
     "Key" : "Ключ",
     "Label" : "Мітка",

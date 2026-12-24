@@ -323,6 +323,7 @@ OC.L10N.register(
     "Save changes" : "Lagre endringer",
     "Enable only for the following groups" : "Aktiver bare for følgende grupper",
     "Leave empty to disable globally" : "La stå tomt for å deaktivere globalt",
+    "{count} responses" : "{count} besvarelser",
     "Hide" : "Skjul",
     "Key" : "Nøkkel",
     "Label" : "Etikett",

@@ -138,6 +138,7 @@ OC.L10N.register(
     "Change name" : "Ŝanĝi nomon",
     "Public link" : "Publika ligilo",
     "View mode" : "Vida reĝimo",
+    "Switch to list view" : "Ŝalti al lista vido",
     "Select template" : "Elekti ŝablonon",
     "Language" : "Lingvo",
     "Confirm" : "Konfirmi",

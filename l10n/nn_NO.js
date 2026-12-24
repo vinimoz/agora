@@ -120,6 +120,7 @@ OC.L10N.register(
     "Form" : "Skjema",
     "File" : "Fil",
     "View mode" : "Visingsmodus",
+    "Switch to list view" : "Byt til listevising",
     "Choose language" : "Vel språk",
     "Language" : "Språk",
     "Next" : "Neste",
