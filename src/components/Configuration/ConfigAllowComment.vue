@@ -16,7 +16,7 @@ const inquiryStore = useInquiryStore()
 
 <template>
   <NcCheckboxRadioSwitch
-    v-model="inquiryStore.configuration.allowComment"
+    v-model="inquiryStore.permissions.comment"
     type="switch"
     @update:model-value="emit('change')"
   >

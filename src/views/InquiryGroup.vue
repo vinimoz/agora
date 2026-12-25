@@ -16,10 +16,7 @@
             class="breadcrumb-home"
             :to="{
               name: 'explore-spaces',
-              query: {
-                ...route.query,
-                selectedGroupType: currentInquiryGroup?.type || undefined,
-              },
+              query: { ...route.query, selectedGroupType: undefined, family: undefined },
             }"
           >
             <template #icon>
@@ -28,10 +25,21 @@
             <span class="breadcrumb-label">{{ t('agora', 'Home') }}</span>
           </NcButton>
 
-          <!-- Family (only when we are inside an actual group, not the family browser) -->
-          <template v-if="showFamilyCrumb">
+          <!-- Family: parent crumb whenever a family is selected (all non-root states) -->
+          <template v-if="activeFamily">
             <div class="breadcrumb-separator">❯</div>
+            <!-- Family is CURRENT in state A-step2 only -->
+            <div v-if="isFamilyCurrent" class="breadcrumb-current">
+              <div class="breadcrumb-current-content">
+                <component :is="familyIconComponent" class="breadcrumb-icon" />
+                <span class="breadcrumb-label">{{ familyLabel }}</span>
+                <span v-if="currentCrumbCount" class="inquiry-count">
+                  ({{ currentCrumbCount.value }} {{ crumbUnitLabel(currentCrumbCount.unit) }})
+                </span>
+              </div>
+            </div>
             <NcButton
+              v-else
               type="tertiary"
               class="breadcrumb-item breadcrumb-family"
               :aria-label="t('agora', 'Family')"
@@ -44,7 +52,26 @@
             </NcButton>
           </template>
 
-          <!-- Parent groups -->
+          <!-- Type: only a PARENT crumb when we are deeper than the type (state C) -->
+          <template v-if="currentGroupType && hasSlug">
+            <div class="breadcrumb-separator">❯</div>
+            <NcButton
+              type="tertiary"
+              class="breadcrumb-item breadcrumb-type"
+              :aria-label="t('agora', 'Type')"
+              @click="goToTypeRoot"
+            >
+              <div class="breadcrumb-item-content">
+                <component
+                  :is="getGroupTypeIconComponent(currentGroupType)"
+                  class="breadcrumb-icon"
+                />
+                <span class="breadcrumb-label">{{ selectedTypeLabel }}</span>
+              </div>
+            </NcButton>
+          </template>
+
+          <!-- Parent groups (state C) -->
           <template v-for="parent in parentGroups" :key="parent.id">
             <div class="breadcrumb-separator">❯</div>
             <NcButton
@@ -60,26 +87,19 @@
             </NcButton>
           </template>
 
-          <!-- Current -->
-          <div class="breadcrumb-separator">❯</div>
-          <div class="breadcrumb-current">
-            <div class="breadcrumb-current-content">
-              <component :is="currentIconComponent" class="breadcrumb-icon" />
-              <span class="breadcrumb-label">{{ currentBreadcrumbTitle }}</span>
-              <span v-if="totalInquiries > 0 && hasSlug" class="inquiry-count">
-                ({{ totalInquiries }})
-              </span>
-              <span v-else-if="displayedGroups.length > 0 && !hasSlug" class="inquiry-count">
-                ({{ displayedGroups.length }})
-              </span>
-              <span
-                v-else-if="rootTypesWithGroups.length > 0 && !hasSlug && !currentGroupType"
-                class="inquiry-count"
-              >
-                ({{ rootTypesWithGroups.length }})
-              </span>
+          <!-- Current node: only when it is NOT the family (family is current in A-step2) -->
+          <template v-if="showCurrentCrumb">
+            <div class="breadcrumb-separator">❯</div>
+            <div class="breadcrumb-current">
+              <div class="breadcrumb-current-content">
+                <component :is="currentIconComponent" class="breadcrumb-icon" />
+                <span class="breadcrumb-label">{{ currentBreadcrumbTitle }}</span>
+                <span v-if="currentCrumbCount" class="inquiry-count">
+                  ({{ currentCrumbCount.value }} {{ crumbUnitLabel(currentCrumbCount.unit) }})
+                </span>
+              </div>
             </div>
-          </div>
+          </template>
         </div>
       </div>
 
@@ -112,19 +132,48 @@
               <component :is="currentIconComponent" class="group-icon" />
             </div>
             <div class="group-title-section">
-              <h1 class="group-title">
-                {{ currentTitle }}
-              </h1>
+              <h1 class="group-title">{{ currentTitle }}</h1>
               <div class="group-subtitle">
                 <p>{{ currentDescription }}</p>
                 <span v-if="totalInquiries > 0 && hasSlug" class="inquiry-count-badge">
-                  {{ totalInquiries }} {{ t('agora', 'items') }}
+                  {{ totalInquiries }} {{ t('agora', 'inquiries') }}
                 </span>
                 <span v-if="displayedGroups.length > 0 && !hasSlug" class="groups-count-badge">
                   {{ displayedGroups.length }} {{ t('agora', 'groups') }}
                 </span>
               </div>
             </div>
+          </div>
+
+          <!-- Header actions: Create group / Create inquiry -->
+          <div v-if="canCreateGroupHere || canCreateInquiryInCurrentGroup" class="header-actions">
+            <NcButton
+              v-if="canCreateGroupHere"
+              class="create-button"
+              @click="createInquiryGroup(currentGroupType || '')"
+            >
+              <template #icon>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                </svg>
+              </template>
+              {{ t('agora', 'Create group') }}
+            </NcButton>
+
+            <NcButton
+              v-if="canCreateInquiryInCurrentGroup"
+              class="create-button create-inquiry-button"
+              @click="handleCreateInquiry"
+            >
+              <template #icon>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
+                  />
+                </svg>
+              </template>
+              {{ t('agora', 'Create inquiry') }}
+            </NcButton>
           </div>
         </div>
 
@@ -180,22 +229,13 @@
                 <div class="empty-icon">📁</div>
                 <h3>{{ t('agora', 'No spaces available') }}</h3>
                 <p>
-                  {{ t('agora', 'There are no families with group types yet.') }}
+                  {{ t('agora', 'There are no families with group types') }}
                 </p>
               </div>
             </template>
 
             <!-- STEP 2 — family selected: show its root types -->
             <template v-else>
-              <div class="section-header">
-                <h3>{{ familyLabel }}</h3>
-                <div v-if="canCreateInFamily" class="section-actions">
-                  <NcButton class="create-button" @click="createInquiryGroup('')">
-                    ➕ {{ t('agora', 'Create group') }}
-                  </NcButton>
-                </div>
-              </div>
-
               <div v-if="rootTypesWithGroups.length > 0" class="types-grid">
                 <div
                   v-for="type in rootTypesWithGroups"
@@ -248,28 +288,6 @@
                   @click="clearSelectedType"
                 >
                   ← {{ t('agora', 'All group types') }}
-                </NcButton>
-                <h3>{{ sectionTitle }}</h3>
-              </div>
-
-              <div
-                v-if="canUserEditGroup(currentInquiryGroup) || (hasSlug && canCreateInquiryHere)"
-                class="section-actions"
-              >
-                <NcButton
-                  v-if="canUserEditGroup(currentInquiryGroup)"
-                  class="create-button"
-                  @click="createInquiryGroup(currentGroupType)"
-                >
-                  ➕ {{ t('agora', 'Create group') }}
-                </NcButton>
-
-                <NcButton
-                  v-if="hasSlug && canCreateInquiryHere"
-                  class="create-button create-inquiry-button"
-                  @click="handleCreateInquiry"
-                >
-                  ➕ {{ t('agora', 'Create inquiry') }}
                 </NcButton>
               </div>
             </div>
@@ -380,25 +398,20 @@
               </div>
             </div>
 
-            <!-- Empty state for state B / C -->
-            <div v-else class="empty-state">
-              <div class="empty-icon">📁</div>
-              <h3>{{ emptyStateTitle }}</h3>
-              <p>{{ emptyStateMessage }}</p>
-              <NcButton
-                v-if="canUserEditGroup(currentInquiryGroup)"
-                type="primary"
-                @click="createInquiryGroup(currentGroupType)"
-              >
-                {{ t('agora', 'Create first group') }}
-              </NcButton>
-              <NcButton
-                v-if="hasSlug && canCreateInquiryHere"
-                type="primary"
-                @click="handleCreateInquiry"
-              >
-                {{ t('agora', 'Create first inquiry') }}
-              </NcButton>
+            <div
+              v-else-if="
+                !hasSlug ||
+                !currentInquiryGroup ||
+                (!hasCustomArchitecture && groupInquiries.length === 0)
+              "
+              class="empty-state"
+            >
+              <!-- Empty state for state B / C -->
+              <div class="empty-state">
+                <div class="empty-icon">📁</div>
+                <h3>{{ emptyStateTitle }}</h3>
+                <p>{{ emptyStateMessage }}</p>
+              </div>
             </div>
 
             <!--
@@ -624,8 +637,9 @@ const hasSlug = computed(() => {
 
 const activeFamily = computed<string | null>(() => (route.query.family as string) || null)
 
-const isFamilyBrowserMode = computed(() => !hasSlug.value && !!activeFamily.value)
-
+const isFamilyBrowserMode = computed(
+  () => !hasSlug.value && !!activeFamily.value && !currentGroupType.value
+)
 const currentInquiryGroup = computed<InquiryGroup | null>(() => {
   if (!hasSlug.value) return null
   const slug = route.params.slug as string
@@ -690,10 +704,6 @@ function handleOpenPanel(payload: { inquiry: Inquiry; zone: string; target: stri
   shellRef.value?.open(payload)
 }
 
-const canCreateInFamily = computed(
-  () => sessionStore.currentUser.isAdmin === true || sessionStore.currentUser.isGroupEditor === true
-)
-
 function closeCreateDialog() {
   localCreateDialogOpen.value = false
   if (route.query.viewMode === 'create') {
@@ -709,6 +719,25 @@ function handleCloseGroupDialog() {
   selectedInquiryGroupTypeForCreation.value = null
 }
 
+const showTypeCrumb = computed(() => {
+  // Show the type crumb whenever we are inside a group, or a type is selected
+  // in the family browser (state B). Not on the family-list root (state A step 1).
+  if (hasSlug.value) return !!currentGroupType.value
+  return !!currentGroupType.value && !!activeFamily.value
+})
+
+function goToTypeRoot() {
+  if (!activeFamily.value || !currentGroupType.value) return
+  router.push({
+    name: 'explore-spaces',
+    query: {
+      family: activeFamily.value,
+      selectedGroupType: currentGroupType.value,
+      viewMode: 'group',
+    },
+  })
+}
+
 // ============================================================
 // Permission: can the current user create an inquiry in this group?
 // ============================================================
@@ -717,16 +746,69 @@ const canCreateInquiryHere = computed<boolean>(() => {
   return canCurrentUserCreateInGroup(currentInquiryGroup.value)
 })
 
+const currentGroupType = computed(
+  () =>
+    currentInquiryGroup.value?.type ||
+    selectedGroupType.value ||
+    inquiryGroupsStore.currentGroupType ||
+    ''
+)
+
+// "Create group" is available whenever the current context can host a new
+// root group (family browser / type view) or a subgroup (inside a group).
+const canCreateGroupHere = computed<boolean>(() => {
+  if (!sessionStore.currentUser) return false
+  const isEditorOrAdmin =
+    sessionStore.currentUser.isAdmin === true || sessionStore.currentUser.isGroupEditor === true
+
+  // Family browser / type view — no parent group yet
+  if (!hasSlug.value) {
+    return isEditorOrAdmin && (!!activeFamily.value || !!currentGroupType.value)
+  }
+  // Inside a group — owner, editor, or admin may add a subgroup
+  if (!currentInquiryGroup.value) return false
+  return isEditorOrAdmin || canUserEditGroup(currentInquiryGroup.value)
+})
+
 const activeTool = ref<string>('')
 
 function selectTool(tool: string) {
   activeTool.value = tool
 }
 
+// "Create inquiry" only inside a real group, and only if participation allows
+const canCreateInquiryInCurrentGroup = computed<boolean>(
+  () => hasSlug.value && !!currentInquiryGroup.value && canCreateInquiryHere.value
+)
+
 // ============================================================
 // Family breadcrumb
 // ============================================================
-const showFamilyCrumb = computed(() => hasSlug.value && !!activeFamily.value)
+// Family crumb should appear whenever we're NOT on the family-list root,
+// i.e. whenever a family is selected — including the family browser and the
+// type view. It is an ancestor crumb everywhere except when the family itself
+// is the current node.
+const showFamilyCrumb = computed(
+  () => !!activeFamily.value && (hasSlug.value || !!currentGroupType.value)
+)
+
+const currentCrumbCount = computed<{ value: number; unit: 'type' | 'group' | 'inquiry' } | null>(
+  () => {
+    if (hasSlug.value) {
+      const n = totalInquiries.value
+      return n > 0 ? { value: n, unit: 'inquiry' } : null
+    }
+    if (currentGroupType.value) {
+      const n = displayedGroups.value.length
+      return n > 0 ? { value: n, unit: 'group' } : null
+    }
+    if (activeFamily.value) {
+      const n = rootTypesWithGroups.value.length
+      return n > 0 ? { value: n, unit: 'type' } : null
+    }
+    return null
+  }
+)
 
 const familyIconComponent = computed(() => {
   const fam = activeFamily.value
@@ -790,12 +872,17 @@ const familyRootTypeKeys = computed<string[]>(() => {
 
 const rootTypesWithGroups = computed<InquiryGroupType[]>(() => {
   const familyKeys = new Set(familyRootTypeKeys.value)
+  const allRootTypes = (sessionStore.appSettings?.inquiryGroupTypeTab || []).filter(
+    (tt: InquiryGroupType) => tt.is_root === true
+  )
 
-  return (sessionStore.appSettings?.inquiryGroupTypeTab || [])
-    .filter((tt: InquiryGroupType) => tt.is_root === true)
-    .filter((tt: InquiryGroupType) => familyKeys.size === 0 || familyKeys.has(getTypeKey(tt)))
-    .filter((tt: InquiryGroupType) => groupsOfType(getTypeKey(tt)).length > 0)
-    .sort((a: InquiryGroupType, b: InquiryGroupType) => (a.sort_order || 0) - (b.sort_order || 0))
+  // If the family declares types, restrict to them. If familyKeys is empty
+  // because the family has no root types configured, show nothing — do NOT
+  // fall through to "all root types".
+  if (familyKeys.size === 0) return []
+  return allRootTypes
+    .filter((tt: InquiryGroupType) => familyKeys.has(getTypeKey(tt)))
+    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
 })
 
 console.log('OUTSIDE GOOOOOOOOOOOOO INTO ROOT TYPE WITH GROUP', rootTypesWithGroups.value)
@@ -825,14 +912,6 @@ function clearSelectedType() {
     query,
   })
 }
-
-const currentGroupType = computed(
-  () =>
-    currentInquiryGroup.value?.type ||
-    selectedGroupType.value ||
-    inquiryGroupsStore.currentGroupType ||
-    ''
-)
 
 const parentGroups = computed<InquiryGroup[]>(() => {
   if (!currentInquiryGroup.value) return []
@@ -992,16 +1071,47 @@ const currentIconComponent = computed(() => {
   )
 })
 
+// The family is the current node only in state A-step2:
+// family selected, no type chosen, not inside a group.
+const isFamilyCurrent = computed(
+  () => !!activeFamily.value && !currentGroupType.value && !hasSlug.value
+)
+
+// Show the trailing "current" crumb in every state except when family is current
+// (the family block already renders itself as current in that case).
+const showCurrentCrumb = computed(() => {
+  if (isFamilyCurrent.value) return false
+  // state A-step1: nothing selected → the header already says "My spaces";
+  // still show it as current so the trail is anchored.
+  if (!activeFamily.value && !currentGroupType.value && !hasSlug.value) return true
+  return true
+})
+
+function crumbUnitLabel(unit: 'type' | 'group' | 'inquiry'): string {
+  // currentCrumbCount already returns singular/plural-ready unit names
+  return unit === 'inquiry'
+    ? t('agora', 'inquiries')
+    : unit === 'type'
+      ? t('agora', 'types')
+      : t('agora', 'groups')
+}
+
 // NOTE: only ONE definition of currentTitle / currentDescription
 const currentTitle = computed(() => {
-  if (isFamilyBrowserMode.value) return familyLabel.value
+  // State C — inside a real group
   if (hasSlug.value && currentInquiryGroup.value) {
     return currentInquiryGroup.value.title
   }
-  if (!currentGroupType.value) {
-    return activeFamily.value ? familyLabel.value : t('agora', 'My spaces')
+  // State A-step2 — family selected, NO type yet → family is the current node
+  if (isFamilyCurrent.value) {
+    return familyLabel.value
   }
-  return selectedTypeLabel.value
+  // State B — type selected → type label is the current node
+  if (currentGroupType.value) {
+    return selectedTypeLabel.value
+  }
+  // State A-step1 — root
+  return t('agora', 'My spaces')
 })
 
 const familiesWithRootTypes = computed<FamilyWithTypes[]>(() => {
@@ -1075,12 +1185,12 @@ const sectionTitle = computed(() => {
 // Empty-state copy
 // ============================================================
 const emptyStateTitle = computed(() =>
-  hasSlug.value ? t('agora', 'No subgroups yet') : t('agora', 'No groups available')
+  hasSlug.value ? t('agora', 'Nothing here yet') : t('agora', 'No groups available')
 )
 
 const emptyStateMessage = computed(() =>
   hasSlug.value
-    ? t('agora', 'This space does not have any subgroups yet.')
+    ? t('agora', 'This space has no subgroups and no inquiries yet.')
     : t('agora', 'There are no groups in this section yet.')
 )
 
@@ -1468,6 +1578,60 @@ watch(
   margin-bottom: 32px;
   flex-wrap: wrap;
 
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-left: auto; // pushes to the right in the flex row
+  }
+
+  .create-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ig-accent);
+    color: white;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: var(--ig-radius-sm);
+    box-shadow: var(--ig-shadow-sm);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      transform 0.15s var(--ig-ease),
+      box-shadow 0.15s var(--ig-ease),
+      background 0.15s var(--ig-ease);
+
+    :deep(svg) {
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      background: #3d5d78;
+      transform: translateY(-1px);
+      box-shadow: var(--ig-shadow-md);
+    }
+    &:active {
+      transform: translateY(0);
+    }
+
+    // Secondary action — lighter treatment so the pair reads as primary/secondary
+    &.create-inquiry-button {
+      background: transparent;
+      color: var(--ig-accent);
+      border: 1px solid var(--ig-accent);
+      box-shadow: none;
+
+      &:hover {
+        background: var(--ig-accent-soft);
+        box-shadow: none;
+      }
+    }
+  }
+
   .group-icon-badge {
     width: 60px;
     height: 60px;
@@ -1510,6 +1674,15 @@ watch(
         max-width: 800px;
       }
 
+      .breadcrumb-count,
+      .inquiry-count {
+        font-weight: 500;
+        font-size: 11px;
+        opacity: 0.85;
+        background: rgba(255, 255, 255, 0.18);
+        padding: 1px 8px;
+        border-radius: 999px;
+      }
       .inquiry-count-badge,
       .groups-count-badge {
         display: inline-flex;

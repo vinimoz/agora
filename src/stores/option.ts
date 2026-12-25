@@ -83,6 +83,7 @@ export const useOptionStore = defineStore('option', {
       archive: false,
       support: false,
       comment: false,
+      commentReason: '',
       changeOwner: false,
       reorderOptions: false,
       seeResults: false,

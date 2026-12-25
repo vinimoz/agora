@@ -43,7 +43,7 @@ export const maskPublicLevel = (n: number): number => n & PUBLIC_PARTICIPATION_B
 export const PARTICIPATION_BITS = [
   { bit: PARTICIPATION_VOTE, label: 'Vote' },
   { bit: PARTICIPATION_COMMENT, label: 'Comment' },
-  { bit: PARTICIPATION_OPTION, label: 'Add option' },
+  { bit: PARTICIPATION_OPTION, label: 'Add options' },
   { bit: PARTICIPATION_CREATE, label: 'Create' },
 ] as const
 

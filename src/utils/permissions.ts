@@ -156,6 +156,10 @@ export interface PermissionContext {
   inquiryType?: string
   optionType?: string
   inquiryFamily?: InquiryFamily
+
+  serverAllowsComment?: boolean
+  serverCommentReason?: string | null
+
 }
 
 /* ============================================================
@@ -248,6 +252,11 @@ export function createInquiryContext(
 
     inquiryType: inquiry.type,
     inquiryFamily: inquiry.family as InquiryFamily,
+    
+    // Server-resolved
+    //
+    serverAllowsComment: inquiry.permissions?.comment ?? false,
+    serverCommentReason: inquiry.permissions?.commentReason ?? null,
   }
 }
 
@@ -268,6 +277,8 @@ export function createOptionContext(
     optionType: option.type,
     // supportFeature: option.configuration.supportFeature,
     // allowComment: option.configuration.allowComment,
+    serverAllowsComment: inquiry.permissions?.comment ?? false,
+    serverCommentReason: inquiry.permissions?.commentReason ?? null,
   }
 }
 
@@ -450,6 +461,13 @@ export function canSupport(ctx: PermissionContext): boolean {
 }
 
 export function canComment(ctx: PermissionContext): boolean {
+  // Backend is authoritative for the composed gate
+  // (template ∧ column ∧ visibility ∧ participation).
+  if (ctx.serverAllowsComment !== undefined) {
+    return ctx.serverAllowsComment
+  }
+
+  // ── Fallback for legacy payloads without permissions.comment ──
   const appSettings = useAppSettingsStore()
 
   if (isContentBlocked(ctx)) return false
@@ -459,12 +477,10 @@ export function canComment(ctx: PermissionContext): boolean {
     if (!hasAcceptedModeration(ctx)) return false
   }
 
-  // Template gate — hard deny regardless of participation
   if (ctx.contentType === ContentType.Inquiry || ctx.contentType === ContentType.Option) {
     if (!templateAllowsComment(ctx)) return false
   }
 
-  // Share context overrides the default access path
   const shareRights = getShareParticipationRights()
   if (shareRights !== null) return shareRights.canComment
 
@@ -616,9 +632,6 @@ export function canShare(ctx: PermissionContext): boolean {
     return getCurrentModeratorRights()?.addShares ?? true
   }
   console.log(' CAN SHARE ', 5)
-
-  if (!hasGroupAccess(ctx)) return false
-  console.log(' CAN SHARE ', 6)
 
   return false
 }
@@ -870,6 +883,24 @@ export function canPerformOptionAction(ctx: PermissionContext, action: string): 
  * ============================================================ */
 
 /**
+ *  CREATE is granted if ANY applicable source grants it —
+ * participation policy (everyone/users/groups/lottery) OR the share mask.
+ * Used by response/transformation creation; options use PARTICIPATION_OPTION.
+ */
+function hasCreateParticipation(): boolean {
+  const shareRights = getShareParticipationRights()
+  if (shareRights?.canCreate) return true
+
+  const store = useParticipationStore()
+  const policy = store.participation
+  if (!policy) return false
+
+  const user = useSessionStore().currentUser
+  if (!user?.id) return false
+  return (resolveParticipationLevel(policy, user) & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
+}
+
+/**
  * Returns the effective participation bitmask for `user` under `policy`.
  *
  * - `everyone` / `lottery` → the policy's global `participation_level`
@@ -887,7 +918,7 @@ export function resolveParticipationLevel(
   switch (policy.policyType) {
     case 'everyone':
     case 'lottery':
-      return Number(cfg.participation_level ?? 15)
+      return Number(cfg.participation_level ?? 0)
 
     case 'users': {
       const uid = user.id
@@ -895,7 +926,7 @@ export function resolveParticipationLevel(
       if (!list.includes(uid)) return PARTICIPATION_NONE
       const map = (cfg.user_levels ?? {}) as Record<string, number>
       const lvl = map[uid]
-      return lvl !== undefined ? Number(lvl) : Number(cfg.participation_level ?? 15)
+      return lvl !== undefined ? Number(lvl) : Number(cfg.participation_level ?? 0)
     }
 
     case 'groups': {
@@ -905,8 +936,7 @@ export function resolveParticipationLevel(
       if (matched.length === 0) return PARTICIPATION_NONE
       const map = (cfg.group_levels ?? {}) as Record<string, number>
       return matched.reduce((acc, gid) => {
-        const lvl =
-          map[gid] !== undefined ? Number(map[gid]) : Number(cfg.participation_level ?? 15)
+        const lvl = map[gid] !== undefined ? Number(map[gid]) : Number(cfg.participation_level ?? 0)
         return acc | lvl
       }, PARTICIPATION_NONE)
     }
@@ -1092,7 +1122,17 @@ export function canCreateInGroup(
   policy?: ParticipationPolicy | null
 ): boolean {
   if (ctx.contentType !== ContentType.InquiryGroup) return false
-  return canCreateInInquiry(ctx, policy)
+  if (!canView(ctx)) return false
+  if (ctx.isLocked || ctx.isArchived || ctx.isDeleted) return false
+  if (ctx.moderationStatus && ctx.moderationStatus !== 'accepted') return false
+
+  const shareRights = getShareParticipationRights()
+  if (shareRights?.canCreate) return true
+
+  const user = useSessionStore().currentUser
+  if (!user?.id) return false
+  if (!policy) return false
+  return (resolveParticipationLevel(policy, user) & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
 }
 
 export function canVoteInInquiry(
@@ -1108,15 +1148,19 @@ export function canVoteInInquiry(
   }
   return (resolveParticipationLevel(policy, user) & PARTICIPATION_VOTE) === PARTICIPATION_VOTE
 }
-
 export function canCommentInInquiry(
   ctx: PermissionContext,
   policy?: ParticipationPolicy | null
 ): boolean {
-  // 1. Template must allow it — hard gate, participation cannot override
-  if (!templateAllowsComment(ctx)) return false
+  // If the context carries the server-resolved answer, trust it.
+  // The server already composed template ∧ column ∧ visibility ∧
+  // participation; re-evaluating here risks drifting from the backend.
+  if (ctx.serverAllowsComment !== undefined) {
+    return ctx.serverAllowsComment
+  }
 
-  // 2. Participation must grant the COMMENT bit
+  // Legacy fallback (unchanged shape)
+  if (!templateAllowsComment(ctx)) return false
   if (!canParticipateInInquiry(ctx, policy)) return false
 
   const sessionStore = useSessionStore()
@@ -1126,8 +1170,12 @@ export function canCommentInInquiry(
     const shareRights = getShareParticipationRights()
     return shareRights?.canComment ?? false
   }
-  return (resolveParticipationLevel(policy, user) & PARTICIPATION_COMMENT) === PARTICIPATION_COMMENT
+  return (
+    (resolveParticipationLevel(policy, user) & PARTICIPATION_COMMENT) ===
+    PARTICIPATION_COMMENT
+  )
 }
+
 
 export function canAccessOptionsInInquiry(
   ctx: PermissionContext,
@@ -1152,9 +1200,9 @@ export function canCreateInInquiry(
   const user = sessionStore.currentUser
   if (!user?.id) {
     const shareRights = getShareParticipationRights()
-    return shareRights?.canCreate ?? false
+    return shareRights?.canAccessOptions ?? false
   }
-  return (resolveParticipationLevel(policy, user) & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
+  return (resolveParticipationLevel(policy, user) & PARTICIPATION_OPTION) === PARTICIPATION_OPTION
 }
 
 export function canParticipateInInquiry(
@@ -1404,33 +1452,22 @@ function hasRequiredGroupForTransformationType(transformType: string): boolean {
 }
 
 export function canCreateResponseType(responseType: string, ctx: PermissionContext): boolean {
-  if (responseType === 'official') return canCreateOfficialResponse(ctx)
-  if (!hasRequiredGroupForResponseType(responseType)) {
-    console.log('[CRT] blocked by hasRequiredGroup', responseType)
-    return false
-  }
-  if (ctx.moderationStatus !== 'accepted') {
-    console.log('[CRT] blocked by moderation', responseType, ctx.moderationStatus)
-    return false
-  }
-  if (canEdit(ctx)) {
-    console.log('[CRT] allowed via canEdit', responseType)
+  if (ctx.moderationStatus !== 'accepted') return false
+  if (isContentBlocked(ctx)) return false
+
+  const sessionStore = useSessionStore()
+
+  // Official bypass — applies to all response types, including collective.
+  // Still requires accepted + not blocked (checked above).
+  if (sessionStore.currentUser?.isOfficial) {
     return true
   }
-  const store = useParticipationStore()
-  const policy = store.participation
-  if (!policy) {
-    console.log('[CRT] blocked by no policy', responseType)
-    return false
-  }
-  const user = useSessionStore().currentUser
-  const level = user?.id ? resolveParticipationLevel(policy, user) : -1
-  console.log('[CRT] participation path', responseType, { level, user: user?.id })
-  if (!user?.id) {
-    const shareRights = getShareParticipationRights()
-    return shareRights?.canCreate ?? false
-  }
-  return (level & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
+
+  // Structural requirement (group editor for collective, etc.)
+  if (!hasRequiredGroupForResponseType(responseType)) return false
+
+  // Participation CREATE bit required (policy OR share). No editorial bypass.
+  return hasCreateParticipation()
 }
 
 function parseAllowed(raw: string | string[] | undefined): string[] {
@@ -1449,24 +1486,15 @@ export function canCreateTransformationType(
   transformType: string,
   ctx: PermissionContext
 ): boolean {
+  if (ctx.moderationStatus !== 'accepted') return false
+  if (isContentBlocked(ctx)) return false
+
+  const sessionStore = useSessionStore()
+  if (sessionStore.currentUser?.isOfficial) return true
+
   if (!hasRequiredGroupForTransformationType(transformType)) return false
 
-  // Editor / official / group-editor path — unchanged
-  if (canCreateTransformation(ctx)) return true
-
-  // Participation path
-  if (ctx.moderationStatus !== 'accepted') return false
-
-  const store = useParticipationStore()
-  const policy = store.participation
-  if (!policy) return false
-
-  const user = useSessionStore().currentUser
-  if (!user?.id) {
-    const shareRights = getShareParticipationRights()
-    return shareRights?.canCreate ?? false
-  }
-  return (resolveParticipationLevel(policy, user) & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
+  return hasCreateParticipation()
 }
 
 export function getAvailableResponseTypesWithPermissions(

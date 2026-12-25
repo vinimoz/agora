@@ -231,7 +231,34 @@ class Option extends EntityWithUser implements JsonSerializable
         return $this->getTargetId();
     }
 
-    // ====================================================================
+/**
+ * Structured commenting status for an option.
+ *
+ * An option has no participation policy of its own. Its gate is:
+ *   1. option-type template floor
+ *   2. option allow_comment column (0 ⇒ deny)
+ *   3. parent inquiry's full gate (visibility + participation + …)
+ */
+public function getCommentingStatus(): array
+{
+    if (!$this->appSettings->optionTypeAllowsComment($this->getType())) {
+        return ['allowed' => false, 'reason' => 'template_disabled'];
+    }
+
+    $column = $this->getAllowComment();
+    if ($column !== null && (int) $column === 0) {
+        return ['allowed' => false, 'reason' => 'option_disabled'];
+    }
+
+    $inquiry = $this->getParentInquiry();
+    if ($inquiry === null) {
+        return ['allowed' => false, 'reason' => 'no_inquiry'];
+    }
+
+    return $inquiry->getCommentingStatus();
+}
+
+   // ====================================================================
     // SERIALIZATION
     // ====================================================================
 
@@ -280,12 +307,13 @@ class Option extends EntityWithUser implements JsonSerializable
     }
 
     public function getConfigurationArray(): array
-    {
-        return [
-            'allowComment'      => boolval($this->getAllowComment()),
-            'supportFeature'    => $this->getSupportFeature(),
-        ];
+{
+    return [
+        'allowComment'   => $this->getCommentingStatus()['allowed'],
+        'supportFeature' => $this->getSupportFeature(),
+    ];
     }
+
 
     public function getInquiryInfoArray(): array
     {
@@ -325,10 +353,7 @@ class Option extends EntityWithUser implements JsonSerializable
 
             self::PERMISSION_OPTION_CONFIRM => ($canEditInquiry || $isOptionOwner) && $this->getExpired(),
 
-            self::PERMISSION_COMMENT_ADD => $canViewInquiry
-                && $canParticipate
-                && (bool)$this->getAllowComment()
-                && $this->userSession->getIsLoggedIn(),
+	    self::PERMISSION_COMMENT_ADD => $this->getCommentingStatus()['allowed'],
 
             self::PERMISSION_SUPPORT_ADD => $canViewInquiry
                 && $canParticipate
@@ -399,7 +424,8 @@ class Option extends EntityWithUser implements JsonSerializable
             'archive'               => $this->getIsAllowed(self::PERMISSION_OPTION_ARCHIVE),
             'changeForeignSupports' => $this->getIsAllowed(self::PERMISSION_SUPPORT_FOREIGN_CHANGE),
             'changeOwner'           => $this->getIsAllowed(self::PERMISSION_OPTION_CHANGE_OWNER),
-            'comment'               => $this->getIsAllowed(self::PERMISSION_COMMENT_ADD),
+	    'comment'       => $this->getCommentingStatus()['allowed'],
+'commentReason' => $this->getCommentingStatus()['reason'],
             'support'               => $this->getIsAllowed(self::PERMISSION_SUPPORT_ADD),
             'confirmOption'         => $this->getIsAllowed(self::PERMISSION_OPTION_CONFIRM),
             'delete'                => $this->getIsAllowed(self::PERMISSION_OPTION_DELETE),
@@ -417,13 +443,14 @@ class Option extends EntityWithUser implements JsonSerializable
     // HELPERS
     // ====================================================================
 
-public function getAllowComment(): ?int
+    public function getAllowComment(): ?int
 {
     if ($this->allowComment !== null) {
         return $this->allowComment;
     }
     return $this->getParentInquiry()?->getAllowComment();
-}
+    }
+
 
 public function getSupportFeature(): string
 {

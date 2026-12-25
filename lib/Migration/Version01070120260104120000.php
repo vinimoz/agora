@@ -99,7 +99,6 @@ class Version01070120260104120000 extends SimpleMigrationStep
 	    $tableName = 'agora_inquiries';
 
 	    try {
-		    // VÃ©rifier si la colonne allow_support existe encore
 		    $schema = $schemaClosure();
 		    if (!$schema->hasTable($tableName)) {
 			    $this->logInfo("Table {$tableName} not found, skipping");
@@ -123,6 +122,20 @@ class Version01070120260104120000 extends SimpleMigrationStep
 
 		    // Les allow_support = 0 (false) restent   'none' (valeur par dÃ©faut)
 		    $this->logInfo("Inquiries with allow_support = false keep default 'none'");
+
+	 	   $tableName = Inquiry::TABLE;
+    $schema = $schemaClosure();
+    if ($schema->hasTable($tableName)) {
+        $table = $schema->getTable($tableName);
+        if ($table->hasColumn('allow_comment')) {
+            $qb = $this->connection->getQueryBuilder();
+            $qb->update($tableName)
+               ->set('allow_comment', $qb->createNamedParameter(null))
+               ->where($qb->expr()->eq('allow_comment', $qb->createNamedParameter(-1, \OCP\DB\IQueryBuilder::PARAM_INT)));
+            $qb->executeStatement();
+            $this->logInfo('Normalized allow_comment = -1 ¿ null (inherit)');
+        }
+    } 
 
 	    } catch (\Exception $e) {
 		    $this->logInfo("Failed to migrate allow_support: " . $e->getMessage());

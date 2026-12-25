@@ -217,16 +217,13 @@ const inquiryCategories: InquiryCategoryList = {
     },
   },
 
-  everyone: {
-    id: 'everyone',
+  public: {
+    id: 'public',
     title: t('agora', 'Public'),
     titleExt: t('agora', 'Public inquiries'),
     description: t('agora', 'All inquiries visible to everyone on this site.'),
     pinned: false,
-    showInNavigation: () => {
-      const sessionStore = useSessionStore()
-      return sessionStore.appPermissions.inquiryCreation
-    },
+    showInNavigation: () => true,
     filterCondition: (inquiry: Inquiry) =>
       !inquiry.status.isArchived &&
       inquiry.permissions.view &&

@@ -49,8 +49,8 @@ use OCA\Agora\Db\UserRelation;
  * @method void setModerationStatus(string $value)
  * @method string getInquiryStatus()
  * @method void setInquiryStatus(string $value)
- * @method int getAllowComment()
- * @method void setAllowComment(int $value)
+ * @method int|null getAllowComment()
+ * @method void setAllowComment(int|null $value)
  * @method string getSupportFeature()
  * @method void setSupportFeature(string $value)
  * @method string getShowResults()
@@ -496,7 +496,6 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 			'autoReminder' => $this->getAutoReminder(),
 			'expire' => $this->getExpire(),
 			'forceConfidentialComments' => $this->getForceConfidentialComments(),
-			'allowComment' => $this->getAllowComment(),
 			'supportFeature' => $this->getSupportFeature(),
 			'supportEngine' => $this->getSupportEngine(),
 			'visibility' => $this->getVisibility(),
@@ -506,13 +505,16 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 
 	public function getPermissionsArray(): array
 	{
+		$commenting = $this->getCommentingStatus();
+
 		return [
 			'view' => $this->getIsAllowed(self::PERMISSION_INQUIRY_VIEW),
 			'edit' => $this->getIsAllowed(self::PERMISSION_INQUIRY_EDIT),
 			'delete' => $this->getIsAllowed(self::PERMISSION_INQUIRY_DELETE),
 			'archive' => $this->getIsAllowed(self::PERMISSION_INQUIRY_ARCHIVE),
 			'support' => $this->getIsAllowed(self::PERMISSION_SUPPORT_ADD),
-			'comment' => $this->getIsAllowed(self::PERMISSION_COMMENT_ADD),
+			 'comment' => $commenting['allowed'],
+       			 'commentReason' => $commenting['reason'],
 			'addShares' => $this->getIsAllowed(self::PERMISSION_SHARE_ADD),
 			'addSharesExternal' => $this->getIsAllowed(self::PERMISSION_SHARE_ADD_EXTERNAL),
 			'changeForeignInquiries' => $this->getIsAllowed(self::PERMISSION_SUPPORT_FOREIGN_CHANGE),
@@ -530,26 +532,24 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	}
 
 	/**
-	 * Template gate for commenting.
-	 *
-	 * `allowComment` is tri-state:
-	 *   1    → enabled on this inquiry
-	 *   0    → explicitly disabled on this inquiry
-	 *   null → inherit from the inquiry-type template
-	 *
-	 * A disabled template is a hard floor — participation cannot override it.
+	 * True iff the inquiry-type template permits comments.
+	 * Hard floor — no per-inquiry override can re-enable a disabled template.
 	 */
 	private function templateAllowsComment(): bool
 	{
+		return $this->appSettings->inquiryTypeAllowsComment($this->getType());
+	}
+
+	/**
+	 * Isolate the per-inquiry override so its tri-state is explicit.
+	 *   true  → column = 1 (explicit enable)
+	 *   false → column = 0 (explicit disable)
+	 *   null  → column = null (inherit from template)
+	 */
+	private function allowCommentOverride(): ?bool
+	{
 		$column = $this->getAllowComment();
-
-		// Explicit value on the inquiry wins.
-		if ($column !== null) {
-			return (int) $column > 0;
-		}
-
-		// null → resolve from the inquiry type template.
-		return $this->inquiryTypeAllowsComment($this->getType());
+		return $column === null ? null : ((int) $column > 0);
 	}
 
 	/**
@@ -582,16 +582,23 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 	}
 
 	public function deserializeArray(array $inquiryConfiguration): self
-	{
-		$this->setPublicationStatus($inquiryConfiguration['publicationStatus'] ?? $this->getPublicationStatus());
-		$this->setAutoReminder($inquiryConfiguration['autoReminder'] ?? $this->getAutoReminder());
-		$this->setAllowComment($inquiryConfiguration['allowComment'] ?? $this->getAllowComment());
-		$this->setSupportFeature($inquiryConfiguration['supportFeature'] ?? $this->getSupportFeature());
-		$this->setExpire($inquiryConfiguration['expire'] ?? $this->getExpire());
-		$this->setForceConfidentialComments($inquiryConfiguration['forceConfidentialComments'] ?? $this->getForceConfidentialComments());
-		$this->setShowResults($inquiryConfiguration['showResults'] ?? $this->getShowResults());
-		return $this;
+{
+    $this->setPublicationStatus($inquiryConfiguration['publicationStatus'] ?? $this->getPublicationStatus());
+    $this->setAutoReminder($inquiryConfiguration['autoReminder'] ?? $this->getAutoReminder());
+
+    // Preserve the tri-state: an explicit null means "inherit from template".
+    if (array_key_exists('allowComment', $inquiryConfiguration)) {
+        $v = $inquiryConfiguration['allowComment'];
+        $this->setAllowComment($v === null ? null : (int) $v);
+    }
+
+    $this->setSupportFeature($inquiryConfiguration['supportFeature'] ?? $this->getSupportFeature());
+    $this->setExpire($inquiryConfiguration['expire'] ?? $this->getExpire());
+    $this->setForceConfidentialComments($inquiryConfiguration['forceConfidentialComments'] ?? $this->getForceConfidentialComments());
+    $this->setShowResults($inquiryConfiguration['showResults'] ?? $this->getShowResults());
+    return $this;
 	}
+
 
 	// ── 1.8 participation policy ──
 	public function getParticipationPolicy(): ?Participation
@@ -1266,54 +1273,65 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 		}
 		return false;
 	}
-
-	/**
-	 * Effective allow-comment gate.
-	 *
-	 * `allowComment` is tri-state:
-	 *   1    → enabled on this inquiry
-	 *   0    → explicitly disabled on this inquiry
-	 *   null → inherit from the inquiry-type template
-	 *
-	 * Template is a hard floor — participation cannot override a disabled
-	 * template. Participation COMMENT bit is applied only when the template
-	 * (or the per-inquiry column) permits comments.
-	 */
+	
 	private function getAllowCommenting(): bool
-	{
-		// ── 1. Template / per-inquiry allow-comment gate (hard floor) ──
-		$column = $this->getAllowComment();
+{
+    return $this->getCommentingStatus()['allowed'];
+}
 
-		if ($column !== null) {
-			if ((int) $column === 0) {
-				return false;
-			}
-		} else {
-			// null → inherit from the inquiry-type template
-			if (!$this->appSettings->inquiryTypeAllowsComment($this->getType())) {
-				return false;
-			}
-		}
+/**
+ * Structured commenting status. Single source of truth for the UI.
+ *
+ * Precedence:
+ *   1. template          → false ⇒ deny (hard floor)
+ *   2. allow_comment=0   → deny (column 1/null continue)
+ *   3. visibility        → deny if not visible
+ *   4. public share      → deny
+ *   5. owner             → allow
+ *   6. PARTICIPATION_COMMENT bit → decide
+ *
+ * reason values:
+ *   null                 → allowed
+ *   'template_disabled'  → admin disabled comments for this inquiry type
+ *   'inquiry_disabled'   → allow_comment = 0 on this inquiry
+ *   'not_visible'        → user cannot view the inquiry
+ *   'public_share'       → public-link access cannot comment
+ *   'not_logged_in'      → anonymous user
+ *   'not_participant'    → COMMENT bit not granted
+ */
+public function getCommentingStatus(): array
+{
+    if (!$this->templateAllowsComment()) {
+        return ['allowed' => false, 'reason' => 'template_disabled'];
+    }
 
-		// ── 2. Visibility ──
-		if (!$this->getAllowVisibilityInquiry()) {
-			return false;
-		}
+    if ($this->allowCommentOverride() === false) {
+        return ['allowed' => false, 'reason' => 'inquiry_disabled'];
+    }
 
-		// ── 3. Public share never comments ──
-		if ($this->userSession->getShare()->getType() === 'public') {
-			return false;
-		}
+    if (!$this->getAllowVisibilityInquiry()) {
+        return ['allowed' => false, 'reason' => 'not_visible'];
+    }
 
-		// ── 4. Owner bypasses participation eligibility ──
-		if ($this->getIsInquiryOwner()) {
-			return true;
-		}
+    $share = $this->userSession->getShare();
+    if ($share !== null && $share->getType() === 'public') {
+        return ['allowed' => false, 'reason' => 'public_share'];
+    }
 
-		// ── 5. Participation COMMENT bit ──
-		return $this->canParticipate(UserRelation::PARTICIPATION_COMMENT);
-	}
+    if (!$this->userSession->getIsLoggedIn()) {
+        return ['allowed' => false, 'reason' => 'not_logged_in'];
+    }
 
+    if ($this->getIsInquiryOwner()) {
+        return ['allowed' => true, 'reason' => null];
+    }
+
+    if (!$this->canParticipate(UserRelation::PARTICIPATION_COMMENT)) {
+        return ['allowed' => false, 'reason' => 'not_participant'];
+    }
+
+    return ['allowed' => true, 'reason' => null];
+}
 
 
 	/**

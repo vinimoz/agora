@@ -108,6 +108,7 @@ export const useInquiryStore = defineStore('inquiry', {
       archive: false,
       support: false,
       comment: false,
+      commentReason: '',
       addShares: false,
       addSharesExternal: false,
       changeForeignInquiries: false,

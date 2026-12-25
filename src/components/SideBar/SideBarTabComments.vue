@@ -74,7 +74,7 @@ onBeforeRouteLeave(() => {
   <ConfigBox v-if="inquiryStore.permissions.edit" :name="t('agora', 'Configuration')">
     <!--	<ConfigAllowComment @change="inquiryStore.write" />
     <ConfigForceConfidentialComments @change="inquiryStore.write" /> -->
-    <CardDiv v-if="!inquiryStore.configuration.allowComment" type="warning">
+    <CardDiv v-if="!inquiryStore.permissions.comment" type="warning">
       {{
         t('agora', 'Comments are disabled, except for owner and delegated inquiry administration.')
       }}

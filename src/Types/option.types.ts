@@ -82,6 +82,7 @@ export type OptionPermissions = {
   archive: boolean
   support: boolean
   comment: boolean
+  commentReason: string | null
   changeOwner: boolean
   reorderOptions: boolean
   seeResults: boolean
