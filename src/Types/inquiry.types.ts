@@ -234,7 +234,7 @@ export type FilterType =
   | 'my'
   | 'private'
   | 'reject'
-  | 'open'
+  | 'public'
   | 'participated'
   | 'shared'
   | 'group'

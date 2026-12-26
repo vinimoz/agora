@@ -1,18 +1,20 @@
 <?php
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
 declare(strict_types=1);
+
 namespace OCA\Agora\Dto;
 
 use JsonSerializable;
 use OCA\Agora\Db\Inquiry;
 use OCA\Agora\Db\Participation;
+use OCA\Agora\Db\ParticipationLevel;
 use OCA\Agora\Db\UserRelation;
 use OCA\Agora\Service\ParticipationResolver;
-use OCA\Agora\Db\ParticipationLevel;
 
 class InquiryReadDto implements JsonSerializable
 {
@@ -25,7 +27,8 @@ class InquiryReadDto implements JsonSerializable
         public bool $isShared = false,
         public array $shares = [],
         public ?array $lottery = null,
-    ) {}
+    ) {
+    }
 
     public static function fromInquiry(
         Inquiry $inquiry,

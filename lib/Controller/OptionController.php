@@ -9,17 +9,14 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Controller;
 
-use OCA\Agora\Service\OptionService;
-use OCA\Agora\Service\SupportService;
-use OCA\Agora\Service\SupportResultService;
 use OCA\Agora\Service\OptionMiscService;
-use OCA\Agora\Service\CommentService;
+use OCA\Agora\Service\OptionService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use Psr\Log\LoggerInterface;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * @psalm-api
@@ -30,9 +27,6 @@ class OptionController extends BaseController
         string $appName,
         IRequest $request,
         private OptionService $optionService,
-        private SupportService $supportService,
-        private SupportResultService $supportResult,
-        private CommentService $commentService,
         private OptionMiscService $optionMiscService,
         private LoggerInterface $logger,
     ) {
@@ -118,7 +112,6 @@ class OptionController extends BaseController
         );
     }
 
-
     /**
      * get complete option
   *
@@ -145,13 +138,12 @@ class OptionController extends BaseController
 
         $diffMicro['total'] = microtime(true) - $timerMicro['start'];
         $timerMicro['option'] = microtime(true);
-       //œ $subscribed = $this->subscriptionService->get($inquiryId);
+        //œ $subscribed = $this->subscriptionService->get($inquiryId);
 
         // $subscribed = $this->subscriptionService->get($inquiryId);
-       // $timerMicro['subscribed'] = microtime(true);
+        // $timerMicro['subscribed'] = microtime(true);
 
         $diffMicro['option'] = $timerMicro['option'] - $timerMicro['start'];
-
 
         if ($withTimings) {
             return [
@@ -163,7 +155,6 @@ class OptionController extends BaseController
         'option' => $option,
         ];
     }
-
 
     /**
      * Get child options
@@ -183,14 +174,12 @@ class OptionController extends BaseController
 
     /**
      * Add a new option
-     *
-     * @param array $data Option data
      */
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/option')]
     public function create(): JSONResponse
     {
-        $rawData = $this->request->getParams('data');
+        $rawData = $this->request->getParams();
         return $this->response(
             function () use ($rawData) {
                 return ['option' => $this->optionService->create($rawData)];
@@ -203,13 +192,12 @@ class OptionController extends BaseController
      * Update option
      *
      * @param int $optionId Option id
-     * @param array $data Update data
      */
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'PUT', url: '/option/{optionId}')]
     public function update(int $optionId): JSONResponse
     {
-        $rawData = $this->request->getParams('data');
+        $rawData = $this->request->getParams();
         return $this->response(
             function () use ($optionId, $rawData) {
                 return ['option' => $this->optionService->updatePartial($optionId, $rawData)];
@@ -384,7 +372,7 @@ class OptionController extends BaseController
         );
     }
 
-     #[NoAdminRequired]
+    #[NoAdminRequired]
     #[FrontpageRoute(verb: 'PUT', url: '/option/{optionId}/updatemiscfield')]
     public function updateMiscField(int $optionId): JSONResponse
     {
@@ -406,7 +394,7 @@ class OptionController extends BaseController
             ]);
         } catch (\Exception $e) {
             $this->logger->error('Error updating misc field: ' . $e->getMessage(), [
-                'inquiryId' => $inquiryId,
+                'optionId' => $optionId,
                 'key' => $data['key'],
                 'value' => $data['value'] ?? null,
             ]);
@@ -416,7 +404,6 @@ class OptionController extends BaseController
             ], Http::STATUS_BAD_REQUEST);
         }
     }
-
 
     /**
      * Takeover option
@@ -465,42 +452,6 @@ class OptionController extends BaseController
             function () use ($optionId, $status) {
                 $this->optionService->setOptionStatus($optionId, $status);
                 return ['success' => true];
-            }
-        );
-    }
-
-    /**
-     * Update option access
-     *
-     * @param int $optionId Option id
-     * @param string $access New access level
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'PUT', url: '/option/{optionId}/access')]
-    public function setAccess(int $optionId, string $access): JSONResponse
-    {
-        return $this->response(
-            function () use ($optionId, $access) {
-                $this->optionService->setOptionAccess($optionId, $access);
-                return ['success' => true];
-            }
-        );
-    }
-
-    /**
-     * Search options
-     *
-     * @param string $term Search term
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'GET', url: '/options/search')]
-    public function search(string $term): JSONResponse
-    {
-        return $this->response(
-            function () use ($term) {
-                // This would require creating a search query object
-                // For now, implement simple search
-                return ['options' => $this->optionService->listOptions()];
             }
         );
     }

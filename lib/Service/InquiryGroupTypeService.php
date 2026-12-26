@@ -111,7 +111,7 @@ class InquiryGroupTypeService
         }
 
         $type = new InquiryGroupType();
-        $type->setGroupType($groupType); 
+        $type->setGroupType($groupType);
         $type->setFamily($family);
         $type->setIcon($icon);
         $type->setLabel($label);

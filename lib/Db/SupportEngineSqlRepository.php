@@ -6,11 +6,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Db;
 
 use OCP\IDBConnection;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use Psr\Log\LoggerInterface;
 
 class SupportEngineSqlRepository
@@ -22,72 +20,77 @@ class SupportEngineSqlRepository
     }
 
     /**
-     * Insert engine with proper JSON casting for all JSON columns
-     * 
-     * @param string $table Table name
-     * @param array $data Data to insert
-     * @param array $jsonColumns List of columns that are JSON type
-     */
+ * Insert engine with proper JSON casting for all JSON columns.
+ *
+ * @param string                $table       Table name
+ * @param array<string, mixed>  $data        Data to insert
+ * @param array<string>         $jsonColumns List of columns that are JSON type
+ */
     public function insertEngineWithJson(
-    string $table,
-    array $data,
-    array $jsonColumns = ['config', 'target_ids', 'metadata']
-): int {
-    $isPostgres = ($this->db->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES);
-    
-    // Normalize JSON columns (unchanged)
-    foreach ($jsonColumns as $column) {
-        if (isset($data[$column])) {
-            $data[$column] = $this->normalizeToJsonString($data[$column]);
-        } elseif ($column === 'target_ids') {
-            $data[$column] = '[]';
-        } elseif ($column === 'config' || $column === 'metadata') {
-            $data[$column] = '{}';
+        string $table,
+        array $data,
+        array $jsonColumns = ['config', 'target_ids', 'metadata']
+    ): int {
+        $isPostgres = ($this->db->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES);
+
+        // Normalize JSON columns (unchanged)
+        foreach ($jsonColumns as $column) {
+            if (isset($data[$column])) {
+                $data[$column] = $this->normalizeToJsonString($data[$column]);
+            } elseif ($column === 'target_ids') {
+                $data[$column] = '[]';
+            } elseif ($column === 'config' || $column === 'metadata') {
+                $data[$column] = '{}';
+            }
         }
-    }
-    
-    $columns = array_keys($data);
-    $placeholders = array_map(function ($col) use ($jsonColumns, $isPostgres) {
-        $placeholder = ':' . $col;
-        if ($isPostgres && in_array($col, $jsonColumns)) {
-            return $placeholder . '::json';
+
+        $columns = array_keys($data);
+        $placeholders = array_map(function ($col) use ($jsonColumns, $isPostgres) {
+            $placeholder = ':' . $col;
+            if ($isPostgres && in_array($col, $jsonColumns)) {
+                return $placeholder . '::json';
+            }
+            return $placeholder;
+        }, $columns);
+
+        $prefixedTable = '*PREFIX*' . $table;
+        $sql = sprintf(
+            'INSERT INTO %s (%s) VALUES (%s)',
+            $prefixedTable,
+            implode(', ', $columns),
+            implode(', ', $placeholders)
+        );
+
+        // 🔧 FIX: Add RETURNING id for PostgreSQL
+        if ($isPostgres) {
+            $sql .= ' RETURNING id';
         }
-        return $placeholder;
-    }, $columns);
-    
-    $prefixedTable = '*PREFIX*' . $table;
-    $sql = sprintf(
-        'INSERT INTO %s (%s) VALUES (%s)',
-        $prefixedTable,
-        implode(', ', $columns),
-        implode(', ', $placeholders)
-    );
-    
-    // 🔧 FIX: Add RETURNING id for PostgreSQL
-    if ($isPostgres) {
-        $sql .= ' RETURNING id';
-    }
-    
-    $stmt = $this->db->executeQuery($sql, $data);
-    
-    if ($isPostgres) {
-        return (int)$stmt->fetchOne();
-    }
-    
-    return (int)$this->db->lastInsertId($table . '_id_seq');
+
+        $stmt = $this->db->executeQuery($sql, $data);
+
+        if ($isPostgres) {
+            return (int)$stmt->fetchOne();
+        }
+
+        return (int)$this->db->lastInsertId($table . '_id_seq');
     }
 
     /**
-     * Update engine with proper JSON casting for all JSON columns
-     */
+ * Update engine with proper JSON casting for all JSON columns.
+ *
+ * @param string                $table       Table name
+ * @param array<string, mixed>  $data        Data to update
+ * @param int                   $id          Row id
+ * @param array<string>         $jsonColumns List of columns that are JSON type
+ */
     public function updateEngineWithJson(
         string $table,
         array $data,
+        int $id,
         array $jsonColumns = ['config', 'target_ids', 'metadata'],
-        int $id
     ): void {
         $isPostgres = ($this->db->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES);
-        
+
         // Normalize all JSON columns
         foreach ($jsonColumns as $column) {
             if (isset($data[$column])) {
@@ -98,7 +101,7 @@ class SupportEngineSqlRepository
                 ]);
             }
         }
-        
+
         $sets = [];
         foreach ($data as $column => $value) {
             $paramName = ':' . $column;
@@ -108,7 +111,7 @@ class SupportEngineSqlRepository
                 $sets[] = "$column = $paramName";
             }
         }
-        
+
         $data['id'] = $id;
         $prefixedTable = '*PREFIX*' . $table;
         $sql = sprintf(
@@ -116,7 +119,7 @@ class SupportEngineSqlRepository
             $prefixedTable,
             implode(', ', $sets)
         );
-        
+
         $this->logger->debug('Executing JSON update for support engine', [
             'table' => $table,
             'is_postgres' => $isPostgres,
@@ -124,7 +127,7 @@ class SupportEngineSqlRepository
             'id' => $id,
             'updating_columns' => array_keys($data)
         ]);
-        
+
         $this->db->executeQuery($sql, $data);
     }
 
@@ -140,7 +143,7 @@ class SupportEngineSqlRepository
             }
             return json_encode($value);
         }
-        
+
         if (is_string($value)) {
             // Check if already valid JSON
             $trimmed = trim($value);
@@ -149,19 +152,19 @@ class SupportEngineSqlRepository
             }
             return json_encode(['value' => $value]);
         }
-        
+
         if (is_numeric($value)) {
             return json_encode($value);
         }
-        
+
         if (is_bool($value)) {
             return json_encode($value);
         }
-        
+
         if ($value === null) {
             return 'null';
         }
-        
+
         // Default fallback
         return json_encode($value);
     }

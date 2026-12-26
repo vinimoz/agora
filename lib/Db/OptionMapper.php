@@ -16,8 +16,6 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\Search\ISearchQuery;
 use Psr\Log\LoggerInterface;
-use OCA\Agora\Helper\SqlHelper;
-use OCA\Agora\Db\InquiryMapper;
 
 /**
  * @template-extends QBMapper<Option>
@@ -28,6 +26,9 @@ class OptionMapper extends QBMapper
     public const CONCAT_SEPARATOR = ',';
     public const SUPPORT_RESULT_TABLE = SupportResult::TABLE;
     public const INQUIRY_TABLE = Inquiry::TABLE;
+
+    /** @var array<int, Inquiry> */
+    private array $inquiryCache = [];
 
     public function __construct(
         IDBConnection $db,
@@ -44,61 +45,49 @@ class OptionMapper extends QBMapper
     // ====================================================================
     // MAIN QUERY METHODS
     // ====================================================================
-	protected function hydrateOptions(array $options): void
-{
-    if (empty($options)) {
-        return;
-    }
+    protected function hydrateOptions(array $options): void
+    {
 
-    foreach ($options as $option) {
-        $this->loadDynamicFields($option);
-    }
-
-    // Batch-load parent inquiries (avoids N+1 — main-only improvement)
-    $missing = [];
-    foreach ($options as $option) {
-        $tid = (int)$option->getTargetId();
-        if ($tid > 0 && !isset($this->inquiryCache[$tid])) {
-            $missing[$tid] = true;
+        if (empty($options)) {
+            return;
         }
-    }
 
-    if (!empty($missing)) {
-        $ids = array_keys($missing);
-        try {
-            if (method_exists($this->inquiryMapper, 'findByIds')) {
+        foreach ($options as $option) {
+            $this->loadDynamicFields($option);
+        }
+
+        // Batch-load parent inquiries (avoids N+1 — main-only improvement)
+        $missing = [];
+        foreach ($options as $option) {
+            $tid = (int)$option->getTargetId();
+            if ($tid > 0 && !isset($this->inquiryCache[$tid])) {
+                $missing[$tid] = true;
+            }
+        }
+
+        if (!empty($missing)) {
+            $ids = array_keys($missing);
+            try {
                 $loaded = $this->inquiryMapper->findByIds($ids, withRoles: true);
                 foreach ($loaded as $id => $inquiry) {
                     $this->inquiryCache[(int)$id] = $inquiry;
                 }
-            } else {
-                foreach ($ids as $id) {
-                    try {
-                        $this->inquiryCache[$id] = $this->inquiryMapper->get($id, false, true);
-                    } catch (\Throwable $e) {
-                        $this->logger->warning('OptionMapper: inquiry get failed', [
-                            'id' => $id,
-                            'exception' => $e->getMessage(),
-                        ]);
-                    }
-                }
+
+            } catch (\Throwable $e) {
+                $this->logger->warning('OptionMapper::hydrateOptions failed', [
+                    'ids' => $ids,
+                    'exception' => $e->getMessage(),
+                ]);
             }
-        } catch (\Throwable $e) {
-            $this->logger->warning('OptionMapper::hydrateOptions failed', [
-                'ids' => $ids,
-                'exception' => $e->getMessage(),
-            ]);
+        }
+
+        foreach ($options as $option) {
+            $tid = (int)$option->getTargetId();
+            if ($tid > 0 && isset($this->inquiryCache[$tid])) {
+                $option->setParentInquiry($this->inquiryCache[$tid]);
+            }
         }
     }
-
-    foreach ($options as $option) {
-        $tid = (int)$option->getTargetId();
-        if ($tid > 0 && isset($this->inquiryCache[$tid])) {
-            $option->setParentInquiry($this->inquiryCache[$tid]);
-        }
-    }
-	}
-
 
     public function get(int $id, bool $getDeleted = false, bool $withRoles = false): Option
     {
@@ -316,28 +305,26 @@ class OptionMapper extends QBMapper
         $qb->andWhere($qb->expr()->orX(...$orConditions));
     }
 
-private function getUserGroupIds(string $userId): array
-{
-    try {
-        $user = $this->userSession->getCurrentUser();
-        if ($user === null) {
-            return [];
-        }
-        if (method_exists($user, 'getGroups')) {
+    private function getUserGroupIds(string $userId): array
+    {
+        try {
+            $user = $this->userSession->getCurrentUser();
             $groups = $user->getGroups();
-            return is_array($groups) ? array_values($groups) : [];
+            if ($groups) {
+                return array_values($user->getGroups());
+            }
+
+            if ($user instanceof \OCP\IUser) {
+                return $this->groupManager->getUserGroupIds($user);
+            }
+        } catch (\Throwable $e) {
+            $this->logger->error('Could not get user groups: ' . $e->getMessage(), [
+                'app' => 'agora',
+                'userId' => $userId,
+            ]);
         }
-        if ($user instanceof \OCP\IUser) {
-            return $this->groupManager->getUserGroupIds($user);
-        }
-    } catch (\Throwable $e) {
-        $this->logger->error('Could not get user groups: ' . $e->getMessage(), [
-            'app' => 'agora',
-            'userId' => $userId,
-        ]);
+        return [];
     }
-    return [];
-}
 
     // ====================================================================
     // INQUIRY CONTEXT JOIN
@@ -365,19 +352,46 @@ private function getUserGroupIds(string $userId): array
             )
         );
 
-        // Join inquiry participants for VISIBILITY_PARTICIPANTS check
-        if ($currentUserId !== null) {
-            $qb->leftJoin(
-                $joinAlias,
-                Support::TABLE,
-                'inquiry_current_user_support',
-                $qb->expr()->andX(
-                    $qb->expr()->eq('inquiry_current_user_support.inquiry_id', $joinAlias . '.id'),
-                    $qb->expr()->eq('inquiry_current_user_support.user_id', $qb->createNamedParameter($currentUserId, IQueryBuilder::PARAM_STR)),
-                    $qb->expr()->isNull('inquiry_current_user_support.support_engine_id')
-                )
-            );
-        }
+        $qb->leftJoin(
+            $joinAlias,
+            Support::TABLE,
+            'inquiry_current_user_support',
+            $qb->expr()->andX(
+                $qb->expr()->eq('inquiry_current_user_support.inquiry_id', $joinAlias . '.id'),
+                $qb->expr()->eq('inquiry_current_user_support.user_id', $qb->createNamedParameter($currentUserId, IQueryBuilder::PARAM_STR)),
+                $qb->expr()->isNull('inquiry_current_user_support.support_engine_id')
+            )
+        );
+    }
+
+    public function renameUserId(string $oldUserId, string $newUserId, int $inquiryId): void
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->update(Option::TABLE)
+            ->set('user_id', $qb->createNamedParameter($newUserId))
+            ->where($qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
+            ->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($oldUserId)));
+        $qb->executeStatement();
+    }
+
+    /**
+     * Get all options of a given type key.
+     *
+     * @param  string $optionType The inquiry type key (e.g. 'debate', 'poll')
+     * @return Option[]
+     */
+    public function findByType(string $optionType): array
+    {
+        $qb = $this->buildQuery();
+        $qb->andWhere(
+            $qb->expr()->eq(
+                self::TABLE . '.type',
+                $qb->createNamedParameter($optionType, IQueryBuilder::PARAM_STR)
+            )
+        );
+        $qb->orderBy(self::TABLE . '.created', 'DESC');
+
+        return $this->findEntities($qb);
     }
 
     // ====================================================================
@@ -683,7 +697,7 @@ private function getUserGroupIds(string $userId): array
         foreach ($fieldsToUpdate as $key => $value) {
             $key = (string)$key;
 
-            $fieldDef = array_filter($fieldsDefinition, fn($f) => $f['key'] === $key);
+            $fieldDef = array_filter($fieldsDefinition, fn ($f) => $f['key'] === $key);
             $fieldDef = array_shift($fieldDef) ?: ['type' => 'string', 'default' => null];
 
             $value = $this->castValueByType($value ?? $fieldDef['default'], $fieldDef);
@@ -720,7 +734,7 @@ private function getUserGroupIds(string $userId): array
     public function getMaxSortOrder(int $targetId): int
     {
         $qb = $this->db->getQueryBuilder();
-        $qb->select($qb->func()->max('sort_order', 'max_sort'))
+        $qb->select($qb->func()->max('sort_order'))
            ->from($this->getTableName())
            ->where($qb->expr()->eq('target_id', $qb->createNamedParameter($targetId, IQueryBuilder::PARAM_INT)))
            ->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));

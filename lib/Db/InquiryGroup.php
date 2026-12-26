@@ -12,9 +12,10 @@ namespace OCA\Agora\Db;
 use JsonSerializable;
 use OCA\Agora\Exceptions\ForbiddenException;
 use OCA\Agora\Helper\Container;
-use OCA\Agora\UserSession;
 use OCA\Agora\Service\ParticipationService;
+use OCA\Agora\UserSession;
 use OCP\IGroupManager;
+use Psr\Log\LoggerInterface;
 
 /**
  * @psalm-api
@@ -38,6 +39,8 @@ use OCP\IGroupManager;
  * @method void setTitle(string $value)
  * @method ?string getTitleExt()
  * @method void setTitleExt(?string $value)
+ * @method int getProtected()
+ * @method void setProtected(int $value)
  * @method int getOrder()
  * @method void setOrder(int $value)
  * @method ?int getExpire()
@@ -58,6 +61,18 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     public const STATUS_ACTIVE = 'active';
     public const STATUS_ARCHIVED = 'archived';
     public const STATUS_DRAFT = 'draft';
+
+    // User roles
+    public const ROLE_USER = 'user';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_EMAIL = 'email';
+    public const ROLE_CONTACT = 'contact';
+    public const ROLE_EXTERNAL = 'external';
+    public const ROLE_OWNER = 'owner';
+    public const ROLE_NONE = 'none';
+    public const ROLE_COMISSIONS = 'comissions';
+    public const ROLE_ASSOCIATIONS = 'associations';
+    public const ROLE_OFFICIAL = 'official';
 
     public const PERMISSION_VIEW = 'view';
     public const PERMISSION_EDIT = 'edit';
@@ -88,9 +103,9 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     protected string $type = 'default';
     protected string $visibility = self::VISIBILITY_EVERYONE;
     /** @var string[] */
-    protected array $visibilityGroups = [];
+    protected ?array $visibilityGroups = [];
     /** @var string[] */
-    protected array $visibilityUsers = [];
+    protected ?array $visibilityUsers = [];
     protected string $groupStatus = self::STATUS_ACTIVE;
     protected ?string $description = null;
     protected ?string $titleExt = null;
@@ -107,6 +122,7 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     protected array $miscFields = [];
     protected array $childs = [];
 
+    protected LoggerInterface $logger;
     public function __construct()
     {
         $this->addType('parentId', 'integer');
@@ -134,6 +150,7 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
 
         $this->userSession = Container::queryClass(UserSession::class);
         $this->groupManager = Container::queryClass(IGroupManager::class);
+        $this->logger = Container::queryClass(LoggerInterface::class);
     }
 
     // ── Visibility ────────────────────────────────────────────────────
@@ -183,8 +200,6 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     {
         $this->visibilityUsers = $visibilityUsers ?? [];
     }
-
-
 
     // ── Support ───────────────────────────────────────────────────────
 
@@ -273,15 +288,11 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     {
         foreach ($misc as $key => $value) {
             if (is_array($value) && isset($value['key'])) {
-                // list-of-definitions format
                 $fieldKey = (string) $value['key'];
                 $this->miscFields[$fieldKey] = $value['value'] ?? null;
                 continue;
             }
-            // plain key => value map
-            if (is_string($key) || is_int($key)) {
-                $this->miscFields[(string) $key] = $value;
-            }
+            $this->miscFields[(string) $key] = $value;
         }
     }
 
@@ -356,219 +367,218 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         ];
     }
 
-/**
- * True when the current user has an explicit "participation" relation
- * on this inquiry-group, or matches the group's Participation policy
- * (everyone / users / groups / lottery selections).
-private function isCurrentUserParticipant(): bool
-{
-    $logger = \OC::$server->get(\Psr\Log\LoggerInterface::class);
+    /**
+     * True when the current user has an explicit "participation" relation
+     * on this inquiry-group, or matches the group's Participation policy
+     * (everyone / users / groups / lottery selections).
+    private function isCurrentUserParticipant(): bool
+    {
+        $logger = \OC::$server->get(\Psr\Log\LoggerInterface::class);
 
-    try {
-        $userId = $this->userSession->getCurrentUserId();
-    } catch (\Throwable $e) {
-        $logger->warning('Agora isCurrentUserParticipant: getCurrentUserId failed', ['exception' => $e]);
-        return false;
-    }
-
-    $groupId = $this->getId();
-    if ($groupId === null || $userId === '' ) {
-        // $logger->info('Agora isCurrentUserParticipant: bail', ['groupId' => $groupId, 'userId' => $userId]);
-        return false;
-    }
-
-    // 1) Explicit user relation
-    try {
-        /** @var UserRelationMapper $userRelationMapper 
-        $userRelationMapper = Container::queryClass(UserRelationMapper::class);
-        if ($userRelationMapper->hasUserForTarget(
-            UserRelation::TARGET_INQUIRY_GROUP,
-            $groupId,
-            UserRelation::RELATION_PARTICIPATION,
-            $userId
-        )) {
-            return true;
-        }
-    } catch (\Throwable $e) {
-        $logger->warning('Agora isCurrentUserParticipant: UserRelationMapper failed', ['exception' => $e]);
-        // do NOT return false here — still try the policy below
-    }
-
-    // 2) Participation policy
-    try {
-        /** @var ParticipationMapper $participationMapper 
-        $participationMapper = Container::queryClass(ParticipationMapper::class);
-        $participation = $participationMapper->findByTargetWithRelations(
-            Participation::TARGET_INQUIRY_GROUP,
-            $groupId
-        );
-
-        if ($participation === null) {
-            $logger->info('Agora isCurrentUserParticipant: no Participation row', ['groupId' => $groupId]);
+        try {
+            $userId = $this->userSession->getCurrentUserId();
+        } catch (\Throwable $e) {
+            $logger->warning('Agora isCurrentUserParticipant: getCurrentUserId failed', ['exception' => $e]);
             return false;
         }
 
-//        $logger->info('Agora isCurrentUserParticipant: policy', [
-//            'groupId'    => $groupId,
-//            'policyType' => $participation->getPolicyType(),
-//            'config'     => $participation->getPolicyConfig(),
-//            'userId'     => $userId,
-//        ]);
-
-        if ($participation->isEveryone()) {
-            return true;
+        $groupId = $this->getId();
+        if ($groupId === null || $userId === '' ) {
+            // $logger->info('Agora isCurrentUserParticipant: bail', ['groupId' => $groupId, 'userId' => $userId]);
+            return false;
         }
 
-        $config   = $participation->getPolicyConfig() ?? [];
-        $userIds  = $config['user_ids']  ?? [];
-        $groupIds = $config['group_ids'] ?? [];
-
-        if (in_array($userId, $userIds, true)) {
-            return true;
-        }
-
-        if (!empty($groupIds)) {
-            $userGroups = $this->userSession->getCurrentUser()->getGroups();
-            if (!empty(array_intersect($groupIds, $userGroups))) {
+        // 1) Explicit user relation
+        try {
+            /** @var UserRelationMapper $userRelationMapper
+            $userRelationMapper = Container::queryClass(UserRelationMapper::class);
+            if ($userRelationMapper->hasUserForTarget(
+                UserRelation::TARGET_INQUIRY_GROUP,
+                $groupId,
+                UserRelation::RELATION_PARTICIPATION,
+                $userId
+            )) {
                 return true;
             }
+        } catch (\Throwable $e) {
+            $logger->warning('Agora isCurrentUserParticipant: UserRelationMapper failed', ['exception' => $e]);
+            // do NOT return false here — still try the policy below
         }
 
-        if ($participation->isLottery()) {
-            $selections = $config['lottery']['selections'] ?? [];
-            $userGroups = $this->userSession->getCurrentUser()->getGroups();
-            foreach ($selections as $sel) {
-                $type = $sel['selected_type'] ?? $sel['type'] ?? null;
-                $id   = $sel['selected_id']   ?? $sel['id']   ?? null;
-                if ($type === 'user'  && $id === $userId) {
-                    return true;
-                }
-                if ($type === 'group' && in_array($id, $userGroups, true)) {
+        // 2) Participation policy
+        try {
+            /** @var ParticipationMapper $participationMapper
+            $participationMapper = Container::queryClass(ParticipationMapper::class);
+            $participation = $participationMapper->findByTargetWithRelations(
+                Participation::TARGET_INQUIRY_GROUP,
+                $groupId
+            );
+
+            if ($participation === null) {
+                $logger->info('Agora isCurrentUserParticipant: no Participation row', ['groupId' => $groupId]);
+                return false;
+            }
+
+    //        $logger->info('Agora isCurrentUserParticipant: policy', [
+    //            'groupId'    => $groupId,
+    //            'policyType' => $participation->getPolicyType(),
+    //            'config'     => $participation->getPolicyConfig(),
+    //            'userId'     => $userId,
+    //        ]);
+
+            if ($participation->isEveryone()) {
+                return true;
+            }
+
+            $config   = $participation->getPolicyConfig() ?? [];
+            $userIds  = $config['user_ids']  ?? [];
+            $groupIds = $config['group_ids'] ?? [];
+
+            if (in_array($userId, $userIds, true)) {
+                return true;
+            }
+
+            if (!empty($groupIds)) {
+                $userGroups = $this->userSession->getCurrentUser()->getGroups();
+                if (!empty(array_intersect($groupIds, $userGroups))) {
                     return true;
                 }
             }
+
+            if ($participation->isLottery()) {
+                $selections = $config['lottery']['selections'] ?? [];
+                $userGroups = $this->userSession->getCurrentUser()->getGroups();
+                foreach ($selections as $sel) {
+                    $type = $sel['selected_type'] ?? $sel['type'] ?? null;
+                    $id   = $sel['selected_id']   ?? $sel['id']   ?? null;
+                    if ($type === 'user'  && $id === $userId) {
+                        return true;
+                    }
+                    if ($type === 'group' && in_array($id, $userGroups, true)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            $logger->error('Agora isCurrentUserParticipant: policy check failed', [
+                'groupId'   => $groupId,
+                'exception' => $e,
+            ]);
+            return false;
         }
-    } catch (\Throwable $e) {
-        $logger->error('Agora isCurrentUserParticipant: policy check failed', [
-            'groupId'   => $groupId,
-            'exception' => $e,
-        ]);
+
         return false;
-    }
+    } */
 
-    return false;
-} */
-
-private function isCurrentUserParticipant(): bool
-{
-    $userId = $this->userSession->getCurrentUserId();
-    if ($userId === null || $this->getId() === null) {
-        return false;
-    }
-
-    try {
-        /** @var ParticipationService $service */
-        $service = Container::queryClass(ParticipationService::class);
-
-        return $service->canParticipate(
-            $userId,
-            Participation::TARGET_INQUIRY_GROUP,
-            $this->getId(),
-        );
-    } catch (\Throwable $e) {
-        \OC::$server->get(\Psr\Log\LoggerInterface::class)->warning(
-            'InquiryGroup isCurrentUserParticipant failed',
-            ['groupId' => $this->getId(), 'exception' => $e],
-        );
-        return false;
-    }
-}
-
-public function getCurrentUserStatus(): array
-{
-    $isOwner     = $this->getOwner() === $this->userSession->getCurrentUserId();
-    $isLoggedIn  = $this->userSession->getIsLoggedIn();
-    $isAdmin     = $this->userSession->isAdmin();
-
-    $isGroupEditor = false;
-    $isParticipant = false;
-    if ($isLoggedIn) {
-        try {
-            $isGroupEditor = (bool) $this->userSession->getCurrentUser()->getIsGroupEditor();
-        } catch (\Throwable $e) {
-            $isGroupEditor = false;
+    private function isCurrentUserParticipant(): bool
+    {
+        $userId = $this->userSession->getCurrentUserId();
+        if ($userId === '' || $this->getId() === 0) {
+            return false;
         }
+
         try {
-            $isParticipant = $this->isCurrentUserParticipant();
+            /** @var ParticipationService $service */
+            $service = Container::queryClass(ParticipationService::class);
+
+            return $service->canParticipate(
+                $userId,
+                Participation::TARGET_INQUIRY_GROUP,
+                $this->getId(),
+            );
         } catch (\Throwable $e) {
-            $isParticipant = false;
+            $this->logger->warning(
+                'InquiryGroup isCurrentUserParticipant failed',
+                ['groupId' => $this->getId(), 'exception' => $e],
+            );
+            return false;
         }
     }
 
-    $isPrivileged = $isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor);
+    public function getCurrentUserStatus(): array
+    {
+        $isOwner     = $this->getOwner() === $this->userSession->getCurrentUserId();
+        $isLoggedIn  = $this->userSession->getIsLoggedIn();
+        $isAdmin     = $this->userSession->isAdmin();
 
-    return [
-        'isOwner'       => $isOwner,
-        'isLoggedIn'    => $isLoggedIn,
-        'userId'        => $this->userSession->getCurrentUserId(),
-        'userRole'      => $this->getUserRole(),
-        'canEdit'       => $isPrivileged,
-        'isProtected'   => $this->getProtected(),
-        'isGroupEditor' => $isGroupEditor,
-        'isParticipant' => $isParticipant,
-    ];
-}
-
-public function getPermissionsArray(): array
-{
-    $currentUserId = $this->userSession->getCurrentUserId();
-    $isLoggedIn    = $this->userSession->getIsLoggedIn();
-    $isAdmin       = $this->userSession->isAdmin();
-    $isOwner       = $this->getOwner() === $currentUserId;
-    $isProtected   = $this->getProtected();
-
-    $isGroupEditor = false;
-    $isParticipant = false;
-    if ($isLoggedIn) {
-        try {
-            $isGroupEditor = (bool) $this->userSession
-                ->getCurrentUser()
-                ->getIsGroupEditor();
-        } catch (\Throwable $e) {
-            $isGroupEditor = false;
+        $isGroupEditor = false;
+        $isParticipant = false;
+        if ($isLoggedIn) {
+            try {
+                $isGroupEditor = (bool) $this->userSession->isGroupEditor();
+            } catch (\Throwable $e) {
+                $isGroupEditor = false;
+            }
+            try {
+                $isParticipant = $this->isCurrentUserParticipant();
+            } catch (\Throwable $e) {
+                $isParticipant = false;
+            }
         }
-        try {
-            $isParticipant = $this->isCurrentUserParticipant();
-        } catch (\Throwable $e) {
-            $isParticipant = false;
-        }
+
+        $isPrivileged = $isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor);
+
+        return [
+            'isOwner'       => $isOwner,
+            'isLoggedIn'    => $isLoggedIn,
+            'userId'        => $this->userSession->getCurrentUserId(),
+            'userRole'      => $this->getUserRole(),
+            'canEdit'       => $isPrivileged,
+            'isProtected'   => $this->getProtected(),
+            'isGroupEditor' => $isGroupEditor,
+            'isParticipant' => $isParticipant,
+        ];
     }
 
-    // Privileged roles: owner, admin, group editor.
-    // They bypass the "protected" lock — same way Inquiry::getAllowEditInquiry()
-    // lets the owner / delegated admin through unconditionally.
-    $isPrivileged = $isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor);
+    public function getPermissionsArray(): array
+    {
+        $currentUserId = $this->userSession->getCurrentUserId();
+        $isLoggedIn    = $this->userSession->getIsLoggedIn();
+        $isAdmin       = $this->userSession->isAdmin();
+        $isOwner       = $this->getOwner() === $currentUserId;
+        $isProtected   = $this->getProtected();
 
-    // Modify the group (edit / delete / reorder / change owner / archive):
-    // owner, admin, group editor.
-    $canModifyGroup = $isPrivileged;
+        $isGroupEditor = false;
+        $isParticipant = false;
+        if ($isLoggedIn) {
+            try {
+                $isGroupEditor = (bool) $this->userSession
+                    ->isGroupEditor();
+            } catch (\Throwable $e) {
+                $isGroupEditor = false;
+            }
+            try {
+                $isParticipant = $this->isCurrentUserParticipant();
+            } catch (\Throwable $e) {
+                $isParticipant = false;
+            }
+        }
 
-    // Add inquiries: privileged roles always; participants only if the
-    // group is not protected.
-    $canAddInquiries = $isPrivileged
-        || ($isLoggedIn && $isParticipant && !$isProtected);
+        // Privileged roles: owner, admin, group editor.
+        // They bypass the "protected" lock — same way Inquiry::getAllowEditInquiry()
+        // lets the owner / delegated admin through unconditionally.
+        $isPrivileged = $isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor);
 
-    return [
-        self::PERMISSION_VIEW              => true,
-        self::PERMISSION_EDIT              => $canModifyGroup,
-        self::PERMISSION_DELETE            => $canModifyGroup,
-        self::PERMISSION_ADD_INQUIRIES     => $canAddInquiries,
-        self::PERMISSION_REORDER_INQUIRIES => $canModifyGroup,
-        self::PERMISSION_CHANGE_OWNER      => $canModifyGroup,
-        self::PERMISSION_ARCHIVE           => $canModifyGroup,
-        self::PERMISSION_CLONE             => $isLoggedIn,
-    ];
-}
+        // Modify the group (edit / delete / reorder / change owner / archive):
+        // owner, admin, group editor.
+        $canModifyGroup = $isPrivileged;
+
+        // Add inquiries: privileged roles always; participants only if the
+        // group is not protected.
+        $canAddInquiries = $isPrivileged
+            || ($isLoggedIn && $isParticipant && !$isProtected);
+
+        return [
+            self::PERMISSION_VIEW              => true,
+            self::PERMISSION_EDIT              => $canModifyGroup,
+            self::PERMISSION_DELETE            => $canModifyGroup,
+            self::PERMISSION_ADD_INQUIRIES     => $canAddInquiries,
+            self::PERMISSION_REORDER_INQUIRIES => $canModifyGroup,
+            self::PERMISSION_CHANGE_OWNER      => $canModifyGroup,
+            self::PERMISSION_ARCHIVE           => $canModifyGroup,
+            self::PERMISSION_CLONE             => $isLoggedIn,
+        ];
+    }
 
     // ── JSON ──────────────────────────────────────────────────────────
 

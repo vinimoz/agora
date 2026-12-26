@@ -30,6 +30,11 @@ pnpm-lock.yaml
 /public/js/
 /public/css/
 
+# PHP quality tools
+/.build/
+/.php-cs-fixer.cache
+/.phpunit.cache
+
 # === Composer / PHP ===
 /vendor/
 

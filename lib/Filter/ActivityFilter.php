@@ -11,8 +11,8 @@ namespace OCA\Agora\Filter;
 
 use OCA\Agora\AppConstants;
 use OCA\Agora\Event\CommentEvent;
-use OCA\Agora\Event\OptionEvent;
 use OCA\Agora\Event\InquiryEvent;
+use OCA\Agora\Event\OptionEvent;
 use OCA\Agora\Event\ShareEvent;
 use OCP\IL10N;
 use OCP\IURLGenerator;

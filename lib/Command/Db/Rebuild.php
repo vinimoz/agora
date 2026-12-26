@@ -6,14 +6,12 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Command\Db;
 
 use OCA\Agora\Command\Command;
 use OCA\Agora\Db\IndexManager;
 use OCA\Agora\Db\TableManager;
 use OCA\Agora\Migration\Version20250715120000;
-use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 
@@ -65,25 +63,37 @@ class Rebuild extends Command
 
     private function recreateTablesFromBaseMigration(): void
     {
-        $output = new class implements IOutput {
-            public function debug($message) {}
-            public function info($message) {}
-            public function warning($message) {}
-            public function startProgress($max = 0) {}
-            public function advance($step = 1, $description = '') {}
-            public function finishProgress() {}
+        $output = new class () implements IOutput {
+            public function debug($message)
+            {
+            }
+            public function info($message)
+            {
+            }
+            public function warning($message)
+            {
+            }
+            public function startProgress($max = 0)
+            {
+            }
+            public function advance($step = 1, $description = '')
+            {
+            }
+            public function finishProgress()
+            {
+            }
         };
 
         $migration = new Version20250715120000();
         $schema = $this->connection->createSchema();
-        
-        $schemaClosure = function() use ($schema) {
+
+        $schemaClosure = function () use ($schema) {
             return $schema;
         };
-        
+
         $migration->changeSchema($output, $schemaClosure, []);
         $this->connection->migrateToSchema($schema);
-        
+
         $this->printInfo('   Base migration applied successfully');
     }
 
@@ -91,11 +101,11 @@ class Rebuild extends Command
     {
         $schema = $this->connection->createSchema();
         $this->indexManager->setSchema($schema);
-        
+
         // Create all indices using the proper methods
         $this->indexManager->createAllIndices();
         $this->indexManager->createForeignKeyConstraints();
-        
+
         $this->connection->migrateToSchema($schema);
     }
 }

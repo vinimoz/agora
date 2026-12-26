@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
+use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\AppFramework\Db\QBMapper;
 
 /**
  * @template-extends QBMapper<ModerationStatus>
@@ -140,8 +140,6 @@ class ModerationStatusMapper extends QBMapper
                 ->executeStatement();
         }
     }
-
-
 
     private function reorderAfterDeletion(string $inquiryType): void
     {

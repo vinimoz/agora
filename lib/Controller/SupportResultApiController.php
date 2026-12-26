@@ -64,7 +64,7 @@ class SupportResultApiController extends BaseApiV2Controller
     public function getResultsByTarget(string $targetType, int $targetId): DataResponse
     {
         $engineId = $this->request->getParam('engineId') ? (int) $this->request->getParam('engineId') : null;
-        
+
         return $this->response(
             fn () => [
                 'results' => $this->resultService->getResultsByTarget($targetType, $targetId, $engineId)

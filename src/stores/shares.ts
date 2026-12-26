@@ -288,7 +288,7 @@ export const useSharesStore = defineStore('shares', {
       purpose: SharePurpose = 'inquiry'
     ): void {
       if ((error as AxiosError)?.code === 'ERR_CANCELED') return
-      Logger.error(message, { error, payload })
+      Logger.error(message, { error, payload, purpose })
 
       throw error
     },

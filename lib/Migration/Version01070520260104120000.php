@@ -6,7 +6,6 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Migration;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
@@ -26,7 +25,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
     private bool $isPostgreSQL = false;
     private bool $isSQLite = false;
     private ?IDBConnection $connection = null;
-    
+
     private bool $valueNewAddedBySchema = false;
 
     private const S_SUPPORTS = 'agora_supports';
@@ -75,19 +74,19 @@ class Version01070520260104120000 extends SimpleMigrationStep
     }
 
     public function postSchemaChange(IOutput $output, \Closure $schemaClosure, array $options): void
-{
-    $this->output = $output;
+    {
+        $this->output = $output;
 
-	 if (!$this->connection) {
-        $this->log('ERROR: No database connection!');
-        return;
+        if (!$this->connection) {
+            $this->log('ERROR: No database connection!');
+            return;
         }
 
         $liveSchema = $schemaClosure();
-    if (!$liveSchema->hasTable(self::S_SUPPORTS)) {
-        $this->log('Supports table does not exist – fresh install, skipping');
-        return;
-    }
+        if (!$liveSchema->hasTable(self::S_SUPPORTS)) {
+            $this->log('Supports table does not exist – fresh install, skipping');
+            return;
+        }
         $this->log('POST-SCHEMA: Running data migration...');
 
         try {
@@ -121,29 +120,29 @@ class Version01070520260104120000 extends SimpleMigrationStep
     private function ensureValueNewColumnExists(): void
     {
         $this->log('Ensuring value_new column exists...');
-        
+
         try {
             $tableName = $this->getTableNameWithPrefix(self::S_SUPPORTS);
-            
+
             if ($this->columnExists($tableName, 'value_new')) {
                 $this->log('  value_new column already exists');
                 return;
             }
-            
+
             $this->log('  Adding value_new column via SQL...');
             if ($this->isPostgreSQL) {
                 $this->connection->executeStatement(
-                    "ALTER TABLE " . $this->quoteIdentifier($tableName) . " ADD COLUMN value_new JSONB"
+                    'ALTER TABLE ' . $this->quoteIdentifier($tableName) . ' ADD COLUMN value_new JSONB'
                 );
             } elseif ($this->isMySQL) {
                 $this->connection->executeStatement(
-                    "ALTER TABLE " . $this->quoteIdentifier($tableName) . " ADD COLUMN value_new JSON"
+                    'ALTER TABLE ' . $this->quoteIdentifier($tableName) . ' ADD COLUMN value_new JSON'
                 );
             }
             $this->log('  ✅ value_new column added');
-            
+
         } catch (\Exception $e) {
-            if (strpos($e->getMessage(), 'already exists') !== false || 
+            if (strpos($e->getMessage(), 'already exists') !== false ||
                 strpos($e->getMessage(), 'duplicate column') !== false) {
                 $this->log('  Column already exists, continuing...');
                 return;
@@ -157,21 +156,21 @@ class Version01070520260104120000 extends SimpleMigrationStep
         try {
             if ($this->isPostgreSQL) {
                 $result = $this->connection->executeQuery(
-                    "SELECT 1 FROM information_schema.columns 
-                     WHERE table_name = ? AND column_name = ?",
+                    'SELECT 1 FROM information_schema.columns 
+                     WHERE table_name = ? AND column_name = ?',
                     [$tableName, $columnName]
                 );
                 return (bool)$result->fetchOne();
             } elseif ($this->isMySQL) {
                 $result = $this->connection->executeQuery(
-                    "SELECT 1 FROM information_schema.columns 
-                     WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?",
+                    'SELECT 1 FROM information_schema.columns 
+                     WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
                     [$tableName, $columnName]
                 );
                 return (bool)$result->fetchOne();
             } else {
                 $result = $this->connection->executeQuery(
-                    "SELECT name FROM pragma_table_info(?) WHERE name = ?",
+                    'SELECT name FROM pragma_table_info(?) WHERE name = ?',
                     [$tableName, $columnName]
                 );
                 return (bool)$result->fetchOne();
@@ -191,7 +190,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
             return;
         }
 
-        $this->log("  Create: " . self::S_ENGINES);
+        $this->log('  Create: ' . self::S_ENGINES);
         $table = $this->schema->createTable(self::S_ENGINES);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
         $table->addColumn('title', Types::STRING, ['notnull' => true, 'default' => '', 'length' => 128]);
@@ -220,7 +219,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
             return;
         }
 
-        $this->log("  Create: " . self::S_RESULTS);
+        $this->log('  Create: ' . self::S_RESULTS);
         $table = $this->schema->createTable(self::S_RESULTS);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
         $table->addColumn('support_engine_id', Types::BIGINT, [
@@ -246,7 +245,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
 
     private function createSupportsTable(): void
     {
-        $this->log("  Create: " . self::S_SUPPORTS);
+        $this->log('  Create: ' . self::S_SUPPORTS);
         $table = $this->schema->createTable(self::S_SUPPORTS);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
         $table->addColumn('inquiry_id', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
@@ -274,41 +273,41 @@ class Version01070520260104120000 extends SimpleMigrationStep
 
         if (!$table->hasColumn('weight')) {
             $table->addColumn('weight', Types::INTEGER, ['notnull' => true, 'default' => 1]);
-            $this->log("    + weight");
+            $this->log('    + weight');
         }
         if (!$table->hasColumn('support_engine_id')) {
             $table->addColumn('support_engine_id', Types::BIGINT, [
                 'notnull' => false, 'default' => null, 'unsigned' => true, 'length' => 20
             ]);
-            $this->log("    + support_engine_id");
+            $this->log('    + support_engine_id');
         }
         if (!$table->hasColumn('updated')) {
             $table->addColumn('updated', Types::BIGINT, [
                 'notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20
             ]);
-            $this->log("    + updated");
+            $this->log('    + updated');
         }
         if (!$table->hasColumn('support_hash')) {
             $table->addColumn('support_hash', Types::STRING, ['notnull' => true, 'length' => 64]);
-            $this->log("    + support_hash");
+            $this->log('    + support_hash');
         }
 
         if (!$table->hasColumn('value_new')) {
             $table->addColumn('value_new', Types::JSON, ['notnull' => false, 'default' => null]);
             $this->valueNewAddedBySchema = true;
-            $this->log("    + value_new (new JSON column)");
+            $this->log('    + value_new (new JSON column)');
         } else {
-            $this->log("    value_new already exists, skipping");
+            $this->log('    value_new already exists, skipping');
             $this->valueNewAddedBySchema = false;
         }
 
         if ($table->hasIndex('agora_uniq_supports')) {
             $table->dropIndex('agora_uniq_supports');
-            $this->log("    - dropped old unique index");
+            $this->log('    - dropped old unique index');
         }
         $table->addUniqueIndex(['inquiry_id', 'option_id', 'user_id', 'support_engine_id'], 'agora_uniq_supports');
-        $this->log("    + new unique index");
-        
+        $this->log('    + new unique index');
+
         if (!$table->hasIndex('supports_inq_opt_idx')) {
             $table->addIndex(['inquiry_id', 'option_id'], 'supports_inq_opt_idx');
         }
@@ -330,7 +329,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
         if (!$table->hasIndex('supports_inq_created_idx')) {
             $table->addIndex(['inquiry_id', 'created'], 'supports_inq_created_idx');
         }
-        $this->log("    + indices added");
+        $this->log('    + indices added');
     }
 
     // ====================================================================
@@ -370,18 +369,18 @@ class Version01070520260104120000 extends SimpleMigrationStep
         $this->log('  PostgreSQL conversion...');
 
         $this->connection->executeStatement(
-            "UPDATE " . $this->quoteIdentifier($tableName) . " 
+            'UPDATE ' . $this->quoteIdentifier($tableName) . ' 
              SET value = 0 
-             WHERE value IS NULL"
+             WHERE value IS NULL'
         );
 
         $this->connection->executeStatement(
-            "ALTER TABLE " . $this->quoteIdentifier($tableName) . " 
-             ALTER COLUMN value TYPE TEXT USING value::text"
+            'ALTER TABLE ' . $this->quoteIdentifier($tableName) . ' 
+             ALTER COLUMN value TYPE TEXT USING value::text'
         );
 
         $this->connection->executeStatement(
-            "UPDATE " . $this->quoteIdentifier($tableName) . " 
+            'UPDATE ' . $this->quoteIdentifier($tableName) . " 
              SET value_new = 
                  CASE 
                      WHEN value ~ '^[0-9]+$' OR value ~ '^-?[0-9]+$' 
@@ -391,16 +390,16 @@ class Version01070520260104120000 extends SimpleMigrationStep
         );
 
         $this->connection->executeStatement(
-            "ALTER TABLE " . $this->quoteIdentifier($tableName) . " DROP COLUMN value"
+            'ALTER TABLE ' . $this->quoteIdentifier($tableName) . ' DROP COLUMN value'
         );
         $this->connection->executeStatement(
-            "ALTER TABLE " . $this->quoteIdentifier($tableName) . " RENAME COLUMN value_new TO value"
+            'ALTER TABLE ' . $this->quoteIdentifier($tableName) . ' RENAME COLUMN value_new TO value'
         );
         $this->connection->executeStatement(
-            "ALTER TABLE " . $this->quoteIdentifier($tableName) . " ALTER COLUMN value SET NOT NULL"
+            'ALTER TABLE ' . $this->quoteIdentifier($tableName) . ' ALTER COLUMN value SET NOT NULL'
         );
         $this->connection->executeStatement(
-            "ALTER TABLE " . $this->quoteIdentifier($tableName) . " ALTER COLUMN value SET DEFAULT '{\"value\":0}'::jsonb"
+            'ALTER TABLE ' . $this->quoteIdentifier($tableName) . " ALTER COLUMN value SET DEFAULT '{\"value\":0}'::jsonb"
         );
     }
 
@@ -409,7 +408,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
         $this->log('  MySQL conversion...');
 
         $this->connection->executeStatement(
-            "UPDATE " . $this->quoteIdentifier($tableName) . " SET value_new = 
+            'UPDATE ' . $this->quoteIdentifier($tableName) . " SET value_new = 
                 CASE 
                     WHEN `value` IS NULL THEN JSON_OBJECT('value', 0)
                     WHEN `value` REGEXP '^-?[0-9]+$' THEN JSON_OBJECT('value', CAST(`value` AS SIGNED))
@@ -418,13 +417,13 @@ class Version01070520260104120000 extends SimpleMigrationStep
         );
 
         $this->connection->executeStatement(
-            "ALTER TABLE " . $this->quoteIdentifier($tableName) . " DROP COLUMN `value`"
+            'ALTER TABLE ' . $this->quoteIdentifier($tableName) . ' DROP COLUMN `value`'
         );
         $this->connection->executeStatement(
-            "ALTER TABLE " . $this->quoteIdentifier($tableName) . " RENAME COLUMN value_new TO value"
+            'ALTER TABLE ' . $this->quoteIdentifier($tableName) . ' RENAME COLUMN value_new TO value'
         );
         $this->connection->executeStatement(
-            "ALTER TABLE " . $this->quoteIdentifier($tableName) . " MODIFY `value` JSON NOT NULL DEFAULT (JSON_OBJECT('value', 0))"
+            'ALTER TABLE ' . $this->quoteIdentifier($tableName) . " MODIFY `value` JSON NOT NULL DEFAULT (JSON_OBJECT('value', 0))"
         );
     }
 
@@ -438,11 +437,11 @@ class Version01070520260104120000 extends SimpleMigrationStep
             [$tempTable]
         )->fetchOne();
         if ($exists) {
-            $this->connection->executeStatement("DROP TABLE \"" . $tempTable . "\"");
+            $this->connection->executeStatement('DROP TABLE "' . $tempTable . '"');
         }
 
         $this->connection->executeStatement(
-            "CREATE TABLE \"" . $tempTable . "\" (
+            'CREATE TABLE "' . $tempTable . "\" (
                 id INTEGER PRIMARY KEY,
                 inquiry_id INTEGER NOT NULL DEFAULT 0,
                 option_id INTEGER NOT NULL DEFAULT 0,
@@ -457,18 +456,18 @@ class Version01070520260104120000 extends SimpleMigrationStep
         );
 
         $this->connection->executeStatement(
-            "INSERT INTO \"" . $tempTable . "\" 
+            'INSERT INTO "' . $tempTable . "\" 
              (id, inquiry_id, option_id, user_id, weight, created, updated, support_hash, support_engine_id, value)
              SELECT id, inquiry_id, option_id, user_id, weight, created, updated, support_hash, support_engine_id,
                     CASE 
                         WHEN value IS NULL THEN '{\"value\":0}'
                         ELSE '{\"value\":' || COALESCE(CAST(value AS INTEGER), 0) || '}'
                     END
-             FROM \"" . $tableName . "\""
+             FROM \"" . $tableName . '"'
         );
 
-        $this->connection->executeStatement("DROP TABLE \"" . $tableName . "\"");
-        $this->connection->executeStatement("ALTER TABLE \"" . $tempTable . "\" RENAME TO \"" . $tableName . "\"");
+        $this->connection->executeStatement('DROP TABLE "' . $tableName . '"');
+        $this->connection->executeStatement('ALTER TABLE "' . $tempTable . '" RENAME TO "' . $tableName . '"');
     }
 
     // ====================================================================
@@ -482,10 +481,10 @@ class Version01070520260104120000 extends SimpleMigrationStep
         try {
             $tableName = $this->getTableNameWithPrefix(self::S_SUPPORTS);
 
-            $sql = "SELECT id, inquiry_id, user_id, option_id, support_engine_id 
-                    FROM " . $this->quoteIdentifier($tableName) . " 
+            $sql = 'SELECT id, inquiry_id, user_id, option_id, support_engine_id 
+                    FROM ' . $this->quoteIdentifier($tableName) . " 
                     WHERE support_hash IS NULL OR support_hash = ''";
-            
+
             $result = $this->connection->executeQuery($sql);
             $records = [];
             while ($row = $result->fetch()) {
@@ -500,17 +499,18 @@ class Version01070520260104120000 extends SimpleMigrationStep
             $this->log('  Found ' . count($records) . ' records to update');
 
             foreach ($records as $record) {
-                $hash = hash('sha256', 
-                    $record['inquiry_id'] . '_' . 
-                    $record['user_id'] . '_' . 
-                    $record['option_id'] . '_' . 
+                $hash = hash(
+                    'sha256',
+                    $record['inquiry_id'] . '_' .
+                    $record['user_id'] . '_' .
+                    $record['option_id'] . '_' .
                     ($record['support_engine_id'] ?? '')
                 );
-                
+
                 $this->connection->executeStatement(
-                    "UPDATE " . $this->quoteIdentifier($tableName) . " 
+                    'UPDATE ' . $this->quoteIdentifier($tableName) . ' 
                      SET support_hash = ? 
-                     WHERE id = ?",
+                     WHERE id = ?',
                     [$hash, $record['id']]
                 );
             }
@@ -531,7 +531,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
         $this->log('Adding unique index on results table...');
         try {
             $tableName = $this->getTableNameWithPrefix(self::S_RESULTS);
-            
+
             $indexExists = false;
             if ($this->isPostgreSQL) {
                 $exists = $this->connection->executeQuery(
@@ -557,8 +557,8 @@ class Version01070520260104120000 extends SimpleMigrationStep
 
             if (!$indexExists) {
                 $this->connection->executeStatement(
-                    "CREATE UNIQUE INDEX result_target_uniq 
-                     ON " . $this->quoteIdentifier($tableName) . " (target_type, target_id, support_engine_id)"
+                    'CREATE UNIQUE INDEX result_target_uniq 
+                     ON ' . $this->quoteIdentifier($tableName) . ' (target_type, target_id, support_engine_id)'
                 );
             }
             $this->log('  ✅ result_target_uniq');
@@ -582,7 +582,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
             $optionsTable = $this->getTableNameWithPrefix(self::T_OPTIONS);
 
             $count = $this->connection->executeQuery(
-                "SELECT COUNT(*) FROM " . $this->quoteIdentifier($supportsTable)
+                'SELECT COUNT(*) FROM ' . $this->quoteIdentifier($supportsTable)
             )->fetchOne();
 
             if ((int)$count === 0) {
@@ -592,18 +592,18 @@ class Version01070520260104120000 extends SimpleMigrationStep
 
             $this->log("  Found {$count} supports");
 
-            $sql = "SELECT 
+            $sql = 'SELECT 
                         s.inquiry_id,
                         s.option_id,
                         i.support_feature as inquiry_feature,
                         o.support_feature as option_feature,
                         COUNT(*) as support_count
-                    FROM " . $this->quoteIdentifier($supportsTable) . " s
-                    LEFT JOIN " . $this->quoteIdentifier($inquiriesTable) . " i ON s.inquiry_id = i.id
-                    LEFT JOIN " . $this->quoteIdentifier($optionsTable) . " o ON s.option_id = o.id
+                    FROM ' . $this->quoteIdentifier($supportsTable) . ' s
+                    LEFT JOIN ' . $this->quoteIdentifier($inquiriesTable) . ' i ON s.inquiry_id = i.id
+                    LEFT JOIN ' . $this->quoteIdentifier($optionsTable) . ' o ON s.option_id = o.id
                     WHERE s.support_engine_id IS NULL
                     GROUP BY s.inquiry_id, s.option_id, i.support_feature, o.support_feature
-                    ORDER BY s.inquiry_id, s.option_id";
+                    ORDER BY s.inquiry_id, s.option_id';
 
             $result = $this->connection->executeQuery($sql);
             $targets = [];
@@ -611,13 +611,13 @@ class Version01070520260104120000 extends SimpleMigrationStep
                 $targets[] = $row;
             }
 
-            $this->log("  Processing " . count($targets) . " targets");
+            $this->log('  Processing ' . count($targets) . ' targets');
 
             $inserted = 0;
             foreach ($targets as $target) {
                 $inquiryId = (int)$target['inquiry_id'];
                 $optionId = (int)$target['option_id'];
-                
+
                 if ($optionId > 0 && !empty($target['option_feature'])) {
                     $feature = $target['option_feature'];
                 } elseif (!empty($target['inquiry_feature'])) {
@@ -635,8 +635,8 @@ class Version01070520260104120000 extends SimpleMigrationStep
                 }
 
                 $exists = $this->connection->executeQuery(
-                    "SELECT id FROM " . $this->quoteIdentifier($resultsTable) . " 
-                     WHERE target_type = ? AND target_id = ? AND support_engine_id IS NULL",
+                    'SELECT id FROM ' . $this->quoteIdentifier($resultsTable) . ' 
+                     WHERE target_type = ? AND target_id = ? AND support_engine_id IS NULL',
                     [$targetType, $targetId]
                 )->fetchOne();
 
@@ -645,7 +645,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
                 }
 
                 $resultData = $this->calculateResult($inquiryId, $optionId, $feature);
-                
+
                 if ($resultData !== null) {
                     $this->insertResult($targetType, $targetId, $resultData);
                     $inserted++;
@@ -664,12 +664,12 @@ class Version01070520260104120000 extends SimpleMigrationStep
     {
         try {
             $tableName = $this->getTableNameWithPrefix(self::S_SUPPORTS);
-            
-            $sql = "SELECT value, weight FROM " . $this->quoteIdentifier($tableName) . " 
-                    WHERE inquiry_id = ? AND option_id = ? AND support_engine_id IS NULL";
-            
+
+            $sql = 'SELECT value, weight FROM ' . $this->quoteIdentifier($tableName) . ' 
+                    WHERE inquiry_id = ? AND option_id = ? AND support_engine_id IS NULL';
+
             $supports = $this->connection->executeQuery($sql, [$inquiryId, $optionId]);
-            
+
             $rows = [];
             while ($row = $supports->fetch()) {
                 $rows[] = $row;
@@ -752,9 +752,9 @@ class Version01070520260104120000 extends SimpleMigrationStep
         $resultJson = json_encode($result, JSON_UNESCAPED_UNICODE);
         $tableName = $this->getTableNameWithPrefix(self::S_RESULTS);
 
-        $sql = "INSERT INTO " . $this->quoteIdentifier($tableName) . " 
+        $sql = 'INSERT INTO ' . $this->quoteIdentifier($tableName) . ' 
                 (support_engine_id, target_type, target_id, result, updated) 
-                VALUES (NULL, ?, ?, ?, ?)";
+                VALUES (NULL, ?, ?, ?, ?)';
 
         $this->connection->executeStatement($sql, [$targetType, $targetId, $resultJson, $now]);
     }
@@ -769,17 +769,17 @@ class Version01070520260104120000 extends SimpleMigrationStep
 
         try {
             $tableName = $this->getTableNameWithPrefix(self::S_RESULTS);
-            
+
             // Build platform-specific empty detection
             if ($this->isPostgreSQL) {
                 // Fixed: Cast result to text for safe comparison
-                $sql = "SELECT id, target_type, target_id FROM " . $this->quoteIdentifier($tableName) . " 
+                $sql = 'SELECT id, target_type, target_id FROM ' . $this->quoteIdentifier($tableName) . " 
                         WHERE result IS NULL 
                         OR result::text = 'null'
                         OR result::text = '{}'
                         OR result::text = '{\"type\":\"binary\",\"totals\":{\"yes\":0,\"no\":0},\"percentages\":{\"yes\":0,\"no\":0}}'";
             } elseif ($this->isMySQL) {
-                $sql = "SELECT id, target_type, target_id FROM " . $this->quoteIdentifier($tableName) . " 
+                $sql = 'SELECT id, target_type, target_id FROM ' . $this->quoteIdentifier($tableName) . " 
                         WHERE result IS NULL 
                         OR result = '{}' 
                         OR result = '' 
@@ -787,7 +787,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
                         OR JSON_LENGTH(result) = 0";
             } else {
                 // SQLite - treat as text
-                $sql = "SELECT id, target_type, target_id FROM " . $this->quoteIdentifier($tableName) . " 
+                $sql = 'SELECT id, target_type, target_id FROM ' . $this->quoteIdentifier($tableName) . " 
                         WHERE result IS NULL 
                         OR result = '{}' 
                         OR result = '' 
@@ -805,7 +805,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
                 return;
             }
 
-            $this->log("  Found " . count($emptyResults) . " empty results");
+            $this->log('  Found ' . count($emptyResults) . ' empty results');
 
             foreach ($emptyResults as $empty) {
                 $targetType = $empty['target_type'];
@@ -821,7 +821,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
                 $resultJson = json_encode($emptyResult, JSON_UNESCAPED_UNICODE);
 
                 $this->connection->executeStatement(
-                    "UPDATE " . $this->quoteIdentifier($tableName) . " SET result = ? WHERE id = ?",
+                    'UPDATE ' . $this->quoteIdentifier($tableName) . ' SET result = ? WHERE id = ?',
                     [$resultJson, $empty['id']]
                 );
             }
@@ -838,7 +838,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
         try {
             $tableName = $this->getTableNameWithPrefix(self::T_INQUIRIES);
             $result = $this->connection->executeQuery(
-                "SELECT support_feature FROM " . $this->quoteIdentifier($tableName) . " WHERE id = ?",
+                'SELECT support_feature FROM ' . $this->quoteIdentifier($tableName) . ' WHERE id = ?',
                 [$inquiryId]
             );
             return $result->fetchOne() ?: 'binary';
@@ -852,7 +852,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
         try {
             $tableName = $this->getTableNameWithPrefix(self::T_OPTIONS);
             $result = $this->connection->executeQuery(
-                "SELECT support_feature FROM " . $this->quoteIdentifier($tableName) . " WHERE id = ?",
+                'SELECT support_feature FROM ' . $this->quoteIdentifier($tableName) . ' WHERE id = ?',
                 [$optionId]
             );
             return $result->fetchOne() ?: 'binary';
@@ -890,15 +890,15 @@ class Version01070520260104120000 extends SimpleMigrationStep
         $enginesTable = $this->getTableNameWithPrefix(self::S_ENGINES);
 
         $indices = [
-            ['supports_inq_opt_idx', "CREATE INDEX supports_inq_opt_idx ON " . $this->quoteIdentifier($supportsTable) . " (inquiry_id, option_id)"],
-            ['supports_inq_user_idx', "CREATE INDEX supports_inq_user_idx ON " . $this->quoteIdentifier($supportsTable) . " (inquiry_id, user_id)"],
-            ['supports_opt_user_idx', "CREATE INDEX supports_opt_user_idx ON " . $this->quoteIdentifier($supportsTable) . " (option_id, user_id)"],
-            ['supports_engine_idx', "CREATE INDEX supports_engine_idx ON " . $this->quoteIdentifier($supportsTable) . " (support_engine_id)"],
-            ['supports_weight_idx', "CREATE INDEX supports_weight_idx ON " . $this->quoteIdentifier($supportsTable) . " (weight)"],
-            ['supports_created_idx', "CREATE INDEX supports_created_idx ON " . $this->quoteIdentifier($supportsTable) . " (created)"],
-            ['supports_inq_created_idx', "CREATE INDEX supports_inq_created_idx ON " . $this->quoteIdentifier($supportsTable) . " (inquiry_id, created)"],
-            ['engine_inquiry_status_idx', "CREATE INDEX engine_inquiry_status_idx ON " . $this->quoteIdentifier($enginesTable) . " (inquiry_id, status)"],
-            ['engine_target_type_idx', "CREATE INDEX engine_target_type_idx ON " . $this->quoteIdentifier($enginesTable) . " (target_type)"],
+            ['supports_inq_opt_idx', 'CREATE INDEX supports_inq_opt_idx ON ' . $this->quoteIdentifier($supportsTable) . ' (inquiry_id, option_id)'],
+            ['supports_inq_user_idx', 'CREATE INDEX supports_inq_user_idx ON ' . $this->quoteIdentifier($supportsTable) . ' (inquiry_id, user_id)'],
+            ['supports_opt_user_idx', 'CREATE INDEX supports_opt_user_idx ON ' . $this->quoteIdentifier($supportsTable) . ' (option_id, user_id)'],
+            ['supports_engine_idx', 'CREATE INDEX supports_engine_idx ON ' . $this->quoteIdentifier($supportsTable) . ' (support_engine_id)'],
+            ['supports_weight_idx', 'CREATE INDEX supports_weight_idx ON ' . $this->quoteIdentifier($supportsTable) . ' (weight)'],
+            ['supports_created_idx', 'CREATE INDEX supports_created_idx ON ' . $this->quoteIdentifier($supportsTable) . ' (created)'],
+            ['supports_inq_created_idx', 'CREATE INDEX supports_inq_created_idx ON ' . $this->quoteIdentifier($supportsTable) . ' (inquiry_id, created)'],
+            ['engine_inquiry_status_idx', 'CREATE INDEX engine_inquiry_status_idx ON ' . $this->quoteIdentifier($enginesTable) . ' (inquiry_id, status)'],
+            ['engine_target_type_idx', 'CREATE INDEX engine_target_type_idx ON ' . $this->quoteIdentifier($enginesTable) . ' (target_type)'],
         ];
 
         foreach ($indices as [$indexName, $sql]) {
@@ -906,14 +906,14 @@ class Version01070520260104120000 extends SimpleMigrationStep
                 $exists = false;
                 if ($this->isPostgreSQL) {
                     $exists = (bool)$this->connection->executeQuery(
-                        "SELECT 1 FROM pg_indexes WHERE indexname = ?",
+                        'SELECT 1 FROM pg_indexes WHERE indexname = ?',
                         [$indexName]
                     )->fetchOne();
                 } elseif ($this->isMySQL) {
                     $exists = (bool)$this->connection->executeQuery(
-                        "SELECT 1 FROM information_schema.statistics 
+                        'SELECT 1 FROM information_schema.statistics 
                          WHERE table_schema = DATABASE() 
-                         AND index_name = ?",
+                         AND index_name = ?',
                         [$indexName]
                     )->fetchOne();
                 } else {
@@ -945,15 +945,15 @@ class Version01070520260104120000 extends SimpleMigrationStep
             $fks = [
                 'fk_supports_engine' => [
                     'table' => $supportsTable,
-                    'constraint' => "ALTER TABLE " . $this->quoteIdentifier($supportsTable) . " 
+                    'constraint' => 'ALTER TABLE ' . $this->quoteIdentifier($supportsTable) . ' 
                      ADD CONSTRAINT fk_supports_engine 
-                     FOREIGN KEY (support_engine_id) REFERENCES " . $this->quoteIdentifier($enginesTable) . "(id) ON DELETE SET NULL"
+                     FOREIGN KEY (support_engine_id) REFERENCES ' . $this->quoteIdentifier($enginesTable) . '(id) ON DELETE SET NULL'
                 ],
                 'fk_results_engine' => [
                     'table' => $resultsTable,
-                    'constraint' => "ALTER TABLE " . $this->quoteIdentifier($resultsTable) . " 
+                    'constraint' => 'ALTER TABLE ' . $this->quoteIdentifier($resultsTable) . ' 
                      ADD CONSTRAINT fk_results_engine 
-                     FOREIGN KEY (support_engine_id) REFERENCES " . $this->quoteIdentifier($enginesTable) . "(id) ON DELETE SET NULL"
+                     FOREIGN KEY (support_engine_id) REFERENCES ' . $this->quoteIdentifier($enginesTable) . '(id) ON DELETE SET NULL'
                 ],
             ];
 
@@ -962,14 +962,14 @@ class Version01070520260104120000 extends SimpleMigrationStep
                     $exists = false;
                     if ($this->isPostgreSQL) {
                         $exists = (bool)$this->connection->executeQuery(
-                            "SELECT 1 FROM information_schema.table_constraints 
-                             WHERE constraint_name = ? AND table_name = ?",
+                            'SELECT 1 FROM information_schema.table_constraints 
+                             WHERE constraint_name = ? AND table_name = ?',
                             [$fkName, $fkData['table']]
                         )->fetchOne();
                     } elseif ($this->isMySQL) {
                         $exists = (bool)$this->connection->executeQuery(
-                            "SELECT 1 FROM information_schema.table_constraints 
-                             WHERE constraint_name = ? AND table_name = ?",
+                            'SELECT 1 FROM information_schema.table_constraints 
+                             WHERE constraint_name = ? AND table_name = ?',
                             [$fkName, $fkData['table']]
                         )->fetchOne();
                     }
@@ -1009,7 +1009,7 @@ class Version01070520260104120000 extends SimpleMigrationStep
     {
         try {
             $tableName = $this->getTableNameWithPrefix(self::S_SUPPORTS);
-            
+
             if ($this->isPostgreSQL) {
                 $type = $this->connection->executeQuery(
                     "SELECT data_type FROM information_schema.columns 
@@ -1034,32 +1034,32 @@ class Version01070520260104120000 extends SimpleMigrationStep
         }
     }
 
-/** @var array<string,string> */
-private array $resolvedTableNames = [];
+    /** @var array<string,string> */
+    private array $resolvedTableNames = [];
 
-private function getTableNameWithPrefix(string $table): string
-{
-    if (isset($this->resolvedTableNames[$table])) {
-        return $this->resolvedTableNames[$table];
-    }
+    private function getTableNameWithPrefix(string $table): string
+    {
+        if (isset($this->resolvedTableNames[$table])) {
+            return $this->resolvedTableNames[$table];
+        }
 
-    $prefix = $this->connection->getPrefix();   // e.g. "oc_"
-    $candidate = $prefix . $table;
+        $prefix = $this->connection->getPrefix();   // e.g. "oc_"
+        $candidate = $prefix . $table;
 
-    // $this->schema was set once in changeSchema(). Never rebuild it here.
-    if ($this->schema !== null && $this->schema->hasTable($candidate)) {
-        return $this->resolvedTableNames[$table] = $candidate;
-    }
+        // $this->schema was set once in changeSchema(). Never rebuild it here.
+        if ($this->schema !== null && $this->schema->hasTable($candidate)) {
+            return $this->resolvedTableNames[$table] = $candidate;
+        }
 
-    // Fallback for the unprefixed case (some Nextcloud versions resolve
-    // prefix internally and return unprefixed names)
-    if ($this->schema !== null && $this->schema->hasTable($table)) {
+        // Fallback for the unprefixed case (some Nextcloud versions resolve
+        // prefix internally and return unprefixed names)
+        if ($this->schema !== null && $this->schema->hasTable($table)) {
+            return $this->resolvedTableNames[$table] = $table;
+        }
+
+        // Last resort — keep the old behaviour but cache the result
         return $this->resolvedTableNames[$table] = $table;
     }
-
-    // Last resort — keep the old behaviour but cache the result
-    return $this->resolvedTableNames[$table] = $table;
-}
 
     private function quoteIdentifier(string $identifier): string
     {

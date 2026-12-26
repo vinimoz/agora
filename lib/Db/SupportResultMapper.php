@@ -9,19 +9,20 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
-use OCA\Agora\Db\SupportResultSqlRepository;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
+/**
+ * @template-extends QBMapper<SupportResult>
+ */
 class SupportResultMapper extends QBMapper
 {
-    
     public const TABLE = SupportResult::TABLE;
     public function __construct(
-    IDBConnection $db,
-    private SupportResultSqlRepository $sqlRepo)
-    {
+        IDBConnection $db,
+        private SupportResultSqlRepository $sqlRepo
+    ) {
         parent::__construct($db, 'agora_support_results', SupportResult::class);
     }
 
@@ -29,18 +30,18 @@ class SupportResultMapper extends QBMapper
  * Find a result by its ID
  * @return ?SupportResult
  */
-public function findResultById(int $id): ?SupportResult
-{
-    $qb = $this->db->getQueryBuilder();
-    $qb->select('*')
-        ->from($this->getTableName())
-        ->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
-    try {
-        return $this->findEntity($qb);
-    } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-        return null;
+    public function findResultById(int $id): ?SupportResult
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->select('*')
+            ->from($this->getTableName())
+            ->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+        try {
+            return $this->findEntity($qb);
+        } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+            return null;
+        }
     }
-}
 
     /**
      * Find single result by target and engine
@@ -93,27 +94,27 @@ public function findResultById(int $id): ?SupportResult
 
         return $this->findResultById($result->getId());
     }
-public function deleteByEngine(int $engineId): int
-{
-    $qb = $this->db->getQueryBuilder();
-    $qb->delete($this->getTableName())
-       ->where($qb->expr()->eq('support_engine_id', $qb->createNamedParameter($engineId, IQueryBuilder::PARAM_INT)));
-    return $qb->executeStatement();
-}
+    public function deleteByEngine(int $engineId): int
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->delete($this->getTableName())
+           ->where($qb->expr()->eq('support_engine_id', $qb->createNamedParameter($engineId, IQueryBuilder::PARAM_INT)));
+        return $qb->executeStatement();
+    }
 
     /**
  * Count results by engine ID
  */
-public function countByEngine(int $engineId): int
-{
-    $qb = $this->db->getQueryBuilder();
-    $qb->select($qb->func()->count('*', 'count'))
-       ->from($this->getTableName())
-       ->where($qb->expr()->eq('support_engine_id', $qb->createNamedParameter($engineId, IQueryBuilder::PARAM_INT)));
+    public function countByEngine(int $engineId): int
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->select($qb->func()->count('*', 'count'))
+           ->from($this->getTableName())
+           ->where($qb->expr()->eq('support_engine_id', $qb->createNamedParameter($engineId, IQueryBuilder::PARAM_INT)));
 
-    $result = $qb->executeQuery()->fetch();
-    return (int) ($result['count'] ?? 0);
-}
+        $result = $qb->executeQuery()->fetch();
+        return (int) ($result['count'] ?? 0);
+    }
 
     /**
      * Find results by target

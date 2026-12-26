@@ -40,9 +40,9 @@ abstract class DbManager
      * This method is used to set the schema for the database manager.
      * It can be used to overwrite the current schema.
      * It must be called before any other methods that require a schema.
-     * 
+     *
      * This accepts both ISchemaWrapper and Schema for compatibility.
-     * 
+     *
      * @param ISchemaWrapper|Schema $schema
      * @return void
      */
@@ -74,13 +74,13 @@ abstract class DbManager
     {
         // Schema must be set
         $this->needsSchema();
-        
+
         // If it's an ISchemaWrapper, use it directly
         if ($this->schema instanceof ISchemaWrapper) {
             $this->connection->migrateToSchema($this->schema);
             return;
         }
-        
+
         // If it's a Doctrine Schema, we need to convert it to ISchemaWrapper
         if ($this->schema instanceof Schema) {
             // Create a new schema wrapper from the connection
@@ -92,7 +92,7 @@ abstract class DbManager
             $this->connection->migrateToSchema($this->schema);
             return;
         }
-        
+
         throw new SchemaMissmatchException('Schema is not an instance of ISchemaWrapper or Schema (caller: ' . self::formatCaller() . ')');
     }
 
@@ -133,14 +133,14 @@ abstract class DbManager
     {
 
         if ($this->schema === null) {
-		// Auto-create schema if not set
-	           $this->createSchema(); 
+            // Auto-create schema if not set
+            $this->createSchema();
             return;
         }
 
-	 if ($this->schema instanceof ISchemaWrapper || $this->schema instanceof Schema) {
-        	return;
-    	}
+        if ($this->schema instanceof ISchemaWrapper || $this->schema instanceof Schema) {
+            return;
+        }
         throw new SchemaMissmatchException('Schema is not set or not an instance of ISchemaWrapper or Schema (caller: ' . self::formatCaller() . ')');
     }
 

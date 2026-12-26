@@ -113,7 +113,7 @@ class InquiryLinkService
             $inquiryLink->setSortOrder($linkData['sort_order'] ?? 0);
             $inquiryLink->setCreatedBy($linkData['created_by'] ?? 0);
 
-            $createdLinks[] = $this->create($inquiryLink);
+            $createdLinks[] = $this->create($inquiryId, $linkData['target_app'], $linkData['target_type'], $linkData['target_id'], $linkData['metadata'], $linkData['sort_order'], $linkData['created_by']);
         }
 
         return $createdLinks;

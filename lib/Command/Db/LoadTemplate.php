@@ -385,8 +385,8 @@ class LoadTemplate extends Command
      */
     private function displayImportSummary(array $summary): void
     {
-        $this->printInfo("📊 Import Summary");
-        $this->printInfo("────────────────────────────────────────────────────────");
+        $this->printInfo('📊 Import Summary');
+        $this->printInfo('────────────────────────────────────────────────────────');
         $this->printInfo("Template: {$summary['template_name']} v{$summary['template_version']}");
         $this->printInfo("Language: {$summary['language']}");
         $this->printNewLine();
@@ -404,15 +404,15 @@ class LoadTemplate extends Command
                 $this->printComment($prefix . $sectionData['items'][$i]);
             }
             if ($count > 3) {
-                $this->printComment("   └─ ... and " . ($count - 3) . " more");
+                $this->printComment('   └─ ... and ' . ($count - 3) . ' more');
             }
         }
 
         $this->printNewLine();
-        $this->printInfo("────────────────────────────────────────────────────────");
+        $this->printInfo('────────────────────────────────────────────────────────');
         $this->printInfo("Total items to import: {$totalItems}");
         $this->printNewLine();
-        $this->printComment("ℹ️  Note: Items that already exist will be skipped during import.");
+        $this->printComment('ℹ️  Note: Items that already exist will be skipped during import.');
     }
 
     /**
@@ -508,9 +508,9 @@ class LoadTemplate extends Command
     private function printSectionHeader(string $title): void
     {
         $this->printNewLine();
-        $this->printInfo("┌────────────────────────────────────────────────────────────────────┐");
-        $this->printInfo("│  " . str_pad($title, 66) . "│");
-        $this->printInfo("└────────────────────────────────────────────────────────────────────┘");
+        $this->printInfo('┌────────────────────────────────────────────────────────────────────┐');
+        $this->printInfo('│  ' . str_pad($title, 66) . '│');
+        $this->printInfo('└────────────────────────────────────────────────────────────────────┘');
         $this->printNewLine();
     }
 
@@ -530,39 +530,39 @@ class LoadTemplate extends Command
             return;
         }
 
-        $this->printInfo("📚 Available Templates: " . count($templates));
+        $this->printInfo('📚 Available Templates: ' . count($templates));
         $this->printNewLine();
 
         foreach ($templates as $template) {
-            $this->printInfo("┌─────────────────────────────────────────────────────────");
-            $this->printInfo("│ 📄 " . $template['name']);
-            $this->printInfo("├─────────────────────────────────────────────────────────");
+            $this->printInfo('┌─────────────────────────────────────────────────────────');
+            $this->printInfo('│ 📄 ' . $template['name']);
+            $this->printInfo('├─────────────────────────────────────────────────────────');
             $this->printInfo("│   Version:     {$template['version']}");
             $this->printInfo("│   Author:      {$template['author']}");
             $this->printInfo("│   Use Case:    {$template['use_case']}");
             $this->printInfo("│   File:        {$template['filename']}");
-            $this->printInfo("│");
+            $this->printInfo('│');
 
             // Description
             if (!empty($template['description'])) {
                 $description = wordwrap($template['description'], 60);
                 $lines = explode("\n", $description);
-                $this->printInfo("│   Description:");
+                $this->printInfo('│   Description:');
                 foreach ($lines as $line) {
-                    $this->printComment("│     " . $line);
+                    $this->printComment('│     ' . $line);
                 }
-                $this->printInfo("│");
+                $this->printInfo('│');
             }
 
             // Languages
             if (!empty($template['available_languages'])) {
                 $languages = implode(', ', $template['available_languages']);
                 $this->printInfo("│   🌐 Languages: {$languages}");
-                $this->printInfo("│");
+                $this->printInfo('│');
             }
 
             // Content summary
-            $this->printInfo("│   📊 Content Summary:");
+            $this->printInfo('│   📊 Content Summary:');
             if ($template['counts']['inquiry_families'] > 0) {
                 $this->printComment("│      • {$template['counts']['inquiry_families']} Inquiry Families");
             }
@@ -584,16 +584,16 @@ class LoadTemplate extends Command
             if ($template['counts']['locations'] > 0) {
                 $this->printComment("│      • {$template['counts']['locations']} Locations");
             }
-            $this->printInfo("│      ───────────────────────────");
+            $this->printInfo('│      ───────────────────────────');
             $this->printInfo("│      Total: {$template['total_items']} items");
 
-            $this->printInfo("└─────────────────────────────────────────────────────────");
+            $this->printInfo('└─────────────────────────────────────────────────────────');
             $this->printNewLine();
         }
 
         $this->printNewLine();
-        $this->printInfo("💡 To load a template, use:");
-        $this->printInfo("   occ agora:db:load-template <template-file> --language=<code>");
-        $this->printInfo("   occ agora:db:load-template --default --language=en");
+        $this->printInfo('💡 To load a template, use:');
+        $this->printInfo('   occ agora:db:load-template <template-file> --language=<code>');
+        $this->printInfo('   occ agora:db:load-template --default --language=en');
     }
 }

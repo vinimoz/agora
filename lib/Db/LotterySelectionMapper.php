@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
+use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\AppFramework\Db\QBMapper;
 
 /**
  * @template-extends QBMapper<LotterySelection>
@@ -28,7 +28,7 @@ class LotterySelectionMapper extends QBMapper
 
     /**
      * Find selections by run ID
-     * 
+     *
      * @return LotterySelection[]
      */
     public function findByRunId(int $runId): array
@@ -43,8 +43,23 @@ class LotterySelectionMapper extends QBMapper
     }
 
     /**
+ * Find selection by ID
+ *
+ * @throws \OCP\AppFramework\Db\DoesNotExistException
+ */
+    public function find(int $id): LotterySelection
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->select('*')
+            ->from($this->getTableName())
+            ->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+
+        return $this->findEntity($qb);
+    }
+
+    /**
      * Find selections by participation ID
-     * 
+     *
      * @return LotterySelection[]
      */
     public function findByParticipationId(int $participationId): array
@@ -60,7 +75,7 @@ class LotterySelectionMapper extends QBMapper
 
     /**
      * Find selections by user ID
-     * 
+     *
      * @return LotterySelection[]
      */
     public function findByUserId(string $userId): array
@@ -96,21 +111,21 @@ class LotterySelectionMapper extends QBMapper
     /**
  * Delete all selections for a given participation.
  */
-public function deleteByParticipationId(int $participationId): int
-{
-    $qb = $this->db->getQueryBuilder();
-    $qb->delete($this->getTableName())
-        ->where($qb->expr()->eq(
-            'participation_id',
-            $qb->createNamedParameter($participationId, IQueryBuilder::PARAM_INT)
-        ));
+    public function deleteByParticipationId(int $participationId): int
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->delete($this->getTableName())
+            ->where($qb->expr()->eq(
+                'participation_id',
+                $qb->createNamedParameter($participationId, IQueryBuilder::PARAM_INT)
+            ));
 
-    return $qb->executeStatement();
-}
+        return $qb->executeStatement();
+    }
 
     /**
      * Find pending selections that are about to expire
-     * 
+     *
      * @return LotterySelection[]
      */
     public function findExpiring(int $threshold): array

@@ -166,26 +166,24 @@ class ShareController extends BaseController
     #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/publicinquiryemail/{value}')]
     public function setPublicInquiryEmail(string $token, string $value): JSONResponse
     {
-	    return $this->response(fn () => ['share' => $this->shareService->setPublicInquiryEmail($token, $value)]);
+        return $this->response(fn () => ['share' => $this->shareService->setPublicInquiryEmail($token, $value)]);
     }
 
-
-/**
- * Change participation level of a share
- *
- * @param string $token Share token
- * @param int $participationLevel 0=none, 1=vote, 2=comment, 3=both
- */
-#[NoAdminRequired]
-#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
-#[FrontpageRoute(verb: 'PUT', url: '/share/{token}/participation')]
-public function setParticipation(string $token, int $participationLevel): JSONResponse
-{
-    return $this->response(
-        fn () => ['share' => $this->shareService->setParticipationLevel($token, $participationLevel)]
-    );
-}
-
+    /**
+     * Change participation level of a share
+     *
+     * @param string $token Share token
+     * @param int $participationLevel 0=none, 1=vote, 2=comment, 3=both
+     */
+    #[NoAdminRequired]
+    #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
+    #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/participation')]
+    public function setParticipation(string $token, int $participationLevel): JSONResponse
+    {
+        return $this->response(
+            fn () => ['share' => $this->shareService->setParticipationLevel($token, $participationLevel)]
+        );
+    }
 
     /**
      * Change Label of a public share
@@ -198,11 +196,11 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/setlabel')]
     public function setLabel(string $token, string $label = ''): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'share' => $this->shareService->setLabel($label, $token)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'share' => $this->shareService->setLabel($label, $token)
+            ]
+        );
     }
 
     /**
@@ -215,10 +213,10 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/user')]
     public function adminToUser(string $token): JSONResponse
     {
-	    return $this->response(
-		    fn () => ['share' => $this->shareService->setType($token, Share::TYPE_USER)],
-		    Http::STATUS_CREATED,
-	    );
+        return $this->response(
+            fn () => ['share' => $this->shareService->setType($token, Share::TYPE_USER)],
+            Http::STATUS_CREATED,
+        );
     }
 
     /**
@@ -231,10 +229,10 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/admin')]
     public function userToAdmin(string $token): JSONResponse
     {
-	    return $this->response(
-		    fn () => ['share' => $this->shareService->setType($token, Share::TYPE_ADMIN)],
-		    Http::STATUS_CREATED,
-	    );
+        return $this->response(
+            fn () => ['share' => $this->shareService->setType($token, Share::TYPE_ADMIN)],
+            Http::STATUS_CREATED,
+        );
     }
 
     /**
@@ -247,7 +245,7 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'DELETE', url: '/share/{token}')]
     public function delete(string $token): JSONResponse
     {
-	    return $this->response(fn () => ['share' => $this->shareService->deleteByToken($token)]);
+        return $this->response(fn () => ['share' => $this->shareService->deleteByToken($token)]);
     }
 
     /**
@@ -260,7 +258,7 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/restore')]
     public function restore(string $token): JSONResponse
     {
-	    return $this->response(fn () => ['share' => $this->shareService->deleteByToken($token, restore: true)]);
+        return $this->response(fn () => ['share' => $this->shareService->deleteByToken($token, restore: true)]);
     }
 
     /**
@@ -273,7 +271,7 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/lock')]
     public function lock(string $token): JSONResponse
     {
-	    return $this->response(fn () => ['share' => $this->shareService->lockByToken($token)]);
+        return $this->response(fn () => ['share' => $this->shareService->lockByToken($token)]);
     }
 
     /**
@@ -286,7 +284,7 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/unlock')]
     public function unlock(string $token): JSONResponse
     {
-	    return $this->response(fn () => ['share' => $this->shareService->lockByToken($token, unlock: true)]);
+        return $this->response(fn () => ['share' => $this->shareService->lockByToken($token, unlock: true)]);
     }
 
     /**
@@ -300,13 +298,13 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'POST', url: '/share/{token}/invite')]
     public function sendInvitation(string $token): JSONResponse
     {
-	    $share = $this->shareService->get($token);
-	    return $this->response(
-		    fn () => [
-			    'share' => $share,
-			    'sentResult' => $this->shareService->sendInvitation($share, new SentResult()),
-		    ]
-	    );
+        $share = $this->shareService->get($token);
+        return $this->response(
+            fn () => [
+                'share' => $share,
+                'sentResult' => $this->shareService->sendInvitation($share, new SentResult()),
+            ]
+        );
     }
 
     /**
@@ -320,12 +318,12 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'PUT', url: '/inquiry/{inquiryId}/inviteAll')]
     public function sendAllInvitations(int $inquiryId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'inquiry' => $inquiryId,
-			    'sentResult' => $this->shareService->sendAllInvitations($inquiryId),
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'inquiry' => $inquiryId,
+                'sentResult' => $this->shareService->sendAllInvitations($inquiryId),
+            ]
+        );
     }
 
     /**
@@ -338,11 +336,11 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'GET', url: '/share/{token}/resolve')]
     public function resolveGroup(string $token): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'shares' => $this->shareService->resolveGroupByToken($token)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'shares' => $this->shareService->resolveGroupByToken($token)
+            ]
+        );
     }
 
     /**
@@ -357,13 +355,13 @@ public function setParticipation(string $token, int $participationLevel): JSONRe
     #[FrontpageRoute(verb: 'PUT', url: '/share/{token}/email')]
     public function setEmailAddress(string $token, string $emailAddress = ''): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'share' => $this->shareService->setEmailAddress(
-				    $this->shareService->get($token),
-				    $emailAddress
-			    )
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'share' => $this->shareService->setEmailAddress(
+                    $this->shareService->get($token),
+                    $emailAddress
+                )
+            ]
+        );
     }
 }

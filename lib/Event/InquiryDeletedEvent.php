@@ -19,7 +19,6 @@ class InquiryDeletedEvent extends InquiryEvent
         $this->eventId = self::DELETE;
     }
 
-
     public function getNotification(): array
     {
         if ($this->getActor() === $this->getInquiryOwner()) {

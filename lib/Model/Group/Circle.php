@@ -9,14 +9,14 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Model\Group;
 
-use OCA\Circles\Api\v1\Circles;
-use OCA\Circles\Model\Circle as CirclesCircle;
 use OCA\Agora\Exceptions\CirclesNotEnabledException;
 use OCA\Agora\Helper\Container;
 use OCA\Agora\Model\User\Contact;
 use OCA\Agora\Model\User\Email;
 use OCA\Agora\Model\User\User;
 use OCA\Agora\Model\UserBase;
+use OCA\Circles\Api\v1\Circles;
+use OCA\Circles\Model\Circle as CirclesCircle;
 
 /**
  * @psalm-suppress UnusedClass

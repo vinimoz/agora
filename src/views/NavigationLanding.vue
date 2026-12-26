@@ -182,6 +182,12 @@ const primaryNav = computed<NavItem[]>(() => [
         to: { name: 'list', params: { type: 'reject' } },
         visible: () => sessionStore.appPermissions.inquiryCreation,
       },
+  {
+    key: 'archives',
+    label: t('agora', 'Archives'),
+    icon: InquiryGeneralIcons.Archive,
+    to: { name: 'list', params: { type: 'archived' } },
+  },
     ],
   },
 
@@ -280,12 +286,6 @@ const primaryNav = computed<NavItem[]>(() => [
   },
 
   /* Archives — archived / expired inquiries, no groups. */
-  {
-    key: 'archives',
-    label: t('agora', 'Archives'),
-    icon: InquiryGeneralIcons.Archive,
-    to: { name: 'list', params: { type: 'archived' } },
-  },
 ])
 
 const visiblePrimaryNav = computed(() =>

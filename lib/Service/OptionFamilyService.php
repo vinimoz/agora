@@ -97,7 +97,6 @@ class OptionFamilyService
             throw new \InvalidArgumentException('Family type already exists');
         }
 
-
         $optionFamily = new OptionFamily();
         $optionFamily->setFamilyType($familyType);
         $optionFamily->setLabel($label);

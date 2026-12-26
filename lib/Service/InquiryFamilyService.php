@@ -77,7 +77,6 @@ class InquiryFamilyService
             throw new \InvalidArgumentException('Family type already exists');
         }
 
-
         $inquiryFamily = new InquiryFamily();
         $inquiryFamily->setFamilyType($familyType);
         $inquiryFamily->setLabel($label);

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -6,11 +7,13 @@
 
 namespace OCA\Agora\Service\Ai;
 
-class Classifier {
+class Classifier
+{
     private $promptRepository;
     private $aiClient;
 
-    public function __construct(PromptRepository $promptRepository, $aiClient) {
+    public function __construct(PromptRepository $promptRepository, $aiClient)
+    {
         $this->promptRepository = $promptRepository;
         $this->aiClient = $aiClient;
     }
@@ -18,7 +21,8 @@ class Classifier {
     /**
      * Classify discussion sentiment
      */
-    public function classifySentiment(string $text): array {
+    public function classifySentiment(string $text): array
+    {
         $prompt = $this->promptRepository->getPrompt('sentiment', [
             'text' => $text
         ]);
@@ -30,7 +34,8 @@ class Classifier {
     /**
      * Classify topic/category
      */
-    public function classifyTopic(string $text, array $categories): string {
+    public function classifyTopic(string $text, array $categories): string
+    {
         $prompt = $this->promptRepository->getPrompt('topic_classification', [
             'text' => $text,
             'categories' => json_encode($categories)
@@ -42,7 +47,8 @@ class Classifier {
     /**
      * Detect urgency level
      */
-    public function classifyUrgency(string $text): string {
+    public function classifyUrgency(string $text): string
+    {
         $prompt = $this->promptRepository->getPrompt('urgency', [
             'text' => $text
         ]);
@@ -53,7 +59,8 @@ class Classifier {
     /**
      * Detect if content contains actionable items
      */
-    public function detectActionItems(string $text): array {
+    public function detectActionItems(string $text): array
+    {
         $prompt = $this->promptRepository->getPrompt('action_items', [
             'text' => $text
         ]);
@@ -62,7 +69,8 @@ class Classifier {
         return $this->parseActionItems($response);
     }
 
-    private function parseSentiment(string $response): array {
+    private function parseSentiment(string $response): array
+    {
         // Expected JSON: {"sentiment": "positive|neutral|negative", "score": 0.8, "confidence": 0.9}
         return json_decode($response, true) ?? [
             'sentiment' => 'neutral',
@@ -71,7 +79,8 @@ class Classifier {
         ];
     }
 
-    private function parseActionItems(string $response): array {
+    private function parseActionItems(string $response): array
+    {
         $items = [];
         $lines = explode("\n", $response);
         foreach ($lines as $line) {

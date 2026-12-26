@@ -11,47 +11,46 @@ namespace OCA\Agora\AppInfo;
 
 use OCA\Agora\AppConstants;
 use OCA\Agora\Dashboard\AgoraWidget;
-use OCA\Agora\Db\CommentMapper;
-use OCA\Agora\Db\SupportMapper;
-use OCA\Agora\Db\SupporResultMapper;
-use OCA\Agora\Db\SupportSqlRepository;
-use OCA\Agora\Db\SupportResultSqlRepository;
 use OCA\Agora\Db\AttachmentMapper;
+use OCA\Agora\Db\CommentMapper;
 use OCA\Agora\Db\GroupRelationMapper;
-use OCA\Agora\Db\UserRelationMapper;
+use OCA\Agora\Db\InquiryLinkMapper;
+use OCA\Agora\Db\InquiryMapper;
 use OCA\Agora\Db\LogMapper;
 use OCA\Agora\Db\LotteryRunMapper;
 use OCA\Agora\Db\LotterySelectionMapper;
 use OCA\Agora\Db\OptionMapper;
 use OCA\Agora\Db\ParticipationMapper;
-use OCA\Agora\Db\InquiryMapper;
-use OCA\Agora\Db\InquiryLinkMapper;
 use OCA\Agora\Db\SubscriptionMapper;
+use OCA\Agora\Db\SupportMapper;
+use OCA\Agora\Db\SupportResultMapper;
+use OCA\Agora\Db\SupportResultSqlRepository;
+use OCA\Agora\Db\SupportSqlRepository;
+use OCA\Agora\Db\TrendingScoreMapper;
 use OCA\Agora\Db\UserMapper;
-use OCA\Agora\Event\CommentAddEvent;
-use OCA\Agora\Event\CommentDeleteEvent;
-use OCA\Agora\Event\CommentEvent;
-use OCA\Agora\Event\SupportAddEvent;
-use OCA\Agora\Event\SupportDeleteEvent;
-use OCA\Agora\Event\SupportEvent;
+use OCA\Agora\Db\UserRelationMapper;
 use OCA\Agora\Event\AttachmentAddEvent;
 use OCA\Agora\Event\AttachmentDeleteEvent;
 use OCA\Agora\Event\AttachmentEvent;
+use OCA\Agora\Event\CommentAddEvent;
+use OCA\Agora\Event\CommentDeleteEvent;
+use OCA\Agora\Event\CommentEvent;
+use OCA\Agora\Event\InquiryCloseEvent;
+use OCA\Agora\Event\InquiryCreatedEvent;
+use OCA\Agora\Event\InquiryEvent;
+use OCA\Agora\Event\InquiryExpiredEvent;
 use OCA\Agora\Event\InquiryLinkAddEvent;
 use OCA\Agora\Event\InquiryLinkDeleteEvent;
 use OCA\Agora\Event\InquiryLinkEvent;
-use OCA\Agora\Event\OptionConfirmedEvent;
-use OCA\Agora\Event\OptionCreatedEvent;
-use OCA\Agora\Event\OptionDeletedEvent;
-use OCA\Agora\Event\OptionEvent;
-use OCA\Agora\Event\InquiryCloseEvent;
-use OCA\Agora\Event\InquiryEvent;
-use OCA\Agora\Event\InquiryExpiredEvent;
 use OCA\Agora\Event\InquiryOptionReorderedEvent;
 use OCA\Agora\Event\InquiryOwnerChangeEvent;
 use OCA\Agora\Event\InquiryReopenEvent;
 use OCA\Agora\Event\InquiryRestoredEvent;
 use OCA\Agora\Event\InquiryUpdatedEvent;
+use OCA\Agora\Event\OptionConfirmedEvent;
+use OCA\Agora\Event\OptionCreatedEvent;
+use OCA\Agora\Event\OptionDeletedEvent;
+use OCA\Agora\Event\OptionEvent;
 use OCA\Agora\Event\ShareChangedDisplayNameEvent;
 use OCA\Agora\Event\ShareChangedEmailEvent;
 use OCA\Agora\Event\ShareChangedLabelEvent;
@@ -62,64 +61,58 @@ use OCA\Agora\Event\ShareEvent;
 use OCA\Agora\Event\ShareLockedEvent;
 use OCA\Agora\Event\ShareRegistrationEvent;
 use OCA\Agora\Event\ShareTypeChangedEvent;
-use OCA\Agora\Listener\CommentListener;
-use OCA\Agora\Listener\SupportListener;
-use OCA\Agora\Listener\AttachmentListener;
-use OCA\Agora\Listener\GroupDeletedListener;
-use OCA\Agora\Listener\InquiryLinkListener;
-use OCA\Agora\Listener\OptionListener;
-use OCA\Agora\Listener\InquiryListener;
+use OCA\Agora\Event\SupportAddEvent;
+use OCA\Agora\Event\SupportDeleteEvent;
+use OCA\Agora\Event\SupportEvent;
 use OCA\Agora\Listener\AgoraReferenceListener;
+use OCA\Agora\Listener\AttachmentListener;
+use OCA\Agora\Listener\CommentListener;
+use OCA\Agora\Listener\InquiryLinkListener;
+use OCA\Agora\Listener\InquiryListener;
+use OCA\Agora\Listener\OptionListener;
 use OCA\Agora\Listener\ShareListener;
+use OCA\Agora\Listener\SupportListener;
 use OCA\Agora\Listener\TrendingScoreListener;
-use OCA\Agora\Listener\UserDeletedListener;
 use OCA\Agora\Middleware\RequestAttributesMiddleware;
 use OCA\Agora\Model\Settings\AppSettings;
 use OCA\Agora\Model\Settings\SystemSettings;
 use OCA\Agora\Notification\Notifier;
 use OCA\Agora\Provider\ReferenceProvider;
 use OCA\Agora\Provider\SearchProvider;
-use OCA\Agora\UserSession;
-use OCA\Agora\Service\CategoryService;
-use OCA\Agora\Service\LocationService;
-use OCA\Agora\Service\ParticipationService;
-use OCA\Agora\Service\InquiryStatusService;
-use OCA\Agora\Service\InquiryTypeService;
-use OCA\Agora\Service\InquiryGroupTypeService;
-use OCA\Agora\Service\InquiryOptionTypeService;
-use OCA\Agora\Service\InquiryFamilyService;
-use OCA\Agora\Service\OptionFamilyService;
-use OCA\Agora\Service\InquiryLinkService;
-use OCA\Agora\Service\HomeConfigService;
-use OCA\Agora\Db\TrendingScore;
-use OCA\Agora\Db\TrendingScoreMapper;
-
-// ============ AI SERVICES ============
-use OCP\TaskProcessing\IManager;
-use OCA\Agora\Service\AIService;
 use OCA\Agora\Service\Ai\AgoraService;
-use OCA\Agora\Service\Ai\PromptRepository;
+use OCA\Agora\Service\Ai\Classifier;
+use OCA\Agora\Service\Ai\DebateAssistant;
 use OCA\Agora\Service\Ai\Document\DocumentParser;
 use OCA\Agora\Service\Ai\Document\StructureAnalyzer;
+use OCA\Agora\Service\Ai\DuplicateDetector;
 use OCA\Agora\Service\Ai\GeneralAssistant;
 use OCA\Agora\Service\Ai\OptionGenerator;
+use OCA\Agora\Service\Ai\PromptRepository;
 use OCA\Agora\Service\Ai\Summarizer;
-use OCA\Agora\Service\Ai\Classifier;
-use OCA\Agora\Service\Ai\DuplicateDetector;
-use OCA\Agora\Service\Ai\DebateAssistant;
+
+// ============ AI SERVICES ============
 use OCA\Agora\Service\Ai\Translator;
+use OCA\Agora\Service\AIService;
+use OCA\Agora\Service\CategoryService;
+use OCA\Agora\Service\HomeConfigService;
+use OCA\Agora\Service\InquiryFamilyService;
+use OCA\Agora\Service\InquiryGroupTypeService;
+use OCA\Agora\Service\InquiryOptionTypeService;
+use OCA\Agora\Service\InquiryStatusService;
+use OCA\Agora\Service\InquiryTypeService;
+use OCA\Agora\Service\LocationService;
+use OCA\Agora\Service\OptionFamilyService;
+use OCA\Agora\UserSession;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Collaboration\Reference\RenderReferenceEvent;
-use OCP\Group\Events\GroupDeletedEvent;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use OCP\IGroupManager;
 use OCP\IUserManager;
-use OCP\IGroupManager; 
-use OCP\User\Events\UserDeletedEvent;
-use OCP\Http\Client\IClientService;
+use OCP\TaskProcessing\IManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -148,8 +141,8 @@ class Application extends App implements IBootstrap
         include_once __DIR__ . '/../../vendor/autoload.php';
         $this->registerServices($context);
 
-        $context->registerEventListener( InquiryUpdatedEvent::class , TrendingScoreListener::class );
-        $context->registerEventListener( InquiryCreatedEvent::class , TrendingScoreListener::class );
+        $context->registerEventListener(InquiryUpdatedEvent::class, TrendingScoreListener::class);
+        $context->registerEventListener(InquiryCreatedEvent::class, TrendingScoreListener::class);
 
         $context->registerEventListener(RenderReferenceEvent::class, AgoraReferenceListener::class);
         $context->registerMiddleWare(RequestAttributesMiddleware::class);
@@ -244,7 +237,6 @@ class Application extends App implements IBootstrap
                 return new InquiryMapper(
                     $c->get(IDBConnection::class),
                     $c->get(UserSession::class),
-                    $c->get(IGroupManager::class),
                     $c->get(GroupRelationMapper::class),
                     $c->get(UserRelationMapper::class),
                     $c->get(ParticipationMapper::class),
@@ -260,7 +252,6 @@ class Application extends App implements IBootstrap
                     $c->get(IDBConnection::class),
                     $c->get(GroupRelationMapper::class),
                     $c->get(UserRelationMapper::class),
-                    $c->get(IGroupManager::class),
                     $c->get(LotteryRunMapper::class),
                     $c->get(LotterySelectionMapper::class),
                 );
@@ -282,7 +273,6 @@ class Application extends App implements IBootstrap
             function (ContainerInterface $c): AttachmentMapper {
                 return new AttachmentMapper(
                     $c->get(IDBConnection::class),
-                    $c->get(UserSession::class),
                 );
             }
         );
@@ -292,17 +282,16 @@ class Application extends App implements IBootstrap
             function (ContainerInterface $c): InquiryLinkMapper {
                 return new InquiryLinkMapper(
                     $c->get(IDBConnection::class),
-                    $c->get(UserSession::class),
                 );
             }
         );
 
         $context->registerService(
             SupportResultMapper::class,
-            function (ContainerInterface $c): SupportMapper {
+            function (ContainerInterface $c): SupportResultMapper {
                 return new SupportResultMapper(
                     $c->get(IDBConnection::class),
-                    $c->get(SupportSqlRepository::class),
+                    $c->get(SupportResultSqlRepository::class),
                 );
             }
         );
@@ -312,7 +301,6 @@ class Application extends App implements IBootstrap
             function (ContainerInterface $c): SupportMapper {
                 return new SupportMapper(
                     $c->get(IDBConnection::class),
-                    $c->get(UserSession::class),
                     $c->get(SupportSqlRepository::class),
                 );
             }
@@ -329,7 +317,6 @@ class Application extends App implements IBootstrap
                     $c->get(GroupRelationMapper::class),
                     $c->get(UserRelationMapper::class),
                     $c->get(LoggerInterface::class),
-                    $c->get(InquiryMapper::class),
                 );
             }
         );
@@ -353,7 +340,7 @@ class Application extends App implements IBootstrap
         );
 
         // ============ AI SERVICES ============
-        
+
         // Register AIService (Nextcloud AI integration)
         $context->registerService(
             AIService::class,
@@ -381,11 +368,11 @@ class Application extends App implements IBootstrap
             }
         );
 
-	$context->registerService(TrendingScoreMapper::class, function ($c) {
-        return new TrendingScoreMapper(
-            $c->get(IDBConnection::class)
-        );
-    	});
+        $context->registerService(TrendingScoreMapper::class, function ($c) {
+            return new TrendingScoreMapper(
+                $c->get(IDBConnection::class)
+            );
+        });
 
         // Register AgoraService (main AI service)
         $context->registerService(
@@ -434,6 +421,7 @@ class Application extends App implements IBootstrap
             function (ContainerInterface $c): DuplicateDetector {
                 return new DuplicateDetector(
                     $c->get(PromptRepository::class),
+                    $c->get(AIService::class),
                 );
             }
         );
@@ -443,6 +431,7 @@ class Application extends App implements IBootstrap
             function (ContainerInterface $c): DebateAssistant {
                 return new DebateAssistant(
                     $c->get(PromptRepository::class),
+                    $c->get(AIService::class),
                 );
             }
         );
@@ -452,6 +441,7 @@ class Application extends App implements IBootstrap
             function (ContainerInterface $c): Translator {
                 return new Translator(
                     $c->get(PromptRepository::class),
+                    $c->get(AIService::class),
                 );
             }
         );

@@ -6,11 +6,10 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Db;
 
-use OCP\AppFramework\Db\Entity;
 use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
 
 /**
  * @method int getId()
@@ -30,7 +29,7 @@ class SupportResult extends Entity implements JsonSerializable
 {
     public const TABLE = 'agora_support_results';
 
-    protected ?int $supportEngineId = null; 
+    protected ?int $supportEngineId = null;
     protected string $targetType = '';
     protected int $targetId = 0;
     protected array $result = [];

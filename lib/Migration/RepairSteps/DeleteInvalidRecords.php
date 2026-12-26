@@ -6,7 +6,6 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Migration\RepairSteps;
 
 use OCA\Agora\Db\TableManager;
@@ -34,7 +33,7 @@ class DeleteInvalidRecords implements IRepairStep
     public function run(IOutput $output): void
     {
         $this->tableManager->setConnection($this->connection);
-        
+
         // Data cleanup - perfectly appropriate for a repair step
         $messages = $this->tableManager->removeOrphaned();
         foreach ($messages as $message) {

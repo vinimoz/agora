@@ -55,7 +55,7 @@ class InquiryFamily extends Entity implements JsonSerializable
     protected ?array $rules = null;
     protected ?array $features = null;
     protected ?array $actions = null;
-    protected $statuses; 
+    protected $statuses;
 
     public function __construct()
     {
@@ -69,10 +69,9 @@ class InquiryFamily extends Entity implements JsonSerializable
         $this->addType('ui', 'json');
         $this->addType('rules', 'json');
         $this->addType('features', 'json');
-	$this->addType('actions', 'json');
-	  $this->addType('statuses', 'json');
+        $this->addType('actions', 'json');
+        $this->addType('statuses', 'json');
     }
-
 
     /**
      * @return array

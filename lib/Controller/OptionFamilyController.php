@@ -23,7 +23,7 @@ class OptionFamilyController extends BaseController
     public function __construct(
         string $appName,
         IRequest $request,
-        private OptionTypeFamilyService $optionTypeFamilyService,
+        private OptionFamilyService $optionTypeFamilyService,
     ) {
         parent::__construct($appName, $request);
     }
@@ -70,38 +70,6 @@ class OptionFamilyController extends BaseController
         return $this->response(
             fn () => [
                 'family' => $this->optionTypeFamilyService->find($id)
-            ]
-        );
-    }
-
-    /**
-     * Get inquiry type family by type
-     *
-     * @param string $optionType Inquiry type
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'GET', url: '/option-family/type/{optionType}')]
-    public function getByType(string $optionType): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-                'family' => $this->optionTypeFamilyService->findByInquiryType($optionType)
-            ]
-        );
-    }
-
-    /**
-     * Check if inquiry type exists
-     *
-     * @param string $optionType Inquiry type to check
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'GET', url: '/option-family/check/{optionType}')]
-    public function checkExists(string $optionType): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-                'exists' => $this->optionTypeFamilyService->optionTypeExists($inquiryType)
             ]
         );
     }
@@ -167,22 +135,6 @@ class OptionFamilyController extends BaseController
                     $icon,
                     $sortOrder
                 )
-            ]
-        );
-    }
-
-    /**
-     * Update sort orders for multiple families
-     *
-     * @param array $sortOrders Array of [id => sortOrder] pairs
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'PUT', url: '/option-families/sort-orders')]
-    public function updateSortOrders(array $sortOrders): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-                'success' => $this->optionTypeFamilyService->updateSortOrders($sortOrders)
             ]
         );
     }

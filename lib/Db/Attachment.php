@@ -9,8 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
-use OCA\Agora\Model\UserBase;
-use OCP\AppFramework\Db\Entity;
 use JsonSerializable;
 
 /**
@@ -21,6 +19,10 @@ use JsonSerializable;
  * @method         void setName(string $value)
  * @method         string getMimeType()
  * @method         void setMimeType(string $value)
+ * @method         int getSize()
+ * @method         void setSize(int $value)
+ * @method         int getDeleted()
+ * @method         void setDeleted(int $value)
  * @method         int getGroupId()
  * @method         void setGroupId(int $value)
  * @method         int getInquiryId()
@@ -33,7 +35,7 @@ use JsonSerializable;
  * @method         void setCreated(int $value)
  */
 
-class Attachment extends Entity implements JsonSerializable
+class Attachment extends EntityWithUser implements JsonSerializable
 {
     public const TABLE = 'agora_attachments';
 
@@ -46,6 +48,7 @@ class Attachment extends Entity implements JsonSerializable
     protected int $size = 0;
     protected int $created = 0;
 
+    protected int $deleted = 0;
 
     public function __construct()
     {

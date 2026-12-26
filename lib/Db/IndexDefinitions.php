@@ -9,31 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
-use OCA\Agora\Db\Comment;
-use OCA\Agora\Db\Log;
-use OCA\Agora\Db\Option;
-use OCA\Agora\Db\Inquiry;
-use OCA\Agora\Db\Quorum;
-use OCA\Agora\Db\InquiryGroup;
-use OCA\Agora\Db\Preferences;
-use OCA\Agora\Db\Share;
-use OCA\Agora\Db\Subscription;
-use OCA\Agora\Db\Support;
-use OCA\Agora\Db\InquiryStatus;
-use OCA\Agora\Db\InquiryType;
-use OCA\Agora\Db\InquiryGroupType;
-use OCA\Agora\Db\InquiryOptionType;
-use OCA\Agora\Db\InquiryMisc;
-use OCA\Agora\Db\InquiryGroupMisc;
-use OCA\Agora\Db\OptionMisc;
-use OCA\Agora\Db\InquiryFamily;
-use OCA\Agora\Db\OptionFamily;
-use OCA\Agora\Db\InquiryLink;
-use OCA\Agora\Db\Location;
-use OCA\Agora\Db\Category;
-use OCA\Agora\Db\Attachment;
-use OCA\Agora\Db\Watch;
-
 /**
  * Database index definitions for Agora
  * These definitions contain all index structures used by the application
@@ -84,7 +59,7 @@ abstract class IndexDefinitions
      * table => ['name' => 'indexName', 'unique' => false, 'columns' => ['column1', 'column2']]
      */
     public const COMMON_INDICES = [
-	// ── Re-added (were in OPTIONAL_INDICES pre-1.7.10, dropped as obsolete) ──
+    // ── Re-added (were in OPTIONAL_INDICES pre-1.7.10, dropped as obsolete) ──
 'inq_del_status_crtd' => [
     'table'   => Inquiry::TABLE,
     'name'    => 'inq_del_status_crtd',
@@ -290,36 +265,36 @@ abstract class IndexDefinitions
  * Kept in a separate constant so earlier migrations (010710 / 010716)
  * never attempt to create them before the underlying tables/columns exist.
  */
-public const V18_INDICES = [
-    Inquiry::TABLE => [
-        'inquiry_visibility_idx' => ['columns' => ['visibility']],
-        'inquiry_pubstatus_idx'  => ['columns' => ['publication_status']],
-    ],
-    InquiryGroup::TABLE => [
-        'group_visibility_idx' => ['columns' => ['visibility']],
-    ],
-    Comment::TABLE => [
-        'comment_parent_idx'    => ['columns' => ['parent_id']],
-        'comment_parent_ts_idx' => ['columns' => ['parent_id', 'timestamp']],
-    ],
-    InquiryStatus::TABLE => [
-        'status_family_idx' => ['columns' => ['family_type']],
-    ],
-    'agora_participation' => [
-        'participation_created_idx' => ['columns' => ['created_at']],
-        'participation_policy_idx'  => ['columns' => ['policy_type']],
-    ],
-    'agora_lottery_run' => [
-        'run_status_idx'    => ['columns' => ['status']],
-        'run_created_idx'   => ['columns' => ['created_at']],
-        'run_completed_idx' => ['columns' => ['completed_at']],
-    ],
-    'agora_lottery_selection' => [
-        'selection_rank_idx'    => ['columns' => ['rank']],
-        'selection_expires_idx' => ['columns' => ['expires_at']],
-        'selection_role_idx'    => ['columns' => ['role']],
-    ],
-];
+    public const V18_INDICES = [
+        Inquiry::TABLE => [
+            'inquiry_visibility_idx' => ['columns' => ['visibility']],
+            'inquiry_pubstatus_idx'  => ['columns' => ['publication_status']],
+        ],
+        InquiryGroup::TABLE => [
+            'group_visibility_idx' => ['columns' => ['visibility']],
+        ],
+        Comment::TABLE => [
+            'comment_parent_idx'    => ['columns' => ['parent_id']],
+            'comment_parent_ts_idx' => ['columns' => ['parent_id', 'timestamp']],
+        ],
+        InquiryStatus::TABLE => [
+            'status_family_idx' => ['columns' => ['family_type']],
+        ],
+        'agora_participation' => [
+            'participation_created_idx' => ['columns' => ['created_at']],
+            'participation_policy_idx'  => ['columns' => ['policy_type']],
+        ],
+        'agora_lottery_run' => [
+            'run_status_idx'    => ['columns' => ['status']],
+            'run_created_idx'   => ['columns' => ['created_at']],
+            'run_completed_idx' => ['columns' => ['completed_at']],
+        ],
+        'agora_lottery_selection' => [
+            'selection_rank_idx'    => ['columns' => ['rank']],
+            'selection_expires_idx' => ['columns' => ['expires_at']],
+            'selection_role_idx'    => ['columns' => ['role']],
+        ],
+    ];
 
     /**
      * define useful optional indices, which are not unique

@@ -9,17 +9,15 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Service;
 
-use OCA\Agora\Db\CategoryMapper;
 use OCA\Agora\Db\Category;
+use OCA\Agora\Db\CategoryMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
-use Psr\Log\LoggerInterface;
 
 class CategoryService
 {
     public function __construct(
         private CategoryMapper $categoryMapper,
-        private LoggerInterface $logger
     ) {
     }
 

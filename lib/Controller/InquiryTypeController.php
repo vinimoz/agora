@@ -10,10 +10,9 @@ declare(strict_types=1);
 namespace OCA\Agora\Controller;
 
 use OCA\Agora\Service\InquiryTypeService;
-use OCP\AppFramework\Http\TemplateResponse;
-use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 
 /**
@@ -110,7 +109,6 @@ class InquiryTypeController extends BaseController
      * @NoAdminRequired
      */
     public function create(
-        string $type,
         string $inquiryType,
         string $family,
         string $label,
@@ -123,18 +121,16 @@ class InquiryTypeController extends BaseController
     ): TemplateResponse {
         try {
             $type = $this->inquiryTypeService->create(
-                $type,
-                $inquiryType,
-                $family,
-                $label,
-                $description,
-                $fields,
-                $allowedResponse,
-                $icon,
-                $allowedTransformation,
-                $allowedOptionType,
+                $inquiryType,             // #1 inquiryType
+                $family,                  // #2 family
+                $icon ?? '',              // #3 icon  ← moved up
+                $label,                   // #4 label
+                $description,             // #5 description
+                $fields,                  // #6 fields
+                $allowedResponse,         // #7 allowedResponse
+                $allowedTransformation,   // #8 allowedTransformation
+                $allowedOptionType,       // #9 allowedOptionType
             );
-
             return new TemplateResponse(
                 $this->appName,
                 'inquiry-type-created',
@@ -153,7 +149,7 @@ class InquiryTypeController extends BaseController
                     'families' => $this->getAvailableFamilies(),
                     'error' => $e->getMessage(),
                     'formData' => [
-                        'type' => $type,
+                        'type' => $inquiryType,   // ← was $type (undefined); use $inquiryType
                         'inquiryType' => $inquiryType,
                         'family' => $family,
                         'label' => $label,
@@ -197,7 +193,6 @@ class InquiryTypeController extends BaseController
      */
     public function update(
         int $id,
-        string $type,
         string $inquiryType,
         string $family,
         string $label,
@@ -210,17 +205,16 @@ class InquiryTypeController extends BaseController
     ): TemplateResponse {
         try {
             $type = $this->inquiryTypeService->update(
-                $id,
-                $type,
-                $inquiryType,
-                $family,
-                $label,
-                $description,
-                $fields,
-                $allowedResponse,
-                $icon,
-                $allowedTransformation,
-                $allowedOptionType,
+                $id,                      // #1 id
+                $inquiryType,             // #2 inquiryType
+                $family,                  // #3 family
+                $icon ?? '',              // #4 icon  ← moved up
+                $label,                   // #5 label
+                $description,             // #6 description
+                $fields,                  // #7 fields
+                $allowedResponse,         // #8 allowedResponse
+                $allowedTransformation,   // #9 allowedTransformation
+                $allowedOptionType,       // #10 allowedOptionType
             );
 
             return new TemplateResponse(
@@ -324,17 +318,12 @@ class InquiryTypeController extends BaseController
      * @NoAdminRequired
      * @NoCSRFRequired
      */
-    public function jsonAll(): TemplateResponse
+
+    public function jsonAll(): DataResponse
     {
-        return new TemplateResponse(
-            $this->appName,
-            'inquiry-types-json',
-            [
-                'inquiryTypes' => $this->inquiryTypeService->findAll(),
-                'pageTitle' => 'Inquiry Types JSON'
-            ],
-            'blank'
-        );
+        return new DataResponse([
+            'inquiryTypes' => $this->inquiryTypeService->findAll(),
+        ]);
     }
 
     /**

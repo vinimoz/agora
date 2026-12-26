@@ -81,7 +81,6 @@ class Version01071620260105120000 extends SimpleMigrationStep
         return $changed ? $schema : null;
     }
 
-
     private function registerCommonIndices(ISchemaWrapper $schema, IOutput $out): bool
     {
         $changed = false;
@@ -125,71 +124,71 @@ class Version01071620260105120000 extends SimpleMigrationStep
         return $changed;
     }
 
-private function registerForeignKeys(ISchemaWrapper $schema, IOutput $out): bool
-{
-    $changed = false;
+    private function registerForeignKeys(ISchemaWrapper $schema, IOutput $out): bool
+    {
+        $changed = false;
 
-    foreach (IndexDefinitions::FK_INDICES as $parentName => $children) {
-        if (!$schema->hasTable($parentName)) {
-            $out->info("Agora 1.7.16: skip parent {$parentName}: not in schema");
-            continue;
+        foreach (IndexDefinitions::FK_INDICES as $parentName => $children) {
+            if (!$schema->hasTable($parentName)) {
+                $out->info("Agora 1.7.16: skip parent {$parentName}: not in schema");
+                continue;
+            }
+            $parent = $schema->getTable($parentName);
+            if ($parent === null) {
+                $out->warning("Agora 1.7.16: skip parent {$parentName}: getTable returned null");
+                continue;
+            }
+
+            foreach ($children as $childName => $fk) {
+                if (!$schema->hasTable($childName)) {
+                    $out->info("Agora 1.7.16: skip child {$childName}: not in schema");
+                    continue;
+                }
+                $child = $schema->getTable($childName);
+                if ($child === null) {
+                    $out->warning("Agora 1.7.16: skip child {$childName} (parent {$parentName}): getTable returned null");
+                    continue;
+                }
+
+                $column = $fk['constraintColumn'] ?? null;
+                if ($column === null || !$child->hasColumn($column)) {
+                    $out->warning("Agora 1.7.16: skip FK {$childName}.{$column}: column missing");
+                    continue;
+                }
+
+                // Idempotent check — DBAL 3/4 compatible
+                $exists = false;
+                foreach ($child->getForeignKeys() as $existing) {
+                    $out->info(get_class($existing));
+                    $out->info(implode(', ', get_class_methods($existing)));
+                    break;
+                }
+                if ($exists) {
+                    $out->info("Agora 1.7.16: FK {$childName}.{$column} already exists");
+                    continue;
+                }
+
+                $fkName = 'fk_' . $childName . '_' . $column;
+                if (strlen($fkName) > 63) {
+                    $fkName = 'fk_' . substr(md5($fkName), 0, 16);
+                }
+
+                try {
+                    $child->addForeignKeyConstraint(
+                        $parent,
+                        [$column],
+                        ['id'],
+                        ['onDelete' => $fk['onDelete'] ?? 'CASCADE'],
+                        $fkName
+                    );
+                    $out->info("Agora 1.7.16 + FK {$fkName}");
+                    $changed = true;
+                } catch (\Throwable $e) {
+                    $out->warning("Agora 1.7.16: FK {$fkName} failed: " . $e->getMessage());
+                }
+            }
         }
-        $parent = $schema->getTable($parentName);
-        if ($parent === null) {
-            $out->warning("Agora 1.7.16: skip parent {$parentName}: getTable returned null");
-            continue;
-        }
 
-        foreach ($children as $childName => $fk) {
-            if (!$schema->hasTable($childName)) {
-                $out->info("Agora 1.7.16: skip child {$childName}: not in schema");
-                continue;
-            }
-            $child = $schema->getTable($childName);
-            if ($child === null) {
-                $out->warning("Agora 1.7.16: skip child {$childName} (parent {$parentName}): getTable returned null");
-                continue;
-            }
-
-            $column = $fk['constraintColumn'] ?? null;
-            if ($column === null || !$child->hasColumn($column)) {
-                $out->warning("Agora 1.7.16: skip FK {$childName}.{$column}: column missing");
-                continue;
-            }
-
-            // Idempotent check — DBAL 3/4 compatible
-            $exists = false;
-	    foreach ($child->getForeignKeys() as $existing) {
-    $out->info(get_class($existing));
-    $out->info(implode(', ', get_class_methods($existing)));
-    break;
-}
-	    if ($exists) {
-                $out->info("Agora 1.7.16: FK {$childName}.{$column} already exists");
-                continue;
-            }
-
-            $fkName = 'fk_' . $childName . '_' . $column;
-            if (strlen($fkName) > 63) {
-                $fkName = 'fk_' . substr(md5($fkName), 0, 16);
-            }
-
-            try {
-                $child->addForeignKeyConstraint(
-                    $parent,
-                    [$column],
-                    ['id'],
-                    ['onDelete' => $fk['onDelete'] ?? 'CASCADE'],
-                    $fkName
-                );
-                $out->info("Agora 1.7.16 + FK {$fkName}");
-                $changed = true;
-            } catch (\Throwable $e) {
-                $out->warning("Agora 1.7.16: FK {$fkName} failed: " . $e->getMessage());
-            }
-        }
+        return $changed;
     }
-
-    return $changed;
-}
 }

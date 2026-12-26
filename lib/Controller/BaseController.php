@@ -20,7 +20,6 @@ use OCP\IRequest;
 
 /**
  * @psalm-api
- * @psalm-import-type HttpStatusCode from \OCA\Agora\Types
  */
 class BaseController extends Controller
 {
@@ -32,10 +31,7 @@ class BaseController extends Controller
     }
 
     /**
-     * response
-  *
-     * @param       Closure $callback Callback function
-     * @psalm-param HttpStatusCode $successStatus HTTP status code for success
+     * @param Closure $callback Callback function
      */
     #[NoAdminRequired]
     protected function response(
@@ -49,11 +45,7 @@ class BaseController extends Controller
                 return new JSONResponse(statusCode: Http::STATUS_NOT_MODIFIED);
             }
 
-            /**
-       * @var HttpStatusCode $status
-*/
-            $status = $e->getStatus();
-            return new JSONResponse(['message' => $e->getMessage()], $status);
+            return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
         } catch (DoesNotExistException $e) {
             // Missing, or hidden from the current user by the access filter
             return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);

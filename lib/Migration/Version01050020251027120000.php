@@ -9,13 +9,12 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Migration;
 
-use OCA\Agora\Db\IndexManager;
 use OCA\Agora\Db\TableManager;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
-use OCP\DB\Types;
 
 /**
  * Migration from Agora version 1.1 to 1.5
@@ -52,7 +51,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
 
         // CRITICAL: First ensure the base inquiries table exists in the schema
         $this->ensureInquiriesTableExists();
-        
+
         // Apply 1.5 schema changes
         $this->addSupportFeatureToInquiries();
         $this->addFamilyToInquiries();
@@ -75,7 +74,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
     private function ensureInquiriesTableExists(): void
     {
         $tableName = 'agora_inquiries';
-        
+
         // Use schema->hasTable() NOT connection->tableExists()
         if ($this->schema->hasTable($tableName)) {
             $this->logInfo("Table {$tableName} already exists in schema");
@@ -83,7 +82,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
         }
 
         $this->logInfo("Creating base table {$tableName}");
-        
+
         $table = $this->schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
         $table->addColumn('type', Types::STRING, ['notnull' => true, 'default' => 'petition', 'length' => 64]);
@@ -96,18 +95,18 @@ class Version01050020251027120000 extends SimpleMigrationStep
         $table->addColumn('access', Types::STRING, ['notnull' => true, 'default' => 'private', 'length' => 50]);
         $table->addColumn('inquiry_status', Types::STRING, ['notnull' => true, 'default' => 'draft', 'length' => 32]);
         $table->setPrimaryKey(['id']);
-        
+
         $this->logInfo("Created base table {$tableName}");
     }
 
     private function ensureInquiryTypeTableExists(): void
     {
         $tableName = 'agora_inq_type';
-        
+
         if ($this->schema->hasTable($tableName)) {
             // Update existing table
             $table = $this->schema->getTable($tableName);
-            
+
             if (!$table->hasColumn('family')) {
                 $table->addColumn('family', Types::STRING, [
                     'notnull' => true,
@@ -116,7 +115,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
                 ]);
                 $this->logInfo("Added family to {$tableName}");
             }
-            
+
             if (!$table->hasColumn('support_feature')) {
                 $table->addColumn('support_feature', Types::STRING, [
                     'notnull' => true,
@@ -125,7 +124,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
                 ]);
                 $this->logInfo("Added support_feature to {$tableName}");
             }
-            
+
             if (!$table->hasColumn('allowed_option_type')) {
                 $table->addColumn('allowed_option_type', Types::TEXT, [
                     'notnull' => false
@@ -137,7 +136,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
 
         // Create new table
         $this->logInfo("Creating table {$tableName}");
-        
+
         $table = $this->schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
         $table->addColumn('inquiry_type', Types::STRING, ['notnull' => true, 'length' => 50]);
@@ -155,18 +154,18 @@ class Version01050020251027120000 extends SimpleMigrationStep
         $table->addColumn('created', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
         $table->setPrimaryKey(['id']);
         $table->addUniqueIndex(['inquiry_type'], 'agora_uniq_inquiry_type');
-        
+
         $this->logInfo("Created {$tableName}");
     }
 
     private function ensureOptionTypeTableExists(): void
     {
         $tableName = 'agora_inq_option_type';
-        
+
         if ($this->schema->hasTable($tableName)) {
             // Update existing table
             $table = $this->schema->getTable($tableName);
-            
+
             if (!$table->hasColumn('family')) {
                 $table->addColumn('family', Types::STRING, [
                     'notnull' => true,
@@ -175,7 +174,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
                 ]);
                 $this->logInfo("Added family to {$tableName}");
             }
-            
+
             if (!$table->hasColumn('support_feature')) {
                 $table->addColumn('support_feature', Types::STRING, [
                     'notnull' => true,
@@ -189,7 +188,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
 
         // Create new table
         $this->logInfo("Creating table {$tableName}");
-        
+
         $table = $this->schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'unsigned' => true, 'notnull' => true]);
         $table->addColumn('family', Types::STRING, ['notnull' => true, 'default' => 'debate', 'length' => 64]);
@@ -206,7 +205,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
         $table->addColumn('created', Types::BIGINT, ['notnull' => true, 'unsigned' => true, 'default' => 0]);
         $table->setPrimaryKey(['id']);
         $table->addUniqueIndex(['option_type'], 'agora_uniq_option_type');
-        
+
         $this->logInfo("Created {$tableName}");
     }
 
@@ -266,7 +265,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
         $table->addColumn('updated', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
         $table->setPrimaryKey(['id']);
         $table->addUniqueIndex(['inquiry_type', 'status_key'], 'agora_uniq_inquiry_status');
-        
+
         $this->logInfo("Created {$tableName}");
     }
 
@@ -291,7 +290,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
         $table->addColumn('created', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
         $table->setPrimaryKey(['id']);
         $table->addUniqueIndex(['family_type'], 'agora_uniq_family_inquiry_type');
-        
+
         $this->logInfo("Created {$tableName}");
     }
 
@@ -316,7 +315,7 @@ class Version01050020251027120000 extends SimpleMigrationStep
         $table->addColumn('created', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
         $table->setPrimaryKey(['id']);
         $table->addUniqueIndex(['family_type'], 'agora_uniq_family_option_type');
-        
+
         $this->logInfo("Created {$tableName}");
     }
 
@@ -324,35 +323,35 @@ class Version01050020251027120000 extends SimpleMigrationStep
      * Post-migration steps for data transformation and cleanup
      * This runs AFTER the schema has been applied to the database
      */
-public function postSchemaChange(IOutput $output, \Closure $schemaClosure, array $options): void
-{
-    $this->output = $output;
-    $this->logInfo('Finalizing migration');
+    public function postSchemaChange(IOutput $output, \Closure $schemaClosure, array $options): void
+    {
+        $this->output = $output;
+        $this->logInfo('Finalizing migration');
 
-    if ($this->connection->tableExists('agora_inquiries')) {
-        $this->tableManager->setConnection($this->connection);
+        if ($this->connection->tableExists('agora_inquiries')) {
+            $this->tableManager->setConnection($this->connection);
 
-        $messages = $this->tableManager->removeOrphaned();
-        $this->logInfo($messages, 'postMigration:  ');
+            $messages = $this->tableManager->removeOrphaned();
+            $this->logInfo($messages, 'postMigration:  ');
 
-        $messages = $this->tableManager->transferModStatusToInqStatus();
-        $this->logInfo($messages, 'postMigration:  ');
+            $messages = $this->tableManager->transferModStatusToInqStatus();
+            $this->logInfo($messages, 'postMigration:  ');
 
-        $messages = $this->tableManager->migratePublicToOpen();
-        $this->logInfo($messages, 'postMigration:  ');
+            $messages = $this->tableManager->migratePublicToOpen();
+            $this->logInfo($messages, 'postMigration:  ');
 
-        $messages = $this->tableManager->fixNullishShares();
-        $this->logInfo($messages, 'postMigration:  ');
+            $messages = $this->tableManager->fixNullishShares();
+            $this->logInfo($messages, 'postMigration:  ');
 
-        $messages = $this->tableManager->fixNullishPollGroupRelations();
-        $this->logInfo($messages, 'postMigration:  ');
-    } else {
-        $this->logInfo('Inquiries table does not exist - skipping data cleanup');
+            $messages = $this->tableManager->fixNullishPollGroupRelations();
+            $this->logInfo($messages, 'postMigration:  ');
+        } else {
+            $this->logInfo('Inquiries table does not exist - skipping data cleanup');
+        }
+
+        // Indices and FKs are handled by Version01071420260105120000::changeSchema().
+        $this->logInfo('Migration completed successfully');
     }
-
-    // Indices and FKs are handled by Version01071420260105120000::changeSchema().
-    $this->logInfo('Migration completed successfully');
-}
 
     /**
      * Logs the given message to the output.

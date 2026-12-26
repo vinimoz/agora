@@ -65,7 +65,6 @@ class CalendarService
         }
     }
 
-
     /**
      * getTimerange - set timeranges to search within based on the option's time information
      *

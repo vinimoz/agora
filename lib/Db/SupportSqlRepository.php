@@ -6,11 +6,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Db;
 
 use OCP\IDBConnection;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use Psr\Log\LoggerInterface;
 
 class SupportSqlRepository
@@ -32,7 +30,7 @@ class SupportSqlRepository
     ): int {
         $isPostgres = ($this->db->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES);
         $isMariadb = ($this->db->getDatabaseProvider() === IDBConnection::PLATFORM_MYSQL);
-        
+
         // Handle the column value based on type
         if (isset($data[$jsonColumn])) {
             if ($isJsonColumn) {
@@ -47,7 +45,7 @@ class SupportSqlRepository
                 }
             }
         }
-        
+
         $columns = array_keys($data);
         $placeholders = array_map(function ($col) use ($jsonColumn, $isPostgres, $isJsonColumn) {
             $placeholder = ':' . $col;
@@ -57,7 +55,7 @@ class SupportSqlRepository
             }
             return $placeholder;
         }, $columns);
-        
+
         $prefixedTable = '*PREFIX*' . $table;
         $sql = sprintf(
             'INSERT INTO %s (%s) VALUES (%s)',
@@ -65,11 +63,11 @@ class SupportSqlRepository
             implode(', ', $columns),
             implode(', ', $placeholders)
         );
-        
+
         if ($isPostgres) {
             $sql .= ' RETURNING id';
         }
-        
+
         $this->logger->debug('Executing insert', [
             'table' => $table,
             'is_postgres' => $isPostgres,
@@ -77,13 +75,13 @@ class SupportSqlRepository
             'json_column' => $jsonColumn,
             'is_json_column' => $isJsonColumn
         ]);
-        
+
         $stmt = $this->db->executeQuery($sql, $data);
-        
+
         if ($isPostgres) {
             return (int)$stmt->fetchOne();
         }
-        
+
         // For MariaDB/MySQL
         return (int)$this->db->lastInsertId($table . '_id_seq');
     }
@@ -99,7 +97,7 @@ class SupportSqlRepository
         bool $isJsonColumn = true
     ): void {
         $isPostgres = ($this->db->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES);
-        
+
         // Handle the column value based on type
         if (isset($data[$jsonColumn])) {
             if ($isJsonColumn) {
@@ -114,7 +112,7 @@ class SupportSqlRepository
                 }
             }
         }
-        
+
         $sets = [];
         foreach ($data as $column => $value) {
             $paramName = ':' . $column;
@@ -125,7 +123,7 @@ class SupportSqlRepository
                 $sets[] = "$column = $paramName";
             }
         }
-        
+
         $data['id'] = $id;
         $prefixedTable = '*PREFIX*' . $table;
         $sql = sprintf(
@@ -133,7 +131,7 @@ class SupportSqlRepository
             $prefixedTable,
             implode(', ', $sets)
         );
-        
+
         $this->logger->debug('Executing JSON update', [
             'table' => $table,
             'is_postgres' => $isPostgres,

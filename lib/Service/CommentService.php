@@ -18,7 +18,6 @@ use OCA\Agora\Event\CommentDeleteEvent;
 use OCA\Agora\Exceptions\Exception;
 use OCA\Agora\UserSession;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCA\Agora\Service\TrendingService;
 
 class CommentService
 {
@@ -30,8 +29,8 @@ class CommentService
         private Comment $comment,
         private IEventDispatcher $eventDispatcher,
         private UserSession $userSession,
-	private InquiryMapper $inquiryMapper,
-	private TrendingService $trendingService,
+        private InquiryMapper $inquiryMapper,
+        private TrendingService $trendingService,
     ) {
     }
 
@@ -98,12 +97,10 @@ class CommentService
         return $this->comment;
     }
 
-
     public function countByInquiryId(int $inquiryId): int
     {
-         return $this->commentMapper->countByInquiryId($inquiryId);
+        return $this->commentMapper->countByInquiryId($inquiryId);
     }
-
 
     /**
      * Restore comment

@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Service;
 
-use OCA\Agora\Db\LocationMapper;
 use OCA\Agora\Db\Location;
+use OCA\Agora\Db\LocationMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 

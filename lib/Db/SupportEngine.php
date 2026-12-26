@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
-use OCP\AppFramework\Db\Entity;
 use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
 
 /**
  * @method         int getId()
@@ -48,7 +48,7 @@ class SupportEngine extends Entity implements JsonSerializable
     public const STATUS_DRAFT = 'draft';
     public const STATUS_ACTIVE = 'active';
     public const STATUS_CLOSED = 'closed';
-    
+
     // Phase constants (add these)
     public const PHASE_DELIBERATIVE = 'deliberative';
     public const PHASE_VOTING = 'voting';
@@ -58,14 +58,13 @@ class SupportEngine extends Entity implements JsonSerializable
     public const TARGET_INQUIRY = 'inquiry';
     public const TARGET_OPTION = 'option';
 
-
     // Schema columns
     protected string $title = '';
     protected ?string $description = null;
     protected string $engine = '';
     protected string $purpose = '';
     protected int $inquiryId = 0;
-    protected ?int $inquiryGroupId = null; 
+    protected ?int $inquiryGroupId = null;
     protected string $status = self::STATUS_DRAFT;
     protected array $config = [];
     protected int $created = 0;
@@ -92,28 +91,25 @@ class SupportEngine extends Entity implements JsonSerializable
         }
     }
 
-public function setTargetIds(array|string $targetIds): void
-{
-    if (is_string($targetIds)) {
-        $decoded = json_decode($targetIds, true);
-        $targetIds = is_array($decoded) ? $decoded : [];
+    public function setTargetIds(array|string $targetIds): void
+    {
+        if (is_string($targetIds)) {
+            $decoded = json_decode($targetIds, true);
+            $targetIds = is_array($decoded) ? $decoded : [];
+        }
+        $this->targetIds = array_map('intval', $targetIds);
     }
-    $this->targetIds = array_map('intval', $targetIds);
-}
 
-public function setMetadata(array|string|null $metadata): void
-{
-    if ($metadata === null) {
-        $this->metadata = null;
-    } elseif (is_string($metadata)) {
-        $this->metadata = json_decode($metadata, true) ?? [];
-    } else {
-        $this->metadata = $metadata;
+    public function setMetadata(array|string|null $metadata): void
+    {
+        if ($metadata === null) {
+            $this->metadata = null;
+        } elseif (is_string($metadata)) {
+            $this->metadata = json_decode($metadata, true) ?? [];
+        } else {
+            $this->metadata = $metadata;
+        }
     }
-}
-
-    
-
 
     /**
      * Whether results stay hidden from non editors until the engine is closed
@@ -129,26 +125,25 @@ public function setMetadata(array|string|null $metadata): void
     {
         return $this->config['phase'] ?? self::PHASE_DELIBERATIVE;
     }
-/*
-    public function setTargetIds(array|string $targetIds): void
-    {
-        if (is_string($targetIds)) {
-            $decoded = json_decode($targetIds, true);
-            $this->targetIds = is_array($decoded) ? $decoded : [];
-        } elseif (is_array($targetIds)) {
-            // Ensure all values are integers
-            $this->targetIds = array_map('intval', $targetIds);
-        } else {
-            $this->targetIds = [];
+    /*
+        public function setTargetIds(array|string $targetIds): void
+        {
+            if (is_string($targetIds)) {
+                $decoded = json_decode($targetIds, true);
+                $this->targetIds = is_array($decoded) ? $decoded : [];
+            } elseif (is_array($targetIds)) {
+                // Ensure all values are integers
+                $this->targetIds = array_map('intval', $targetIds);
+            } else {
+                $this->targetIds = [];
+            }
         }
-    }
 
-    // Add getter with guarantee of array return
-    public function getTargetIds(): array
-    {
-        return is_array($this->targetIds) ? $this->targetIds : [];
-    }*/
-
+        // Add getter with guarantee of array return
+        public function getTargetIds(): array
+        {
+            return is_array($this->targetIds) ? $this->targetIds : [];
+        }*/
 
     public function setPhase(string $phase): void
     {

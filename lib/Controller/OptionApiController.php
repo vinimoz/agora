@@ -18,6 +18,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * @psalm-api
@@ -29,14 +30,13 @@ class OptionApiController extends BaseApiV2Controller
         IRequest $request,
         private OptionService $optionService,
         private SupportService $supportService,
+        private LoggerInterface $logger,
     ) {
         parent::__construct($appName, $request);
     }
 
     /**
      * Get all options of given inquiry
-  *
-     * @param int $inquiryId Inquiry id
      */
     #[CORS]
     #[NoAdminRequired]
@@ -44,39 +44,31 @@ class OptionApiController extends BaseApiV2Controller
     #[ApiRoute(verb: 'GET', url: '/api/v1.0/inquiry/{inquiryId}/options', requirements: ['apiVersion' => '(v2)'])]
     public function list(int $inquiryId): DataResponse
     {
-        return $this->response(fn () => ['options' => $this->optionService->list($inquiryId)]);
+        return $this->response(fn () => ['options' => $this->optionService->listByTargetId($inquiryId)]);
     }
 
     /**
      * Add a new option
-     *
-     * @param int   $inquiryId  inquiry id
-     * @param array $option     Options text for text inquiry
-     * @param bool  $supportYes Support yes
      */
     #[CORS]
     #[NoAdminRequired]
     #[NoCSRFRequired]
     #[ApiRoute(verb: 'POST', url: '/api/v1.0/inquiry/{inquiryId}/option', requirements: ['apiVersion' => '(v2)'])]
-    public function add(
-        int $inquiryId,
-        array $option,
-    ): DataResponse {
+    public function add(int $inquiryId): DataResponse
+    {
+        $rawData = $this->request->getParams();
         return $this->response(
-            fn () => array_merge(
-                $this->optionService->add($inquiryId, $option),
-                ['options' => $this->optionService->list($inquiryId)],
-                ['supports' => $this->supportService->list($inquiryId)],
-            ),
+            fn () => [
+                'option'  => $this->optionService->create($rawData),
+                'options' => $this->optionService->listByTargetId($inquiryId),
+                'supports' => $this->supportService->getSupportsByInquiry($inquiryId),
+            ],
             Http::STATUS_CREATED
         );
     }
 
     /**
-     * Add mulitple new options
-  *
-     * @param int    $inquiryId inquiry id
-     * @param string $text      Options text for text inquiry
+     * Add multiple new options
      */
     #[CORS]
     #[NoAdminRequired]
@@ -84,30 +76,29 @@ class OptionApiController extends BaseApiV2Controller
     #[ApiRoute(verb: 'POST', url: '/api/v1.0/inquiry/{inquiryId}/options', requirements: ['apiVersion' => '(v2)'])]
     public function addBulk(int $inquiryId, string $text = ''): DataResponse
     {
-        return $this->response(fn () => ['options' => $this->optionService->addBulk($inquiryId, $text)], Http::STATUS_CREATED);
+        return $this->response(
+            fn () => ['options' => $this->optionService->addBulk($inquiryId, $text)],
+            Http::STATUS_CREATED
+        );
     }
 
     /**
      * Update option
-  *
-     * @param int                             $optionId  Share token
-     * @param int                             $timestamp timestamp for dateinquiry
-     * @param string                          $text      Option text for text inquiry
-     * @param int duration duration of option
      */
     #[CORS]
     #[NoAdminRequired]
     #[NoCSRFRequired]
     #[ApiRoute(verb: 'PUT', url: '/api/v1.0/option/{optionId}', requirements: ['apiVersion' => '(v2)'])]
-    public function update(int $optionId, int $timestamp = 0, string $text = '', int $duration = 0): DataResponse
+    public function update(int $optionId): DataResponse
     {
-        return $this->response(fn () => ['option' => $this->optionService->update($optionId, $timestamp, $text, $duration)]);
+        $rawData = $this->request->getParams();
+        return $this->response(
+            fn () => ['option' => $this->optionService->updatePartial($optionId, $rawData)]
+        );
     }
 
     /**
      * Delete option
-  *
-     * @param int $optionId option id
      */
     #[CORS]
     #[NoAdminRequired]
@@ -120,8 +111,6 @@ class OptionApiController extends BaseApiV2Controller
 
     /**
      * Restore option
-  *
-     * @param int $optionId option id
      */
     #[CORS]
     #[NoAdminRequired]
@@ -129,13 +118,11 @@ class OptionApiController extends BaseApiV2Controller
     #[ApiRoute(verb: 'PUT', url: '/api/v1.0/option/{optionId}/restore', requirements: ['apiVersion' => '(v2)'])]
     public function restore(int $optionId): DataResponse
     {
-        return $this->response(fn () => ['option' => $this->optionService->delete($optionId, true)]);
+        return $this->response(fn () => ['option' => $this->optionService->toggleArchive($optionId)]);
     }
 
     /**
      * Switch option confirmation
-  *
-     * @param int $optionId option id
      */
     #[CORS]
     #[NoAdminRequired]
@@ -143,14 +130,12 @@ class OptionApiController extends BaseApiV2Controller
     #[ApiRoute(verb: 'PUT', url: '/api/v1.0/option/{optionId}/confirm', requirements: ['apiVersion' => '(v2)'])]
     public function confirm(int $optionId): DataResponse
     {
+        // No equivalent in OptionController; keep service call but verify method exists.
         return $this->response(fn () => ['option' => $this->optionService->confirm($optionId)]);
     }
 
     /**
      * Set order position for option
-  *
-     * @param int $optionId option id
-     * @param int $order    option's new position
      */
     #[CORS]
     #[NoAdminRequired]

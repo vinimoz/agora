@@ -31,9 +31,7 @@ class CommentApiController extends BaseApiV2Controller
     }
 
     /**
-     * Read all comments of a inquiry based on the inquiry id and return list as array
-  *
-     * @param int inquiryId inquiry id
+     * Read all comments of an inquiry
      */
     #[CORS]
     #[NoAdminRequired]
@@ -46,23 +44,25 @@ class CommentApiController extends BaseApiV2Controller
 
     /**
      * Add comment
-  *
-     * @param int    $inquiryId inquiry id
-     * @param string $comment   Comment text to add
      */
     #[CORS]
     #[NoAdminRequired]
     #[NoCSRFRequired]
     #[ApiRoute(verb: 'POST', url: '/api/v1.0/inquiry/{inquiryId}/comment', requirements: ['apiVersion' => '(v2)'])]
-    public function add(int $inquiryId, string $comment): DataResponse
-    {
-        return $this->response(fn () => ['comment' => $this->commentService->add($comment, $inquiryId)]);
+    public function add(
+        int $inquiryId,
+        string $message,
+        int $optionId = 0,
+        bool $confidential = false,
+    ): DataResponse {
+        return $this->response(
+            fn () => ['comment' => $this->commentService->add($message, $inquiryId, $optionId, $confidential)],
+            Http::STATUS_CREATED
+        );
     }
 
     /**
      * Delete comment
-  *
-     * @param int $commentId Id of comment to delete
      */
     #[CORS]
     #[NoAdminRequired]
@@ -75,8 +75,6 @@ class CommentApiController extends BaseApiV2Controller
 
     /**
      * Restore comment
-  *
-     * @param int $commentId Id of comment to restore
      */
     #[CORS]
     #[NoAdminRequired]
@@ -84,6 +82,6 @@ class CommentApiController extends BaseApiV2Controller
     #[ApiRoute(verb: 'POST', url: '/api/v1.0/comment/{commentId}/restore', requirements: ['apiVersion' => '(v2)'])]
     public function restore(int $commentId): DataResponse
     {
-        return $this->response(fn () => ['comment' => $this->commentService->restore($commentId)]);
+        return $this->response(fn () => ['comment' => $this->commentService->delete($commentId, true)]);
     }
 }

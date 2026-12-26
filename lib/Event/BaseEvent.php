@@ -8,11 +8,11 @@
 namespace OCA\Agora\Event;
 
 use OCA\Agora\Db\Comment;
-use OCA\Agora\Db\Option;
 use OCA\Agora\Db\Inquiry;
+use OCA\Agora\Db\Option;
 use OCA\Agora\Db\Share;
-use OCA\Agora\Db\UserMapper;
 use OCA\Agora\Db\Support;
+use OCA\Agora\Db\UserMapper;
 use OCA\Agora\Helper\Container;
 use OCA\Agora\UserSession;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -33,12 +33,12 @@ abstract class BaseEvent extends Event
         protected bool $loadInquiry = false
     ) {
         parent::__construct();
-        
+
         $this->userMapper = Container::queryClass(UserMapper::class);
         $this->userSession = Container::queryClass(UserSession::class);
 
         $inquiryId = $this->getInquiryId();
-        
+
         if ($inquiryId > 0) {
             try {
                 $this->inquiry = Container::getInquiry($inquiryId, true);

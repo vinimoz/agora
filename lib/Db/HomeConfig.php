@@ -35,52 +35,52 @@ use OCP\AppFramework\Db\Entity;
  */
 class HomeConfig extends Entity implements JsonSerializable
 {
-	public const TABLE = 'agora_home_configs';
+    public const TABLE = 'agora_home_configs';
 
-	public const ROLE_TEMPLATE = 'template';
-	public const ROLE_INSTANCE = 'instance';
+    public const ROLE_TEMPLATE = 'template';
+    public const ROLE_INSTANCE = 'instance';
 
-	// schema columns
-	public $id = null;
-	protected string $configKey = '';
-	protected string $role = '';
-	protected string $label = '';
-	protected ?string $description = null;
-	protected ?array $data = null;
-	protected int $sortOrder = 0;
-	protected ?int $created = null;
-	protected ?int $updated = null;
+    // schema columns
+    public $id = null;
+    protected string $configKey = '';
+    protected string $role = '';
+    protected string $label = '';
+    protected ?string $description = null;
+    protected ?array $data = null;
+    protected int $sortOrder = 0;
+    protected ?int $created = null;
+    protected ?int $updated = null;
 
-	public function __construct()
-	{
-		$this->addType('id', 'integer');
-		$this->addType('configKey', 'string');
-		$this->addType('role', 'string');
-		$this->addType('label', 'string');
-		$this->addType('description', 'string');
-		$this->addType('data', 'json');
-		$this->addType('sortOrder', 'integer');
-		$this->addType('created', 'integer');
-		$this->addType('updated', 'integer');
-	}
+    public function __construct()
+    {
+        $this->addType('id', 'integer');
+        $this->addType('configKey', 'string');
+        $this->addType('role', 'string');
+        $this->addType('label', 'string');
+        $this->addType('description', 'string');
+        $this->addType('data', 'json');
+        $this->addType('sortOrder', 'integer');
+        $this->addType('created', 'integer');
+        $this->addType('updated', 'integer');
+    }
 
-	/**
-	 * @return array
-	 *
-	 * @psalm-suppress PossiblyUnusedMethod
-	 */
-	public function jsonSerialize(): array
-	{
-		return [
-			'id' => $this->getId(),
-			'config_key' => $this->getConfigKey(),
-			'role' => $this->getRole(),
-			'label' => $this->getLabel(),
-			'description' => $this->getDescription(),
-			'data' => $this->getData() ?? new \stdClass(),
-			'sort_order' => $this->getSortOrder(),
-			'created' => $this->getCreated(),
-			'updated' => $this->getUpdated(),
-		];
-	}
+    /**
+     * @return array
+     *
+     * @psalm-suppress PossiblyUnusedMethod
+     */
+    public function jsonSerialize(): array
+    {
+        return [
+            'id' => $this->getId(),
+            'config_key' => $this->getConfigKey(),
+            'role' => $this->getRole(),
+            'label' => $this->getLabel(),
+            'description' => $this->getDescription(),
+            'data' => $this->getData() ?? new \stdClass(),
+            'sort_order' => $this->getSortOrder(),
+            'created' => $this->getCreated(),
+            'updated' => $this->getUpdated(),
+        ];
+    }
 }

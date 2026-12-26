@@ -159,7 +159,6 @@ export interface PermissionContext {
 
   serverAllowsComment?: boolean
   serverCommentReason?: string | null
-
 }
 
 /* ============================================================
@@ -252,7 +251,7 @@ export function createInquiryContext(
 
     inquiryType: inquiry.type,
     inquiryFamily: inquiry.family as InquiryFamily,
-    
+
     // Server-resolved
     //
     serverAllowsComment: inquiry.permissions?.comment ?? false,
@@ -277,8 +276,8 @@ export function createOptionContext(
     optionType: option.type,
     // supportFeature: option.configuration.supportFeature,
     // allowComment: option.configuration.allowComment,
-    serverAllowsComment: inquiry.permissions?.comment ?? false,
-    serverCommentReason: inquiry.permissions?.commentReason ?? null,
+    serverAllowsComment: option.permissions?.comment ?? false,
+    serverCommentReason: option.permissions?.commentReason ?? null,
   }
 }
 
@@ -1170,12 +1169,8 @@ export function canCommentInInquiry(
     const shareRights = getShareParticipationRights()
     return shareRights?.canComment ?? false
   }
-  return (
-    (resolveParticipationLevel(policy, user) & PARTICIPATION_COMMENT) ===
-    PARTICIPATION_COMMENT
-  )
+  return (resolveParticipationLevel(policy, user) & PARTICIPATION_COMMENT) === PARTICIPATION_COMMENT
 }
-
 
 export function canAccessOptionsInInquiry(
   ctx: PermissionContext,
@@ -1405,7 +1400,8 @@ function templateAllowsComment(ctx: PermissionContext): boolean {
     const rights = appSettings.inquiryTypeRights?.[key]
     if (rights) return rights.commentInquiry !== false && rights.commentInquiry !== null
     const tabs = appSettings.inquiryTypeTab || []
-    const cfg = tabs.find((t) => t.inquiry_type === key || (t as any).inquiryType === key)
+    const cfg = tabs.find((t) => t.inquiry_type === key)
+
     return !!cfg && cfg.allow_comment !== null && cfg.allow_comment !== 0
   }
 

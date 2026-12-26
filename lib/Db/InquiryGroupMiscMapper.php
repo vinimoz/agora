@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
+use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\AppFramework\Db\QBMapper;
 
 /**
  * @template-extends QBMapper<InquiryGroupMisc>
@@ -97,13 +97,13 @@ class InquiryGroupMiscMapper extends QBMapper
             return;
         }
 
-    // Delete existing records for this inquiry
+        // Delete existing records for this inquiry
         $qb = $this->db->getQueryBuilder();
         $qb->delete(InquiryGroupMisc::TABLE)
         ->where($qb->expr()->eq('inquiry_group_id', $qb->createNamedParameter($inquiryGroupId, IQueryBuilder::PARAM_INT)));
         $qb->executeStatement();
 
-    // Then insert new settings
+        // Then insert new settings
         foreach ($dynamicFields as $key => $value) {
             $qb = $this->db->getQueryBuilder();
             $qb->insert(InquiryGroupMisc::TABLE)
@@ -187,7 +187,6 @@ class InquiryGroupMiscMapper extends QBMapper
         $qb->andWhere($qb->expr()->eq(self::TABLE . '.key', $qb->createNamedParameter($key, IQueryBuilder::PARAM_STR)));
         return $this->findEntities($qb);
     }
-
 
     /**
      * Build the query

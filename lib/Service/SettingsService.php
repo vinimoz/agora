@@ -10,27 +10,17 @@ declare(strict_types=1);
 namespace OCA\Agora\Service;
 
 use OCA\Agora\Model\Settings\AppSettings;
-use OCA\Agora\Service\LocationService;
-use OCA\Agora\Service\CategoryService;
-use OCA\Agora\Service\InquiryTypeService;
-use OCA\Agora\Service\InquiryGroupTypeService;
-use OCA\Agora\Service\InquiryOptionTypeService;
-use OCA\Agora\Service\InquiryStatusService;
-use OCA\Agora\Service\InquiryFamilyService;
-use OCA\Agora\Service\OptionFamilyService;
 use OCP\IConfig;
-use Psr\Log\LoggerInterface;
 
 class SettingsService
 {
     private LocationService $locationService;
     private CategoryService $categoryService;
     private InquiryStatusService $inquiryStatusService;
+    private ModerationStatusService $moderationStatusService;
     private InquiryFamilyService $inquiryFamilyService;
     private OptionFamilyService $optionFamilyService;
     private InquiryTypeService $inquiryTypeService;
-    private InquiryGroupTypeService $inquiryGroupTypeService;
-    private InquiryOptionTypeService $inquiryOptionTypeService;
     private AppSettings $appSettings;
 
     /**
@@ -41,11 +31,10 @@ class SettingsService
         LocationService $locationService,
         CategoryService $categoryService,
         InquiryStatusService $inquiryStatusService,
+        ModerationStatusService $moderationStatusService,
         InquiryFamilyService $inquiryFamilyService,
         OptionFamilyService $optionFamilyService,
         InquiryTypeService $inquiryTypeService,
-        InquiryGroupTypeService $inquiryGroupTypeService,
-        InquiryOptionTypeService $inquiryOptionTypeService,
         IConfig $iConfig,
     ) {
         $this->appSettings = $appSettings;
@@ -54,9 +43,8 @@ class SettingsService
         $this->inquiryStatusService = $inquiryStatusService;
         $this->inquiryFamilyService = $inquiryFamilyService;
         $this->optionFamilyService = $optionFamilyService;
+        $this->moderationStatusService = $moderationStatusService;
         $this->inquiryTypeService = $inquiryTypeService;
-        $this->inquiryGroupTypeService = $inquiryGroupTypeService;
-        $this->inquiryOptionTypeService = $inquiryOptionTypeService;
         $this->iConfig = $iConfig;
     }
 
@@ -279,10 +267,9 @@ class SettingsService
         $this->inquiryFamilyService->delete((int)$familyId);
     }
 
-
-     /**
-     * Add an option family
-     */
+    /**
+    * Add an option family
+    */
     public function addOptionFamily(array $familyData)
     {
         return $this->optionFamilyService->create(
@@ -317,7 +304,6 @@ class SettingsService
     {
         $this->optionFamilyService->delete((int)$familyId);
     }
-
 
     // MODERATION STATUS (keeping your existing methods)
     /**

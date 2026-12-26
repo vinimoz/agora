@@ -32,7 +32,6 @@ class NotificationService
         $this->notificationManager->markProcessed($notification);
     }
 
-
     /**
      * Remove all notifications for a specific inquiry and the current user.
      *

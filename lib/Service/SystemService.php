@@ -11,11 +11,10 @@ namespace OCA\Agora\Service;
 
 use Exception;
 use OCA\Agora\AppConstants;
+use OCA\Agora\Db\InquiryMapper;
 use OCA\Agora\Db\Share;
 use OCA\Agora\Db\ShareMapper;
 use OCA\Agora\Db\UserMapper;
-use OCA\Agora\Db\InquiryMapper;
-use OCA\Agora\Db\SupportMapper;
 use OCA\Agora\Exceptions\ForbiddenException;
 use OCA\Agora\Exceptions\InvalidUsernameException;
 use OCA\Agora\Exceptions\TooShortException;
@@ -56,7 +55,6 @@ class SystemService
         private ISearch $userSearch,
         private LoggerInterface $logger,
         private ShareMapper $shareMapper,
-        private SupportMapper $supportMapper,
         private InquiryMapper $inquiryMapper,
         private UserMapper $userMapper,
         private SystemSettings $systemSettings,

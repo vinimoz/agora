@@ -30,20 +30,18 @@ class CommentMapper extends QBMapperWithUser
         parent::__construct($db, self::TABLE, Comment::class);
     }
 
-
     public function countByInquiryId(int $inquiryId): int
     {
         $qb = $this->db->getQueryBuilder();
-               $qb->select('COUNT(*) AS count')
-                   ->from($this->tableName)
-                   ->where(
-                       $qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId))
-                   );
+        $qb->select('COUNT(*) AS count')
+            ->from($this->tableName)
+            ->where(
+                $qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId))
+            );
 
         $result = $qb->executeQuery()->fetchOne();
         return (int)$result;
     }
-
 
     /**
      * @throws \OCP\AppFramework\Db\DoesNotExistException if not found

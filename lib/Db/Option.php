@@ -160,7 +160,7 @@ class Option extends EntityWithUser implements JsonSerializable
     protected int $countParticipants = 0;
     protected int $countComments = 0;
     protected int $countSupports = 0;
-    protected string $groupShares = '';
+    protected ?string $groupShares = '';
     protected string $optionGroups = '';
     protected string $optionGroupUserShares = '';
 
@@ -231,34 +231,34 @@ class Option extends EntityWithUser implements JsonSerializable
         return $this->getTargetId();
     }
 
-/**
- * Structured commenting status for an option.
- *
- * An option has no participation policy of its own. Its gate is:
- *   1. option-type template floor
- *   2. option allow_comment column (0 ⇒ deny)
- *   3. parent inquiry's full gate (visibility + participation + …)
- */
-public function getCommentingStatus(): array
-{
-    if (!$this->appSettings->optionTypeAllowsComment($this->getType())) {
-        return ['allowed' => false, 'reason' => 'template_disabled'];
+    /**
+     * Structured commenting status for an option.
+     *
+     * An option has no participation policy of its own. Its gate is:
+     *   1. option-type template floor
+     *   2. option allow_comment column (0 ⇒ deny)
+     *   3. parent inquiry's full gate (visibility + participation + …)
+     */
+    public function getCommentingStatus(): array
+    {
+        if (!$this->appSettings->optionTypeAllowsComment($this->getType())) {
+            return ['allowed' => false, 'reason' => 'template_disabled'];
+        }
+
+        $column = $this->getAllowComment();
+        if ($column !== null && (int) $column === 0) {
+            return ['allowed' => false, 'reason' => 'option_disabled'];
+        }
+
+        $inquiry = $this->getParentInquiry();
+        if ($inquiry === null) {
+            return ['allowed' => false, 'reason' => 'no_inquiry'];
+        }
+
+        return $inquiry->getCommentingStatus();
     }
 
-    $column = $this->getAllowComment();
-    if ($column !== null && (int) $column === 0) {
-        return ['allowed' => false, 'reason' => 'option_disabled'];
-    }
-
-    $inquiry = $this->getParentInquiry();
-    if ($inquiry === null) {
-        return ['allowed' => false, 'reason' => 'no_inquiry'];
-    }
-
-    return $inquiry->getCommentingStatus();
-}
-
-   // ====================================================================
+    // ====================================================================
     // SERIALIZATION
     // ====================================================================
 
@@ -307,13 +307,12 @@ public function getCommentingStatus(): array
     }
 
     public function getConfigurationArray(): array
-{
-    return [
-        'allowComment'   => $this->getCommentingStatus()['allowed'],
-        'supportFeature' => $this->getSupportFeature(),
-    ];
+    {
+        return [
+            'allowComment'   => $this->getCommentingStatus()['allowed'],
+            'supportFeature' => $this->getSupportFeature(),
+        ];
     }
-
 
     public function getInquiryInfoArray(): array
     {
@@ -323,8 +322,6 @@ public function getCommentingStatus(): array
             'inquiryPublicationStatus' => $this->inquiryPublicationStatus ?: '',
         ];
     }
-
-
 
     // ====================================================================
     // PERMISSIONS (delegated to parent inquiry)
@@ -353,7 +350,7 @@ public function getCommentingStatus(): array
 
             self::PERMISSION_OPTION_CONFIRM => ($canEditInquiry || $isOptionOwner) && $this->getExpired(),
 
-	    self::PERMISSION_COMMENT_ADD => $this->getCommentingStatus()['allowed'],
+            self::PERMISSION_COMMENT_ADD => $this->getCommentingStatus()['allowed'],
 
             self::PERMISSION_SUPPORT_ADD => $canViewInquiry
                 && $canParticipate
@@ -424,7 +421,7 @@ public function getCommentingStatus(): array
             'archive'               => $this->getIsAllowed(self::PERMISSION_OPTION_ARCHIVE),
             'changeForeignSupports' => $this->getIsAllowed(self::PERMISSION_SUPPORT_FOREIGN_CHANGE),
             'changeOwner'           => $this->getIsAllowed(self::PERMISSION_OPTION_CHANGE_OWNER),
-	    'comment'       => $this->getCommentingStatus()['allowed'],
+        'comment'       => $this->getCommentingStatus()['allowed'],
 'commentReason' => $this->getCommentingStatus()['reason'],
             'support'               => $this->getIsAllowed(self::PERMISSION_SUPPORT_ADD),
             'confirmOption'         => $this->getIsAllowed(self::PERMISSION_OPTION_CONFIRM),
@@ -444,26 +441,25 @@ public function getCommentingStatus(): array
     // ====================================================================
 
     public function getAllowComment(): ?int
-{
-    if ($this->allowComment !== null) {
-        return $this->allowComment;
-    }
-    return $this->getParentInquiry()?->getAllowComment();
+    {
+        if ($this->allowComment !== null) {
+            return $this->allowComment;
+        }
+        return $this->getParentInquiry()?->getAllowComment();
     }
 
-
-public function getSupportFeature(): string
-{
-    if ($this->supportFeature !== '' && $this->supportFeature !== 'none') {
-        return $this->supportFeature;
+    public function getSupportFeature(): string
+    {
+        if ($this->supportFeature !== '' && $this->supportFeature !== 'none') {
+            return $this->supportFeature;
+        }
+        return $this->getParentInquiry()?->getSupportFeature() ?? $this->supportFeature;
     }
-    return $this->getParentInquiry()?->getSupportFeature() ?? $this->supportFeature;
-}
 
-public function getShowResults(): string
-{
-    return $this->getParentInquiry()?->getShowResults() ?? $this->showResults;
-}
+    public function getShowResults(): string
+    {
+        return $this->getParentInquiry()?->getShowResults() ?? $this->showResults;
+    }
 
     public function getUserRole(): string
     {
@@ -478,7 +474,7 @@ public function getShowResults(): string
             }
         }
 
-        if ($this->getOptionGroupUserShares() && !empty($this->getOptionGroupUserShares())) {
+        if ($this->getOptionGroupUserShares()) {
             foreach ($this->getOptionGroupUserShares() as $shareType) {
                 if ($shareType === self::ROLE_ADMIN) {
                     return self::ROLE_ADMIN;
@@ -557,7 +553,7 @@ public function getShowResults(): string
         if (!$this->optionGroups) {
             return [];
         }
-        return array_map('intval', explode(OptionGroup::CONCAT_SEPARATOR, $this->optionGroups));
+        return array_map('intval', explode(OptionMapper::CONCAT_SEPARATOR, $this->optionGroups));
     }
 
     public function getOptionGroupUserShares(): array
@@ -565,7 +561,7 @@ public function getShowResults(): string
         if (!$this->optionGroupUserShares) {
             return [];
         }
-        return explode(OptionGroup::CONCAT_SEPARATOR, $this->optionGroupUserShares);
+        return explode(OptionMapper::CONCAT_SEPARATOR, $this->optionGroupUserShares);
     }
 
     private function getIsInvolved(): bool
@@ -730,11 +726,23 @@ public function getShowResults(): string
     }
 
     // Getters/Setters for inquiry joined fields
-    public function getInquiryVisibility(): string { return $this->inquiryVisibility; }
-    public function getInquiryPublicationStatus(): string { return $this->inquiryPublicationStatus; }
+    public function getInquiryVisibility(): string
+    {
+        return $this->inquiryVisibility;
+    }
+    public function getInquiryPublicationStatus(): string
+    {
+        return $this->inquiryPublicationStatus;
+    }
 
-    public function setInquiryVisibility(string $value): void { $this->inquiryVisibility = $value; }
-    public function setInquiryPublicationStatus(string $value): void { $this->inquiryPublicationStatus = $value; }
+    public function setInquiryVisibility(string $value): void
+    {
+        $this->inquiryVisibility = $value;
+    }
+    public function setInquiryPublicationStatus(string $value): void
+    {
+        $this->inquiryPublicationStatus = $value;
+    }
 
     public function setSupported(bool $hasSupported, mixed $supportValue = null): void
     {

@@ -6,7 +6,6 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Service;
 
 use OCP\TaskProcessing\IManager;
@@ -55,29 +54,29 @@ class AIService
 
             // Run the task synchronously
             $resultTask = $this->taskProcessingManager->runTask($task);
-            
+
             // Check if the task completed successfully
             if ($resultTask->getStatus() === Task::STATUS_SUCCESSFUL) {
                 $output = $resultTask->getOutput();
                 $result = $output['output'] ?? '';
-                
+
                 // Log success
                 $this->logger->info('AI request successful', [
                     'result_length' => strlen($result)
                 ]);
-                
+
                 return $result;
             }
-            
+
             // Task failed or returned no output
             $this->logger->warning('AI task failed or returned no output', [
                 'status' => $resultTask->getStatus(),
                 'error' => $resultTask->getErrorMessage()
             ]);
-            
+
             // Return the original text as fallback
             return $text;
-            
+
         } catch (\Throwable $e) {
             $this->logger->error('AI Error: ' . $e->getMessage(), ['exception' => $e]);
             return $text;
@@ -101,7 +100,7 @@ class AIService
         $fullPrompt = "Context:\n";
         foreach ($context as $key => $value) {
             if (!empty($value)) {
-                $fullPrompt .= ucfirst($key) . ": " . $value . "\n";
+                $fullPrompt .= ucfirst($key) . ': ' . $value . "\n";
             }
         }
         $fullPrompt .= "\nUser request: " . $prompt;

@@ -63,7 +63,7 @@ class Group extends UserBase
         foreach ($usersIdsInGroup as $userId) {
             $newMember = new User($userId);
 
-            if ($newMember->IsEnabled()) {
+            if ($newMember->getIsEnabled()) {
                 $members[] = $newMember;
             }
         }

@@ -14,7 +14,6 @@ use OCP\Collaboration\Reference\RenderReferenceEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Util;
-use OCP\ILogger;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -31,7 +30,7 @@ class AgoraReferenceListener implements IEventListener
 
     public function handle(Event $event): void
     {
-        $this->logger->info("REFERENCE AgoraReferenceListener triggered", ['app' => 'agora']);
+        $this->logger->info('REFERENCE AgoraReferenceListener triggered', ['app' => 'agora']);
         if (!$event instanceof RenderReferenceEvent) {
             return;
         }

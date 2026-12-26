@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Migration;
 
-use Doctrine\DBAL\Types\Types;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Types\Types;
 use OCA\Agora\Db\Attachment;
 use OCA\Agora\Db\Category;
 use OCA\Agora\Db\Comment;
@@ -46,14 +46,14 @@ use OCP\Migration\SimpleMigrationStep;
 class Version20250715120000 extends SimpleMigrationStep
 {
     private bool $isMySQL = false;
-    
+
     /**
      * @param IOutput $output
      * @param \Closure $schemaClosure
      * @param array $options
      * @return null|ISchemaWrapper
      */
-     public function changeSchema(IOutput $output, \Closure $schemaClosure, array $options): ?ISchemaWrapper
+    public function changeSchema(IOutput $output, \Closure $schemaClosure, array $options): ?ISchemaWrapper
     {
         /** @var ISchemaWrapper $schema */
         $schema = $schemaClosure();
@@ -102,7 +102,6 @@ class Version20250715120000 extends SimpleMigrationStep
         return $schema;
     }
 
-
     /**
      * Get BIGINT options consistent for foreign keys
      */
@@ -132,7 +131,6 @@ class Version20250715120000 extends SimpleMigrationStep
         }
         return $defaultOptions;
     }
-
 
     private function createSupportTable(ISchemaWrapper $schema): void
     {
@@ -205,10 +203,12 @@ class Version20250715120000 extends SimpleMigrationStep
         );
     }
 
-
-    private function createInquiryGroupTable(ISchemaWrapper $schema): void {
+    private function createInquiryGroupTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryGroup::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -229,9 +229,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-    private function createInquiryGroupRelationTable(ISchemaWrapper $schema): void {
+    private function createInquiryGroupRelationTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryGroup::RELATION_TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -241,9 +244,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['inquiry_id', 'group_id'], 'uq_agora_ginq_ig');
     }
 
-    private function createInquiryGroupMiscTable(ISchemaWrapper $schema): void {
+    private function createInquiryGroupMiscTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryGroupMisc::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -254,9 +260,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['inquiry_group_id', 'key'], 'agora_uniq_group_misc');
     }
 
-    private function createInquiryGroupTypeTable(ISchemaWrapper $schema): void {
+    private function createInquiryGroupTypeTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryGroupType::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
@@ -279,9 +288,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['group_type'], 'agora_uniq_group_type');
     }
 
-    private function createInquiryOptionTypeTable(ISchemaWrapper $schema): void {
+    private function createInquiryOptionTypeTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryOptionType::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
@@ -301,9 +313,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['option_type'], 'agora_uniq_option_type');
     }
 
-    private function createInquiryTable(ISchemaWrapper $schema): void {
+    private function createInquiryTable(ISchemaWrapper $schema): void
+    {
         $tableName = Inquiry::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -331,9 +346,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-    private function createInquiryMiscTable(ISchemaWrapper $schema): void {
+    private function createInquiryMiscTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryMisc::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -344,9 +362,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['inquiry_id', 'key'], 'agora_uniq_inquiry_misc');
     }
 
-    private function createLocationTable(ISchemaWrapper $schema): void {
+    private function createLocationTable(ISchemaWrapper $schema): void
+    {
         $tableName = Location::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -355,9 +376,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-    private function createCategoryTable(ISchemaWrapper $schema): void {
+    private function createCategoryTable(ISchemaWrapper $schema): void
+    {
         $tableName = Category::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -366,9 +390,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-    private function createAttachmentTable(ISchemaWrapper $schema): void {
+    private function createAttachmentTable(ISchemaWrapper $schema): void
+    {
         $tableName = Attachment::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -382,9 +409,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-    private function createOptionFamilyTable(ISchemaWrapper $schema): void {
+    private function createOptionFamilyTable(ISchemaWrapper $schema): void
+    {
         $tableName = OptionFamily::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -402,9 +432,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['family_type'], 'agora_uniq_family_option_type');
     }
 
-    private function createInquiryFamilyTable(ISchemaWrapper $schema): void {
+    private function createInquiryFamilyTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryFamily::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -422,9 +455,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['family_type'], 'agora_uniq_family_inquiry_type');
     }
 
-    private function createInquiryStatusTable(ISchemaWrapper $schema): void {
+    private function createInquiryStatusTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryStatus::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -441,9 +477,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['inquiry_type', 'status_key'], 'agora_uniq_inquiry_status');
     }
 
-    private function createInquiryTypeTable(ISchemaWrapper $schema): void {
+    private function createInquiryTypeTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryType::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -464,9 +503,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['inquiry_type'], 'agora_uniq_inquiry_type');
     }
 
-    private function createInquiryLinkTable(ISchemaWrapper $schema): void {
+    private function createInquiryLinkTable(ISchemaWrapper $schema): void
+    {
         $tableName = InquiryLink::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -480,9 +522,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-    private function createOptionTable(ISchemaWrapper $schema): void {
+    private function createOptionTable(ISchemaWrapper $schema): void
+    {
         $tableName = Option::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -507,9 +552,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-    private function createOptionMiscTable(ISchemaWrapper $schema): void {
+    private function createOptionMiscTable(ISchemaWrapper $schema): void
+    {
         $tableName = OptionMisc::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -520,9 +568,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['option_id', 'key'], 'agora_uniq_option_misc');
     }
 
-    private function createQuorumTable(ISchemaWrapper $schema): void {
+    private function createQuorumTable(ISchemaWrapper $schema): void
+    {
         $tableName = Quorum::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -539,10 +590,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-
-    private function createCommentTable(ISchemaWrapper $schema): void {
+    private function createCommentTable(ISchemaWrapper $schema): void
+    {
         $tableName = Comment::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -557,9 +610,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
     }
 
-    private function createShareTable(ISchemaWrapper $schema): void {
+    private function createShareTable(ISchemaWrapper $schema): void
+    {
         $tableName = Share::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -581,9 +637,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['token'], 'agora_uniq_token');
     }
 
-    private function createSubscriptionTable(ISchemaWrapper $schema): void {
+    private function createSubscriptionTable(ISchemaWrapper $schema): void
+    {
         $tableName = Subscription::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -593,9 +652,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['inquiry_id', 'user_id'], 'agora_uniq_subscription');
     }
 
-    private function createLogTable(ISchemaWrapper $schema): void {
+    private function createLogTable(ISchemaWrapper $schema): void
+    {
         $tableName = Log::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -609,9 +671,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['processed', 'inquiry_id', 'user_id', 'message_id'], 'agora_uniq_log_unprocessed');
     }
 
-    private function createWatchTable(ISchemaWrapper $schema): void {
+    private function createWatchTable(ISchemaWrapper $schema): void
+    {
         $tableName = Watch::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -623,9 +688,12 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->addUniqueIndex(['inquiry_id', 'table', 'session_id'], 'agora_uniq_watch');
     }
 
-    private function createPreferencesTable(ISchemaWrapper $schema): void {
+    private function createPreferencesTable(ISchemaWrapper $schema): void
+    {
         $tableName = Preferences::TABLE;
-        if ($schema->hasTable($tableName)) return;
+        if ($schema->hasTable($tableName)) {
+            return;
+        }
 
         $table = $schema->createTable($tableName);
         $table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true, 'length' => 20]);
@@ -635,7 +703,6 @@ class Version20250715120000 extends SimpleMigrationStep
         $table->setPrimaryKey(['id']);
         $table->addUniqueIndex(['user_id'], 'agora_uniq_preferences');
     }
-
 
     /**
      * Find the actual table name in the schema (with or without 'oc_' prefix)
@@ -651,6 +718,5 @@ class Version20250715120000 extends SimpleMigrationStep
         }
         return null;
     }
-
 
 }

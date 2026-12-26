@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Controller;
 
-use OCA\Agora\Service\InquiryTypeService;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\CORS;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;

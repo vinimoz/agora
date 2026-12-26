@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
-use OCP\AppFramework\Db\Entity;
 use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
 
 /**
  * @method int getId()

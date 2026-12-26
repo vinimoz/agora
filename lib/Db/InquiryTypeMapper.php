@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
+use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\AppFramework\Db\QBMapper;
 
 /**
  * @template-extends QBMapper<InquiryType>
@@ -74,7 +74,6 @@ class InquiryTypeMapper extends QBMapper
         return $this->findEntities($qb);
     }
 
-
     public function inquiryTypeExists(string $inquiryType): bool
     {
         $qb = $this->db->getQueryBuilder();
@@ -131,7 +130,6 @@ class InquiryTypeMapper extends QBMapper
 
         return [];
     }
-
 
     public function getFamilyFromType(string $type): string
     {
@@ -194,14 +192,14 @@ class InquiryTypeMapper extends QBMapper
 
     public function getAllowComment(string $inquiryType): ?bool
     {
-	    $type = $this->findByType($inquiryType);
-	    $value = $type->getAllowComment();
-	    return $value === null ? null : (bool) $value;
+        $type = $this->findByType($inquiryType);
+        $value = $type->getAllowComment();
+        return $value === null ? null : (bool) $value;
     }
 
     public function getSupportFeature(string $inquiryType): ?string
     {
-	    $type = $this->findByType($inquiryType);
-	    return $type->getSupportFeature();
+        $type = $this->findByType($inquiryType);
+        return $type->getSupportFeature();
     }
 }

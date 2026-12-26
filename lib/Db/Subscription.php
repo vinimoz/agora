@@ -35,7 +35,6 @@ class Subscription extends Entity implements JsonSerializable
      */
     protected array $logEntries = [];
 
-
     public function __construct()
     {
         $this->addType('id', 'integer');

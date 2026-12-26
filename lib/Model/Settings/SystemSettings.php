@@ -50,8 +50,6 @@ class SystemSettings
         return $availability;
     }
 
-
-
     /**
      * Getters for core settings regarding share creation
      */

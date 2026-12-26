@@ -27,7 +27,7 @@ abstract class OptionEvent extends BaseEvent
         $this->activitySubjectParams['optionTitle'] = [
             'type' => 'highlight',
             'id' => (string)$this->option->getId(),
-            'name' => $this->option->getTitle() ?: $this->option->getText(), 
+            'name' => $this->option->getTitle() ?: $this->option->getText(),
         ];
     }
 }

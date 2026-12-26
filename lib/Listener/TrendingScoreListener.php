@@ -7,11 +7,11 @@
 
 namespace OCA\Agora\Listener;
 
+use OCA\Agora\Event\CommentAddEvent;
 use OCA\Agora\Event\InquiryCreatedEvent;
 use OCA\Agora\Event\InquiryUpdatedEvent;
-use OCA\Agora\Event\SupportAddEvent;
-use OCA\Agora\Event\CommentAddEvent;
 use OCA\Agora\Event\OptionCreatedEvent;
+use OCA\Agora\Event\SupportAddEvent;
 use OCA\Agora\Service\TrendingService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -22,13 +22,14 @@ class TrendingScoreListener implements IEventListener
     public function __construct(
         private TrendingService $trendingService,
         private LoggerInterface $logger,
-    ) {}
+    ) {
+    }
 
     public function handle(Event $event): void
     {
         $inquiryId = null;
         $shouldUpdate = false;
-        
+
         // Handle different event types
         if ($event instanceof InquiryUpdatedEvent || $event instanceof InquiryCreatedEvent) {
             $inquiry = $event->getInquiry();

@@ -16,9 +16,8 @@ use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
-use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
-use OCP\AppFramework\Services\IInitialState;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\Collaboration\Resources\LoadAdditionalScriptsEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
@@ -34,7 +33,6 @@ class PageController extends Controller
         IRequest $request,
         private NotificationService $notificationService,
         private IEventDispatcher $eventDispatcher,
-        private IInitialState $initialState, // Add this
     ) {
         parent::__construct($appName, $request);
     }
@@ -60,30 +58,30 @@ class PageController extends Controller
         return $response;
     }
 
-/**
-#[NoAdminRequired]
-#[NoCSRFRequired]
-#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
-#[FrontpageRoute(verb: 'GET', url: '/inquiry/{id}')]
-public function inquiry(int $id): TemplateResponse
-{
-    $this->notificationService->removeNotificationsForInquiry($id);
+    /**
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
+    #[FrontpageRoute(verb: 'GET', url: '/inquiry/{id}')]
+    public function inquiry(int $id): TemplateResponse
+    {
+        $this->notificationService->removeNotificationsForInquiry($id);
 
-    Util::addScript(AppConstants::APP_ID, 'agora-main');
-    $response = new TemplateResponse(AppConstants::APP_ID, 'main');
-    $csp = new ContentSecurityPolicy();
-    $csp->addAllowedWorkerSrcDomain('blob:');
-    $csp->addAllowedWorkerSrcDomain("'self'");
-    $response->setContentSecurityPolicy($csp);
-    return $response;
-}
- */
+        Util::addScript(AppConstants::APP_ID, 'agora-main');
+        $response = new TemplateResponse(AppConstants::APP_ID, 'main');
+        $csp = new ContentSecurityPolicy();
+        $csp->addAllowedWorkerSrcDomain('blob:');
+        $csp->addAllowedWorkerSrcDomain("'self'");
+        $response->setContentSecurityPolicy($csp);
+        return $response;
+    }
+     */
 
-/**
- * render inquiry page
- *
- * @param $id inquiry id
- */
+    /**
+     * render inquiry page
+     *
+     * @param $id inquiry id
+     */
     #[NoAdminRequired]
     #[NoCSRFRequired]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]

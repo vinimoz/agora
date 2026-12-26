@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace OCA\Agora\Model\Mail;
 
 use OCA\Agora\AppConstants;
-use OCA\Agora\Db\Option;
 use OCA\Agora\Db\Inquiry;
+use OCA\Agora\Db\Option;
 
 class ConfirmationMail extends MailBase
 {

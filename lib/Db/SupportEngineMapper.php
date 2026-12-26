@@ -9,12 +9,11 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
-use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
-use OCP\AppFramework\Db\QBMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
-use OCA\Agora\Db\SupportEngineSqlRepository;
+use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IDBConnection;
 
 /**
  * @template-extends QBMapper<SupportEngine>
@@ -70,13 +69,13 @@ class SupportEngineMapper extends QBMapper
             'target_ids' => $entity->getTargetIds(),
             'metadata' => $entity->getMetadata(),
         ];
-        
+
         $id = $this->sqlRepo->insertEngineWithJson(
-            self::TABLE, 
+            self::TABLE,
             $data,
             ['config', 'target_ids', 'metadata']
         );
-        
+
         return $this->find($id);
     }
 
@@ -92,13 +91,13 @@ class SupportEngineMapper extends QBMapper
 
         // Get the original entity from database to compare
         $original = $this->find($entity->getId());
-        
+
         if (!$original) {
             throw new DoesNotExistException('Entity not found for update');
         }
-        
+
         $data = [];
-        
+
         // Compare and only include changed fields
         if ($entity->getEngine() !== $original->getEngine()) {
             $data['engine'] = $entity->getEngine();
@@ -133,21 +132,21 @@ class SupportEngineMapper extends QBMapper
         if ($entity->getMetadata() !== $original->getMetadata()) {
             $data['metadata'] = $entity->getMetadata();
         }
-        
+
         if (!empty($data)) {
             $this->sqlRepo->updateEngineWithJson(
-                self::TABLE, 
-                $data, 
-                ['config', 'target_ids', 'metadata'],
-                $entity->getId()
+                self::TABLE,
+                $data,
+                $entity->getId(),
+                ['config', 'target_ids', 'metadata']
             );
         }
-        
+
         return $this->find($entity->getId());
     }
     /**
      * Find engines by inquiry ID
-     * 
+     *
      * @return SupportEngine[]
      */
     public function findByInquiryId(int $inquiryId): array
@@ -163,7 +162,7 @@ class SupportEngineMapper extends QBMapper
 
     /**
      * Find engines by inquiry group ID
-     * 
+     *
      * @return SupportEngine[]
      */
     public function findByInquiryGroupId(int $inquiryGroupId): array
@@ -179,7 +178,7 @@ class SupportEngineMapper extends QBMapper
 
     /**
      * Find engines by status
-     * 
+     *
      * @return SupportEngine[]
      */
     public function findByStatus(string $status): array
@@ -196,7 +195,7 @@ class SupportEngineMapper extends QBMapper
     /**
      * Find engines by target type and ID
      * Checks if target_id exists in the target_ids JSON array
-     * 
+     *
      * @return SupportEngine[]
      */
     public function findByTarget(string $targetType, int $targetId): array
@@ -241,7 +240,7 @@ class SupportEngineMapper extends QBMapper
 
     /**
      * Find active engines by target
-     * 
+     *
      * @return SupportEngine[]
      */
     public function findActiveByTarget(string $targetType, int $targetId): array
@@ -287,7 +286,7 @@ class SupportEngineMapper extends QBMapper
 
     /**
      * Find engines by type and inquiry
-     * 
+     *
      * @return SupportEngine[]
      */
     public function findByEngineType(int $inquiryId, string $engineType): array

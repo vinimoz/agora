@@ -9,17 +9,17 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Controller;
 
+use OCA\Agora\Service\InquiryGroupMiscService;
 use OCA\Agora\Service\InquiryGroupService;
 use OCA\Agora\Service\InquiryService;
+use OCA\Agora\Service\SupportEngineService;
+use OCA\Agora\Service\SupportResultService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
-use OCA\Agora\Service\SupportEngineService;
-use OCA\Agora\Service\SupportResultService;
-use OCA\Agora\Service\InquiryGroupMiscService;
 use OCP\AppFramework\Http\JSONResponse;
-use Psr\Log\LoggerInterface;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * @psalm-api
@@ -90,7 +90,6 @@ class InquiryGroupController extends BaseController
         }
     }
 
-
     /**
      * Get a single inquirygroup by ID
      *
@@ -102,10 +101,9 @@ class InquiryGroupController extends BaseController
     #[FrontpageRoute(verb: 'GET', url: '/inquirygroup/{inquiryGroupId}')]
     public function get(int $inquiryGroupId): JSONResponse
     {
-	    $inquiryGroup = $this->inquiryGroupService->get($inquiryGroupId, true, true);
-	    $supportEngine = $this->supportEngineService->getEnginesByInquiryGroup($inquiryGroupId);
-	    $supportResult = $this->supportResultService->getResultsByInquiryGroup($inquiryGroupId);
-
+        $inquiryGroup = $this->inquiryGroupService->get($inquiryGroupId, true, true);
+        $supportEngine = $this->supportEngineService->getEnginesByInquiryGroup($inquiryGroupId);
+        $supportResult = $this->supportResultService->getResultsByInquiryGroup($inquiryGroupId);
 
         return $this->response(
             fn () => [
@@ -126,9 +124,8 @@ class InquiryGroupController extends BaseController
     public function addGroup(): JSONResponse
     {
         try {
-            $rawData = $this->request->getParams('data');
+            $rawData = $this->request->getParams();
             $data = $rawData;
-
 
             if (empty($data['title'])) {
                 throw new \InvalidArgumentException('Title is required');
@@ -179,60 +176,59 @@ class InquiryGroupController extends BaseController
     public function updateGroup(int $inquiryGroupId): JSONResponse
     {
         try {
-            $data = $this->request->getParams('data');
+            $data = $this->request->getParams();
 
-	    $visibilityGroups = null;
-	    $visibilityUsers = null;
+            $visibilityGroups = null;
+            $visibilityUsers = null;
 
             if (isset($data['configuration']['visibilityGroups']) && is_array($data['configuration']['visibilityGroups'])) {
-                   $visibilityGroups = $data['configuration']['visibilityGroups'];
-	    }
+                $visibilityGroups = $data['configuration']['visibilityGroups'];
+            }
 
             if (isset($data['configuration']['visibilityUsers']) && is_array($data['configuration']['visibilityUsers'])) {
-                   $visibilityUsers = $data['configuration']['visibilityUsers'];
-	    }
+                $visibilityUsers = $data['configuration']['visibilityUsers'];
+            }
 
-
-	    $this->logger->error('UPDATE GROUP', ['data' => $data]);
-	    return $this->response(
-            fn () => [
-                'inquiryGroup' => $this->inquiryGroupService->updateGroup(
-                    inquiryGroupId: $inquiryGroupId,
-                    title: $data['title'] ?? null,
-                    titleExt: $data['titleExt'] ?? null,
-                    description: $data['description'] ?? null,
-                    type: $data['type'] ?? null,
-		    parentId: $data['parentId'] ?? null,
-		    protected: array_key_exists('protected', $data['configuration'] ?? [])
+            $this->logger->error('UPDATE GROUP', ['data' => $data]);
+            return $this->response(
+                fn () => [
+                    'inquiryGroup' => $this->inquiryGroupService->updateGroup(
+                        inquiryGroupId: $inquiryGroupId,
+                        title: $data['title'] ?? null,
+                        titleExt: $data['titleExt'] ?? null,
+                        description: $data['description'] ?? null,
+                        type: $data['type'] ?? null,
+                        parentId: $data['parentId'] ?? null,
+                        protected: array_key_exists('protected', $data['configuration'] ?? [])
     ? filter_var($data['configuration']['protected'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
     : null,
-                    groupStatus: $data['groupStatus'] ?? 'draft',
-                    expire: $data['expire'] ?? null,
-                    miscFields: $data['miscFields'] ?? null,
-                    visibility: $data['configuration']['visibility'] ?? null,
-                    visibilityGroups: $data['configuration']['visibilityGroups'] ?? null,
-                    visibilityUsers: $data['configuration']['visibilityUsers'] ?? null,
-                ),
-            ],
-        );
-	} catch (\InvalidArgumentException $e) {
-		return new JSONResponse(
-			['error' => 'VALIDATION_ERROR', 'message' => $e->getMessage()],
-			Http::STATUS_BAD_REQUEST
-		);
-	} catch (\Exception $e) {
-		$this->logger->critical(
-			'Server error updating inquiry group',
-			[
-				'exception' => $e->getMessage(),
-				'trace' => $e->getTraceAsString()
-			]
-		);
-		return new JSONResponse(
-			['error' => 'SERVER_ERROR', 'message' => 'An unexpected error occurred'],
-			Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}
+                        groupStatus: $data['groupStatus'] ?? 'draft',
+                        expire: $data['expire'] ?? null,
+                        miscFields: $data['miscFields'] ?? null,
+                        visibility: $data['configuration']['visibility'] ?? null,
+                        visibilityGroups: $data['configuration']['visibilityGroups'] ?? null,
+                        visibilityUsers: $data['configuration']['visibilityUsers'] ?? null,
+                    ),
+                ],
+            );
+        } catch (\InvalidArgumentException $e) {
+            return new JSONResponse(
+                ['error' => 'VALIDATION_ERROR', 'message' => $e->getMessage()],
+                Http::STATUS_BAD_REQUEST
+            );
+        } catch (\Exception $e) {
+            $this->logger->critical(
+                'Server error updating inquiry group',
+                [
+                    'exception' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]
+            );
+            return new JSONResponse(
+                ['error' => 'SERVER_ERROR', 'message' => 'An unexpected error occurred'],
+                Http::STATUS_INTERNAL_SERVER_ERROR
+            );
+        }
     }
 
     /**
@@ -246,11 +242,11 @@ class InquiryGroupController extends BaseController
     #[FrontpageRoute(verb: 'DELETE', url: '/inquirygroup/delete/{inquiryGroupId}')]
     public function deleteGroup(int $inquiryGroupId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'success' => $this->inquiryGroupService->deleteGroup($inquiryGroupId),
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'success' => $this->inquiryGroupService->deleteGroup($inquiryGroupId),
+            ]
+        );
     }
 
     /**
@@ -265,12 +261,12 @@ class InquiryGroupController extends BaseController
     #[FrontpageRoute(verb: 'POST', url: '/inquirygroup/new/inquiry/{inquiryId}')]
     public function add(int $inquiryId, string $inquiryGroupName = ''): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'inquiryGroup' => $this->inquiryGroupService->addInquiryToInquiryGroup($inquiryId, inquiryGroupName: $inquiryGroupName),
-			    'inquiry' => $this->inquiryService->get($inquiryId),
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'inquiryGroup' => $this->inquiryGroupService->addInquiryToInquiryGroup($inquiryId, inquiryGroupName: $inquiryGroupName),
+                'inquiry' => $this->inquiryService->get($inquiryId),
+            ]
+        );
     }
 
     /**
@@ -285,12 +281,12 @@ class InquiryGroupController extends BaseController
     #[FrontpageRoute(verb: 'PUT', url: '/inquirygroup/{inquiryGroupId}/inquiry/{inquiryId}')]
     public function addInquiry(int $inquiryId, int $inquiryGroupId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'inquiryGroup' => $this->inquiryGroupService->addInquiryToInquiryGroup($inquiryId, $inquiryGroupId),
-			    'inquiry' => $this->inquiryService->get($inquiryId),
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'inquiryGroup' => $this->inquiryGroupService->addInquiryToInquiryGroup($inquiryId, $inquiryGroupId),
+                'inquiry' => $this->inquiryService->get($inquiryId),
+            ]
+        );
     }
 
     /**
@@ -306,16 +302,16 @@ class InquiryGroupController extends BaseController
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'PUT', url: '/inquirygroup/{inquiryGroupId}/update')]
     public function update(
-	    int $inquiryGroupId,
-	    string $name,
-	    string $titleExt,
-	    ?string $description,
+        int $inquiryGroupId,
+        string $name,
+        string $titleExt,
+        ?string $description,
     ): JSONResponse {
-	    return $this->response(
-		    fn () => [
-			    'inquiryGroup' => $this->inquiryGroupService->updateInquiryGroup($inquiryGroupId, $name, $titleExt, $description),
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'inquiryGroup' => $this->inquiryGroupService->updateInquiryGroup($inquiryGroupId, $name, $titleExt, $description),
+            ]
+        );
     }
 
     /**
@@ -330,19 +326,18 @@ class InquiryGroupController extends BaseController
     #[FrontpageRoute(verb: 'DELETE', url: '/inquirygroup/{inquiryGroupId}/inquiry/{inquiryId}')]
     public function removeInquiry(int $inquiryId, int $inquiryGroupId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'inquiryGroup' => $this->inquiryGroupService->removeInquiryFromInquiryGroup($inquiryId, $inquiryGroupId),
-			    'inquiry' => $this->inquiryService->get($inquiryId),
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'inquiryGroup' => $this->inquiryGroupService->removeInquiryFromInquiryGroup($inquiryId, $inquiryGroupId),
+                'inquiry' => $this->inquiryService->get($inquiryId),
+            ]
+        );
     }
 
     /**
      * Reorder inquiries in a group
      *
      * @param int   $inquiryGroupId Inquiry group id
-     * @param array $inquiryIds     Ordered list of inquiry ids
      *
      * psalm-return JSONResponse<array{inquiryGroup: InquiryGroup}>
      */
@@ -350,32 +345,31 @@ class InquiryGroupController extends BaseController
     #[FrontpageRoute(verb: 'PUT', url: '/inquirygroup/{inquiryGroupId}/reorder')]
     public function reorderInquiries(int $inquiryGroupId): JSONResponse
     {
-	    try {
-		    $rawData = $this->request->getParams('data');
-		    $data = $rawData;
+        try {
+            $rawData = $this->request->getParams();
+            $data = $rawData;
 
-		    if (!isset($data['inquiryIds']) || !is_array($data['inquiryIds'])) {
-			    throw new \InvalidArgumentException('inquiryIds array is required');
-		    }
+            if (!isset($data['inquiryIds']) || !is_array($data['inquiryIds'])) {
+                throw new \InvalidArgumentException('inquiryIds array is required');
+            }
 
-		    return $this->response(
-			    fn () => [
-				    'inquiryGroup' => $this->inquiryGroupService->reorderInquiries($inquiryGroupId, $data['inquiryIds']),
-			    ]
-		    );
-	    } catch (\InvalidArgumentException $e) {
-		    return new JSONResponse(
-			    ['error' => 'VALIDATION_ERROR', 'message' => $e->getMessage()],
-			    Http::STATUS_BAD_REQUEST
-		    );
-	    }
+            return $this->response(
+                fn () => [
+                    'inquiryGroup' => $this->inquiryGroupService->reorderInquiries($inquiryGroupId, $data['inquiryIds']),
+                ]
+            );
+        } catch (\InvalidArgumentException $e) {
+            return new JSONResponse(
+                ['error' => 'VALIDATION_ERROR', 'message' => $e->getMessage()],
+                Http::STATUS_BAD_REQUEST
+            );
+        }
     }
 
     /**
      * Change owner of an inquiry group
      *
      * @param int    $inquiryGroupId Inquiry group id
-     * @param string $newOwnerId     New owner user id
      *
      * psalm-return JSONResponse<array{inquiryGroup: InquiryGroup}>
      */
@@ -383,25 +377,25 @@ class InquiryGroupController extends BaseController
     #[FrontpageRoute(verb: 'PUT', url: '/inquirygroup/{inquiryGroupId}/change-owner')]
     public function changeOwner(int $inquiryGroupId): JSONResponse
     {
-	    try {
-		    $rawData = $this->request->getParams('data');
-		    $data = $rawData;
+        try {
+            $rawData = $this->request->getParams();
+            $data = $rawData;
 
-		    if (empty($data['newOwnerId'])) {
-			    throw new \InvalidArgumentException('newOwnerId is required');
-		    }
+            if (empty($data['newOwnerId'])) {
+                throw new \InvalidArgumentException('newOwnerId is required');
+            }
 
-		    return $this->response(
-			    fn () => [
-				    'inquiryGroup' => $this->inquiryGroupService->changeOwner($inquiryGroupId, $data['newOwnerId']),
-			    ]
-		    );
-	    } catch (\InvalidArgumentException $e) {
-		    return new JSONResponse(
-			    ['error' => 'VALIDATION_ERROR', 'message' => $e->getMessage()],
-			    Http::STATUS_BAD_REQUEST
-		    );
-	    }
+            return $this->response(
+                fn () => [
+                    'inquiryGroup' => $this->inquiryGroupService->changeOwner($inquiryGroupId, $data['newOwnerId']),
+                ]
+            );
+        } catch (\InvalidArgumentException $e) {
+            return new JSONResponse(
+                ['error' => 'VALIDATION_ERROR', 'message' => $e->getMessage()],
+                Http::STATUS_BAD_REQUEST
+            );
+        }
     }
 
     /**
@@ -415,10 +409,10 @@ class InquiryGroupController extends BaseController
     #[FrontpageRoute(verb: 'POST', url: '/inquirygroup/{inquiryGroupId}/clone')]
     public function cloneGroup(int $inquiryGroupId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'inquiryGroup' => $this->inquiryGroupService->cloneGroup($inquiryGroupId),
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'inquiryGroup' => $this->inquiryGroupService->cloneGroup($inquiryGroupId),
+            ]
+        );
     }
 }

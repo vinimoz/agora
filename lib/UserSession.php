@@ -10,18 +10,18 @@ declare(strict_types=1);
 namespace OCA\Agora;
 
 use Exception;
+use OCA\Agora\Db\InquiryStatusMapper;
+use OCA\Agora\Db\InquiryTypeMapper;
+use OCA\Agora\Db\ModerationStatusMapper;
 use OCA\Agora\Db\Share;
 use OCA\Agora\Db\ShareMapper;
 use OCA\Agora\Db\UserMapper;
-use OCA\Agora\Db\ModerationStatusMapper;
-use OCA\Agora\Db\InquiryStatusMapper;
-use OCA\Agora\Db\InquiryTypeMapper;
 use OCA\Agora\Model\User\Cron;
 use OCA\Agora\Model\User\Ghost;
 use OCA\Agora\Model\UserBase;
 use OCP\ISession;
-use OCP\IUserSession;
 use OCP\IUser;
+use OCP\IUserSession;
 
 class UserSession
 {
@@ -101,11 +101,15 @@ class UserSession
 
         return $this->currentUser;
     }
-public function isAdmin(): bool
-{
-    return $this->getCurrentUser()->isAdmin();
-}
+    public function isAdmin(): bool
+    {
+        return $this->getCurrentUser()->isAdmin();
+    }
 
+    public function isGroupEditor(): bool
+    {
+        return $this->getCurrentUser()->getIsGroupEditor();
+    }
 
     public function getCurrentUserId(): string
     {
@@ -208,12 +212,12 @@ public function isAdmin(): bool
     }
 
     /**
- * @return IUser|null
+ * @return IUser
  */
 
     public function getUser(): IUser
     {
-        return $this->userSession->getUser(self::CLIENT_ID);
+        return $this->userSession->getUser();
     }
 
     public function getClientId(): string
@@ -244,13 +248,13 @@ public function isAdmin(): bool
                 continue;
             }
 
-                $fields = $type->getFields() ?? [];
+            $fields = $type->getFields() ?? [];
 
             if ($specificType !== null) {
                 return is_array($fields) ? $fields : [];
             }
 
-                $result[$type->getInquiryType()] = is_array($fields) ? $fields : [];
+            $result[$type->getInquiryType()] = is_array($fields) ? $fields : [];
         }
 
         return $result;

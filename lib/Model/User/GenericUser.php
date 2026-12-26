@@ -26,7 +26,7 @@ class GenericUser extends UserBase
         string $location = '',
         array $groups = [],
     ) {
-        parent::__construct($id, $type, $displayName, $emailAddress, $languageCode, $localeCode, $location, $timeZoneName, $groups);
+        parent::__construct($id, $type, $displayName, $emailAddress, $languageCode, $localeCode, $timeZoneName, $location, $groups);
 
         $this->description = $this->l10n->t('External participant');
         $this->richObjectType = UserBase::TYPE_GUEST;

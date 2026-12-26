@@ -1,21 +1,21 @@
 <?php
 
 namespace OCA\Agora\Controller;
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 use OCP\ILogger;
+use OCP\IRequest;
 
-class ImportController extends Controller {
-    
+class ImportController extends Controller
+{
     private $logger;
-    
+
     public function __construct(
         string $appName,
         IRequest $request,
@@ -24,11 +24,12 @@ class ImportController extends Controller {
         parent::__construct($appName, $request);
         $this->logger = $logger;
     }
-    
+
     /**
      * @NoAdminRequired
      */
-    public function importFile(): JSONResponse {
+    public function importFile(): JSONResponse
+    {
         try {
             $uploadedFile = $this->request->getUploadedFile('file');
             if (!$uploadedFile) {
@@ -39,6 +40,7 @@ class ImportController extends Controller {
                 throw new \Exception('File too large');
             }
 
+            $filePath = $uploadedFile['tmp_name'];
             $finfo = new \finfo(FILEINFO_MIME_TYPE);
             $mime = $finfo->file($filePath);
 
@@ -54,8 +56,6 @@ class ImportController extends Controller {
                 throw new \Exception('Invalid file type');
             }
 
-
-            $filePath = $uploadedFile['tmp_name'];
             $fileName = $uploadedFile['name'];
             $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
@@ -78,29 +78,31 @@ class ImportController extends Controller {
         }
     }
 
-    private function extractText(string $filePath, string $extension): string {
+    private function extractText(string $filePath, string $extension): string
+    {
         switch ($extension) {
-        case 'docx':
-            return $this->extractDocxText($filePath);
-        case 'doc':
-            return $this->extractDocText($filePath);
-        case 'odt':
-            return $this->extractOdtText($filePath);
-        case 'pdf':
-            return $this->extractPdfText($filePath);
-        case 'html':
-        case 'htm':
-            return $this->extractHtmlText($filePath);
-        case 'md':
-        case 'markdown':
-        case 'txt':
-            return file_get_contents($filePath);
-        default:
-            throw new \Exception("Unsupported file format: {$extension}");
+            case 'docx':
+                return $this->extractDocxText($filePath);
+            case 'doc':
+                return $this->extractDocText($filePath);
+            case 'odt':
+                return $this->extractOdtText($filePath);
+            case 'pdf':
+                return $this->extractPdfText($filePath);
+            case 'html':
+            case 'htm':
+                return $this->extractHtmlText($filePath);
+            case 'md':
+            case 'markdown':
+            case 'txt':
+                return file_get_contents($filePath);
+            default:
+                throw new \Exception("Unsupported file format: {$extension}");
         }
     }
 
-    private function extractDocxText(string $filePath): string {
+    private function extractDocxText(string $filePath): string
+    {
         $zip = new \ZipArchive();
         $text = '';
 
@@ -122,8 +124,8 @@ class ImportController extends Controller {
         return $text;
     }
 
-
-    private function extractDocText(string $filePath): string {
+    private function extractDocText(string $filePath): string
+    {
         $content = file_get_contents($filePath);
         $text = preg_replace('/[^\p{L}\p{N}\s\.\,\!\?\;\:\'\"\(\)\[\]\{\}\<\>\/\-\=\+\*\&\^\%@\#\$\€\£\\\|]/u', ' ', $content);
         $text = preg_replace('/\s+/', ' ', $text);
@@ -135,7 +137,8 @@ class ImportController extends Controller {
         return $text;
     }
 
-    private function extractOdtText(string $filePath): string {
+    private function extractOdtText(string $filePath): string
+    {
         $zip = new \ZipArchive();
         $text = '';
 
@@ -157,11 +160,13 @@ class ImportController extends Controller {
         return $text;
     }
 
-    private function extractPdfText(string $filePath): string {
+    private function extractPdfText(string $filePath): string
+    {
         throw new \Exception('PDF text extraction is not supported. Please convert to a supported format.');
     }
 
-    private function extractHtmlText(string $filePath): string {
+    private function extractHtmlText(string $filePath): string
+    {
         $html = file_get_contents($filePath);
         $html = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $html);
         $html = preg_replace('/<style\b[^>]*>(.*?)<\/style>/is', '', $html);
@@ -170,7 +175,8 @@ class ImportController extends Controller {
         return $text;
     }
 
-    private function analyzeStructure(string $content): array {
+    private function analyzeStructure(string $content): array
+    {
         $lines = explode("\n", $content);
         $sections = [];
         $chapterCount = 0;
@@ -181,7 +187,9 @@ class ImportController extends Controller {
 
         foreach ($lines as $lineNum => $line) {
             $line = trim($line);
-            if (empty($line)) continue;
+            if (empty($line)) {
+                continue;
+            }
 
             $lowerLine = strtolower($line);
 
@@ -217,7 +225,9 @@ class ImportController extends Controller {
                     'number' => $matches[1],
                     'lineNumber' => $lineNum
                 ];
-                if ($type === 'chapter') $chapterCount++;
+                if ($type === 'chapter') {
+                    $chapterCount++;
+                }
             }
         }
 

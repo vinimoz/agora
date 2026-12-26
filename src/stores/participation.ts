@@ -30,6 +30,7 @@ import {
   PermissionContext,
 } from '../utils/permissions'
 import { useInquiryGroupStore } from './inquiryGroup'
+import { useInquiryGroupsStore } from './inquiryGroups'
 
 export interface ParticipationStore {
   participation: ParticipationPolicy | null
@@ -43,10 +44,8 @@ function buildParticipationContext(state: ParticipationStore): PermissionContext
   if (!target) return null
 
   if (target.type === 'inquiry_group') {
-    const groupStore = useInquiryGroupStore()
-    const group =
-      groupStore.byId(target.id) ??
-      (groupStore.id === target.id ? groupStore.inquiryGroup : undefined)
+    const groupsStore = useInquiryGroupsStore()
+    const group = groupsStore.byId(target.id)
     if (!group) return null
     return createInquiryGroupContext(group)
   }

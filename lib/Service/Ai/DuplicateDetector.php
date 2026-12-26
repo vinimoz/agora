@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -6,12 +7,14 @@
 
 namespace OCA\Agora\Service\Ai;
 
-class DuplicateDetector {
+class DuplicateDetector
+{
     private $promptRepository;
     private $aiClient;
     private $similarityThreshold = 0.8;
 
-    public function __construct(PromptRepository $promptRepository, $aiClient) {
+    public function __construct(PromptRepository $promptRepository, $aiClient)
+    {
         $this->promptRepository = $promptRepository;
         $this->aiClient = $aiClient;
     }
@@ -19,7 +22,8 @@ class DuplicateDetector {
     /**
      * Check if content is duplicate of existing content
      */
-    public function isDuplicate(string $newContent, array $existingContent): bool {
+    public function isDuplicate(string $newContent, array $existingContent): bool
+    {
         $prompt = $this->promptRepository->getPrompt('duplicate_check', [
             'new_content' => $newContent,
             'existing_content' => json_encode($existingContent)
@@ -28,14 +32,15 @@ class DuplicateDetector {
         $response = $this->aiClient->complete($prompt);
         $result = json_decode($response, true);
 
-        return ($result['is_duplicate'] ?? false) && 
+        return ($result['is_duplicate'] ?? false) &&
                ($result['similarity_score'] ?? 0) >= $this->similarityThreshold;
     }
 
     /**
      * Find similar content
      */
-    public function findSimilarContent(string $content, array $corpus): array {
+    public function findSimilarContent(string $content, array $corpus): array
+    {
         $prompt = $this->promptRepository->getPrompt('similarity_search', [
             'content' => $content,
             'corpus' => json_encode($corpus)
@@ -48,7 +53,8 @@ class DuplicateDetector {
     /**
      * Get duplicate groups from content collection
      */
-    public function findDuplicateGroups(array $contents): array {
+    public function findDuplicateGroups(array $contents): array
+    {
         $prompt = $this->promptRepository->getPrompt('duplicate_groups', [
             'contents' => json_encode($contents)
         ]);
@@ -60,7 +66,8 @@ class DuplicateDetector {
     /**
      * Generate semantic hash for content
      */
-    public function generateContentHash(string $content): string {
+    public function generateContentHash(string $content): string
+    {
         $prompt = $this->promptRepository->getPrompt('semantic_hash', [
             'content' => $content
         ]);
@@ -68,7 +75,8 @@ class DuplicateDetector {
         return $this->aiClient->complete($prompt);
     }
 
-    public function setSimilarityThreshold(float $threshold): void {
+    public function setSimilarityThreshold(float $threshold): void
+    {
         $this->similarityThreshold = $threshold;
     }
 }

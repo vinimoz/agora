@@ -51,7 +51,6 @@ class RequestAttributesMiddleware extends Middleware
             $this->userSession->setClientTimeZone($clientTimeZone);
         }
 
-
         if ($this->hasAttribute($reflectionMethod, ShareTokenRequired::class)) {
             $this->userSession->setShareToken($this->getShareTokenFromURI());
         }

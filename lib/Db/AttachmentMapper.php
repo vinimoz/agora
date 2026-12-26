@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
-use OCA\Agora\UserSession;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -22,7 +21,6 @@ class AttachmentMapper extends QBMapperWithUser
 
     public function __construct(
         IDBConnection $db,
-        private UserSession $userSession,
     ) {
         parent::__construct($db, self::TABLE, Attachment::class);
     }
@@ -59,7 +57,7 @@ class AttachmentMapper extends QBMapperWithUser
      * @throws \OCP\AppFramework\Db\DoesNotExistException
      * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException
      */
-    public function findByFileGroupId(int $inquiryId, int $fileId): Attachment
+    public function findByFileGroupId(int $inquiryId, string $fileId): Attachment
     {
         $qb = $this->buildQuery();
         $qb->where($qb->expr()->eq(self::TABLE . '.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_STR)))
@@ -76,7 +74,7 @@ class AttachmentMapper extends QBMapperWithUser
      * @throws \OCP\AppFramework\Db\DoesNotExistException
      * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException
      */
-    public function findByFileId(int $inquiryId, int $fileId): Attachment
+    public function findByFileId(int $inquiryId, string $fileId): Attachment
     {
         $qb = $this->buildQuery();
         $qb->where($qb->expr()->eq(self::TABLE . '.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_STR)))
@@ -158,7 +156,6 @@ class AttachmentMapper extends QBMapperWithUser
             ->where($qb->expr()->eq('group_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)));
         return $qb->executeStatement();
     }
-
 
     public function deleteByInquiryId(int $inquiryId): int
     {

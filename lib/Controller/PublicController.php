@@ -11,23 +11,22 @@ namespace OCA\Agora\Controller;
 
 use OCA\Agora\AppConstants;
 use OCA\Agora\Attributes\ShareTokenRequired;
+use OCA\Agora\Db\Participation;
 use OCA\Agora\Model\SentResult;
 use OCA\Agora\Model\Settings\AppSettings;
-use OCA\Agora\Db\Participation;
-use OCA\Agora\Service\ParticipationService;
+use OCA\Agora\Service\AttachmentService;
 use OCA\Agora\Service\CommentService;
+use OCA\Agora\Service\InquiryService;
 use OCA\Agora\Service\MailService;
 use OCA\Agora\Service\OptionService;
-use OCA\Agora\Service\InquiryService;
-use OCA\Agora\Service\AttachmentService;
-use OCA\Agora\Service\InquiryLinkService;
+use OCA\Agora\Service\ParticipationService;
 use OCA\Agora\Service\ShareService;
 use OCA\Agora\Service\SubscriptionService;
-use OCA\Agora\Service\SystemService;
-use OCA\Agora\Service\SupportService;
-use OCA\Agora\Service\WatchService;
 use OCA\Agora\Service\SupportEngineService;
 use OCA\Agora\Service\SupportResultService;
+use OCA\Agora\Service\SupportService;
+use OCA\Agora\Service\SystemService;
+use OCA\Agora\Service\WatchService;
 use OCA\Agora\UserSession;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -61,14 +60,13 @@ class PublicController extends BaseController
         private OptionService $optionService,
         private InquiryService $inquiryService,
         private ShareService $shareService,
-        private InquiryLinkService $inquiryLinkService,
         private AttachmentService $attachmentService,
         private SubscriptionService $subscriptionService,
         private SystemService $systemService,
-	private SupportService $supportService,
-    private SupportEngineService $engineService,
-    private SupportResultService $resultService,
-    private ParticipationService $participationService,
+        private SupportService $supportService,
+        private SupportEngineService $engineService,
+        private SupportResultService $resultService,
+        private ParticipationService $participationService,
         private WatchService $watchService,
     ) {
         parent::__construct($appName, $request);
@@ -103,62 +101,62 @@ class PublicController extends BaseController
     #[FrontpageRoute(verb: 'GET', url: '/s/{token}/inquiry')]
     public function getInquiry(): JSONResponse
     {
-	    return $this->response(
-    function () {
-        $share = $this->userSession->getShare();
-        return [
-            'inquiry' => $this->inquiryService->get($share->getInquiryId()),
-            'supports' => $this->supportService->list($share->getInquiryId(), false),
-            'comments' => $this->commentService->list($share->getInquiryId()),
-            'shares' => $this->shareService->list($share->getInquiryId()),
-            'subscribed' => $this->subscriptionService->get($share->getInquiryId()),
-            'attachments' => $this->attachmentService->getAll($share->getInquiryId(), 0),
-            'participationPolicies' => $this->participationService->getPoliciesWithRelations(
-                'inquiry',
-                $share->getInquiryId(),
-            ),
-        ];
-    }
-);
+        return $this->response(
+            function () {
+                $share = $this->userSession->getShare();
+                return [
+                    'inquiry' => $this->inquiryService->get($share->getInquiryId()),
+                    'supports' => $this->supportService->list($share->getInquiryId(), false),
+                    'comments' => $this->commentService->list($share->getInquiryId()),
+                    'shares' => $this->shareService->list($share->getInquiryId()),
+                    'subscribed' => $this->subscriptionService->get($share->getInquiryId()),
+                    'attachments' => $this->attachmentService->getAll($share->getInquiryId(), 0),
+                    'participationPolicies' => $this->participationService->getPoliciesWithRelations(
+                        'inquiry',
+                        $share->getInquiryId(),
+                    ),
+                ];
+            }
+        );
     }
 
     /**
      * get session information
      */
-#[PublicPage]
-#[ShareTokenRequired]
-#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
-#[FrontpageRoute(verb: 'GET', url: '/s/{token}/session')]
-public function getSession(): JSONResponse
-{
-    $share = $this->userSession->getShare();
-    $inquiryId = $share->getInquiryId();
-    $userId = $this->userSession->getCurrentUserId();
+    #[PublicPage]
+    #[ShareTokenRequired]
+    #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
+    #[FrontpageRoute(verb: 'GET', url: '/s/{token}/session')]
+    public function getSession(): JSONResponse
+    {
+        $share = $this->userSession->getShare();
+        $inquiryId = $share->getInquiryId();
+        $userId = $this->userSession->getCurrentUserId();
 
-    $level = $this->participationService->resolveForShare(
-        $userId,
-        Participation::TARGET_INQUIRY,
-        $inquiryId,
-        (int) $share->getParticipationLevel(),
-    );
+        $level = $this->participationService->resolveForShare(
+            $userId,
+            Participation::TARGET_INQUIRY,
+            $inquiryId,
+            (int) $share->getParticipationLevel(),
+        );
 
-    return $this->response(
-        fn () => [
-            'token' => $share->getToken(),
-            'currentUser' => $this->userSession->getCurrentUser(),
-            'appPermissions' => $this->appSettings->getPermissionsArray(),
-            'appSettings' => $this->appSettings->getAppSettings(),
-            'share' => $share,
-            'participation' => [
-                'level'            => $level,
-                'canVote'          => ($level & 1) === 1,
-                'canComment'       => ($level & 2) === 2,
-                'canAccessOptions' => ($level & 4) === 4,
-                'canCreate'        => ($level & 8) === 8,
-            ],
-        ]
-    );
-}
+        return $this->response(
+            fn () => [
+                'token' => $share->getToken(),
+                'currentUser' => $this->userSession->getCurrentUser(),
+                'appPermissions' => $this->appSettings->getPermissionsArray(),
+                'appSettings' => $this->appSettings->getAppSettings(),
+                'share' => $share,
+                'participation' => [
+                    'level'            => $level,
+                    'canVote'          => ($level & 1) === 1,
+                    'canComment'       => ($level & 2) === 2,
+                    'canAccessOptions' => ($level & 4) === 4,
+                    'canCreate'        => ($level & 8) === 8,
+                ],
+            ]
+        );
+    }
     /**
      * Watch inquiry for updates
   *
@@ -213,18 +211,18 @@ public function getSession(): JSONResponse
     }
 
     #[PublicPage]
-#[ShareTokenRequired]
-#[FrontpageRoute(verb: 'DELETE', url: '/s/{token}/user')]
-public function deleteUser(): JSONResponse
-{
-    $inquiryId = $this->userSession->getShare()->getInquiryId();
-    $this->supportService->deleteUserFromInquiry($inquiryId);
-    return $this->response(fn () => [
-        'inquiry'  => $this->inquiryService->get($inquiryId),
-        'options'  => $this->optionService->listByTargetId($inquiryId),
-        'supports' => $this->supportService->list($inquiryId, false),
-    ]);
-}
+    #[ShareTokenRequired]
+    #[FrontpageRoute(verb: 'DELETE', url: '/s/{token}/user')]
+    public function deleteUser(): JSONResponse
+    {
+        $inquiryId = $this->userSession->getShare()->getInquiryId();
+        $this->supportService->deleteUserFromInquiry($inquiryId);
+        return $this->response(fn () => [
+            'inquiry'  => $this->inquiryService->get($inquiryId),
+            'options'  => $this->optionService->listByTargetId($inquiryId),
+            'supports' => $this->supportService->list($inquiryId, false),
+        ]);
+    }
 
     /**
      * Delete current user's orphaned supports
@@ -268,22 +266,22 @@ public function deleteUser(): JSONResponse
      * @param array $option     Options text for text inquiry
      */
     #[PublicPage]
-#[ShareTokenRequired]
-#[FrontpageRoute(verb: 'POST', url: '/s/{token}/option')]
-public function addOption(array $option): JSONResponse
-{
-    $inquiryId = $this->userSession->getShare()->getInquiryId();
-    return $this->response(
-        fn () => [
-            'option'   => $this->optionService->create(
-                array_merge($option, ['targetId' => $inquiryId])
-            ),
-            'options'  => $this->optionService->listByTargetId($inquiryId),
-            'supports' => $this->supportService->list($inquiryId, false),
-        ],
-        Http::STATUS_CREATED
-    );
-}
+    #[ShareTokenRequired]
+    #[FrontpageRoute(verb: 'POST', url: '/s/{token}/option')]
+    public function addOption(array $option): JSONResponse
+    {
+        $inquiryId = $this->userSession->getShare()->getInquiryId();
+        return $this->response(
+            fn () => [
+                'option'   => $this->optionService->create(
+                    array_merge($option, ['targetId' => $inquiryId])
+                ),
+                'options'  => $this->optionService->listByTargetId($inquiryId),
+                'supports' => $this->supportService->list($inquiryId, false),
+            ],
+            Http::STATUS_CREATED
+        );
+    }
 
     /**
      * Delete option
@@ -316,7 +314,7 @@ public function addOption(array $option): JSONResponse
     {
         return $this->response(
             fn () => [
-                'option' => $this->optionService->delete($optionId,true)
+                'option' => $this->optionService->delete($optionId, true)
             ]
         );
     }
@@ -327,29 +325,34 @@ public function addOption(array $option): JSONResponse
      * @param int    $optionId inquiry id
      * @param string $setTo    Answer string
      */
-#[PublicPage]
-#[ShareTokenRequired]
-#[FrontpageRoute(verb: 'PUT', url: '/s/{token}/support')]
-public function setSupport(
-    int $optionId = 0,
-    mixed $value = null,
-    int $weight = 1,
-    ?int $engineId = null,
-): JSONResponse {
-    $inquiryId = $this->userSession->getShare()->getInquiryId();
-    $userId    = $this->userSession->getCurrentUserId();
+    #[PublicPage]
+    #[ShareTokenRequired]
+    #[FrontpageRoute(verb: 'PUT', url: '/s/{token}/support')]
+    public function setSupport(
+        int $optionId = 0,
+        mixed $value = null,
+        int $weight = 1,
+        ?int $engineId = null,
+    ): JSONResponse {
+        $inquiryId = $this->userSession->getShare()->getInquiryId();
+        $userId    = $this->userSession->getCurrentUserId();
 
-    return $this->response(
-        fn () => [
-            'support'   => $this->supportService->addSupport(
-                $inquiryId, $userId, $value, $optionId, $weight, $engineId
-            ),
-            'inquiry'   => $this->inquiryService->get($inquiryId),
-            'supports'  => $this->supportService->list($inquiryId, false),
-            'options'   => $this->optionService->listByTargetId($inquiryId),
-        ]
-    );
-}
+        return $this->response(
+            fn () => [
+                'support'   => $this->supportService->addSupport(
+                    $inquiryId,
+                    $userId,
+                    $value,
+                    $optionId,
+                    $weight,
+                    $engineId
+                ),
+                'inquiry'   => $this->inquiryService->get($inquiryId),
+                'supports'  => $this->supportService->list($inquiryId, false),
+                'options'   => $this->optionService->listByTargetId($inquiryId),
+            ]
+        );
+    }
     /**
      * Get Comments
      */
@@ -379,25 +382,25 @@ public function setSupport(
     {
         return $this->response(
             fn () => [
-                'comment' => $this->commentService->add($message, $this->userSession->getShare()->getInquiryId())
+                'comment' => $this->commentService->add($message, $this->userSession->getShare()->getInquiryId(), 0, false)
             ]
         );
     }
     /**
      * Delete Support
   *
-     * @param int $commentId Id of comment to delete
+     * @param int $supportId Id of comment to delete
      */
     #[PublicPage]
     #[ShareTokenRequired]
     #[OpenAPI(OpenAPI::SCOPE_IGNORE)]
-#[FrontpageRoute(verb: 'DELETE', url: '/s/{token}/support/{supportId}')]
-public function deleteSupport(int $supportId): JSONResponse
-{
-    return $this->response(
-        fn () => ['support' => $this->supportService->delete($supportId)]
-    );
-}
+    #[FrontpageRoute(verb: 'DELETE', url: '/s/{token}/support/{supportId}')]
+    public function deleteSupport(int $supportId): JSONResponse
+    {
+        return $this->response(
+            fn () => ['support' => $this->supportService->delete($supportId)]
+        );
+    }
     /**
        /**
      * Delete Comment
@@ -540,7 +543,6 @@ public function deleteSupport(int $supportId): JSONResponse
         );
     }
 
-
     /**
      * Set EmailAddress
   *
@@ -561,26 +563,26 @@ public function deleteSupport(int $supportId): JSONResponse
     }
 
     #[PublicPage]
-#[ShareTokenRequired]
-#[FrontpageRoute(verb: 'GET', url: '/s/{token}/engines')]
-public function getEngines(): JSONResponse
-{
-    $inquiryId = $this->userSession->getShare()->getInquiryId();
-    return $this->response(fn () => [
-        'engines' => $this->engineService->getEnginesByInquiry($inquiryId),
-        'active'  => $this->engineService->getActiveEngine('inquiry', $inquiryId),
-    ]);
-}
+    #[ShareTokenRequired]
+    #[FrontpageRoute(verb: 'GET', url: '/s/{token}/engines')]
+    public function getEngines(): JSONResponse
+    {
+        $inquiryId = $this->userSession->getShare()->getInquiryId();
+        return $this->response(fn () => [
+            'engines' => $this->engineService->getEnginesByInquiry($inquiryId),
+            'active'  => $this->engineService->getActiveEngine('inquiry', $inquiryId),
+        ]);
+    }
 
-#[PublicPage]
-#[ShareTokenRequired]
-#[FrontpageRoute(verb: 'GET', url: '/s/{token}/engines/{engineId}/results')]
-public function getEngineResults(int $engineId): JSONResponse
-{
-    return $this->response(fn () => [
-        'results' => $this->resultService->getResultsByEngine($engineId),
-    ]);
-}
+    #[PublicPage]
+    #[ShareTokenRequired]
+    #[FrontpageRoute(verb: 'GET', url: '/s/{token}/engines/{engineId}/results')]
+    public function getEngineResults(int $engineId): JSONResponse
+    {
+        return $this->response(fn () => [
+            'results' => $this->resultService->getResultsByEngine($engineId),
+        ]);
+    }
 
     /**
      * Set EmailAddress

@@ -1,15 +1,16 @@
 <?php
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Service\Ai;
 
 use OCA\Agora\Service\AIService;
 
-class GeneralAssistant {
+class GeneralAssistant
+{
     private $promptRepository;
     private $aiService;
 
@@ -24,7 +25,8 @@ class GeneralAssistant {
     /**
      * Enhance or generate content based on context and prompt
      */
-    public function enhanceContent(string $prompt, array $context): string {
+    public function enhanceContent(string $prompt, array $context): string
+    {
         // Use the AI service (synchronous)
         if ($this->aiService->isAvailable()) {
             try {
@@ -46,29 +48,30 @@ class GeneralAssistant {
     /**
      * Generate a fallback response
      */
-    private function generateFallback(string $prompt, array $context): string {
+    private function generateFallback(string $prompt, array $context): string
+    {
         $title = $context['title'] ?? 'the topic';
         $description = $context['description'] ?? '';
 
         if (!empty($description)) {
             return "Based on the discussion about '{$title}':\n\n" .
-                   "Current description: " . substr($description, 0, 150) . "...\n\n" .
-                   "Regarding: " . $prompt . "\n\n" .
+                   'Current description: ' . substr($description, 0, 150) . "...\n\n" .
+                   'Regarding: ' . $prompt . "\n\n" .
                    "I suggest building on the existing content and adding more specific details about implementation.\n\n" .
                    "Key areas to address:\n" .
                    "1. Clarify the main objectives\n" .
                    "2. Consider different stakeholder perspectives\n" .
                    "3. Define success criteria\n" .
-                   "4. Outline next steps and timelines";
+                   '4. Outline next steps and timelines';
         }
 
         return "I'll help with: " . $prompt . "\n\n" .
-               "Topic: " . $title . "\n\n" .
+               'Topic: ' . $title . "\n\n" .
                "To develop this, consider:\n" .
                "1. What is the core problem or opportunity?\n" .
                "2. Who are the key stakeholders?\n" .
                "3. What are the desired outcomes?\n" .
                "4. What resources are available?\n" .
-               "5. What are the potential risks and mitigations?";
+               '5. What are the potential risks and mitigations?';
     }
 }

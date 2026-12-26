@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
+use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\AppFramework\Db\QBMapper;
 
 /**
  * @template-extends QBMapper<LotteryRun>
@@ -42,7 +42,6 @@ class LotteryRunMapper extends QBMapper
             return null;
         }
     }
-
 
     /**
      * Find runs by participation ID
@@ -112,21 +111,20 @@ class LotteryRunMapper extends QBMapper
         return $this->findEntities($qb);
     }
 
+    /**
+     * Delete all lottery runs for a given participation.
+     */
+    public function deleteByParticipationId(int $participationId): int
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->delete($this->getTableName())
+            ->where($qb->expr()->eq(
+                'participation_id',
+                $qb->createNamedParameter($participationId, IQueryBuilder::PARAM_INT)
+            ));
 
-/**
- * Delete all lottery runs for a given participation.
- */
-public function deleteByParticipationId(int $participationId): int
-{
-    $qb = $this->db->getQueryBuilder();
-    $qb->delete($this->getTableName())
-        ->where($qb->expr()->eq(
-            'participation_id',
-            $qb->createNamedParameter($participationId, IQueryBuilder::PARAM_INT)
-        ));
-
-    return $qb->executeStatement();
-}
+        return $qb->executeStatement();
+    }
 
     /**
      * Count runs by participation ID

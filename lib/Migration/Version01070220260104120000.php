@@ -7,7 +7,6 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Migration;
 
 use OCA\Agora\Db\InquiryGroup;
@@ -43,14 +42,14 @@ class Version01070220260104120000 extends SimpleMigrationStep
             if ($index->isUnique() && $index->getColumns() === $columns) {
                 $oldName = $index->getName();
                 $table->dropIndex($oldName);
-                $this->logInfo("Dropped old unique index '$oldName' on (" . implode(',', $columns) . ").");
+                $this->logInfo("Dropped old unique index '$oldName' on (" . implode(',', $columns) . ').');
             }
         }
 
         // Add the new short-named unique index if not already present
         if (!$table->hasIndex($newIndexName)) {
             $table->addUniqueIndex($columns, $newIndexName);
-            $this->logInfo("Added unique index '$newIndexName' on (" . implode(',', $columns) . ").");
+            $this->logInfo("Added unique index '$newIndexName' on (" . implode(',', $columns) . ').');
         }
 
         return $schema;

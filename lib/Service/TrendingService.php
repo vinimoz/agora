@@ -6,19 +6,18 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Service;
 
+use OCA\Agora\Db\CommentMapper;
 use OCA\Agora\Db\InquiryMapper;
 use OCA\Agora\Db\Option;
 use OCA\Agora\Db\OptionMapper;
-use OCA\Agora\Db\CommentMapper;
 use OCA\Agora\Db\SupportMapper;
 use OCA\Agora\Db\TrendingScore;
 use OCA\Agora\Db\TrendingScoreMapper;
-use Psr\Log\LoggerInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use Psr\Log\LoggerInterface;
 
 class TrendingService
 {
@@ -174,19 +173,19 @@ class TrendingService
      */
     public function updateAllTrendingScores(int $batchSize = 50): int
     {
-	 $inquiries = $this->inquiryMapper->findAllWithTrendingFeature();
+        $inquiries = $this->inquiryMapper->findAllWithTrendingFeature();
         $updated = 0;
 
         foreach (array_chunk($inquiries, $batchSize) as $chunk) {
             foreach ($chunk as $inquiry) {
-                    try {
-                        $this->calculateAndStoreTrendingScores($inquiry->getId());
-                        $updated++;
-                    } catch (\Exception $e) {
-                        $this->logger->error('Failed to update trending scores for inquiry ' . $inquiry->getId(), [
-                            'error' => $e->getMessage()
-                        ]);
-                    }
+                try {
+                    $this->calculateAndStoreTrendingScores($inquiry->getId());
+                    $updated++;
+                } catch (\Exception $e) {
+                    $this->logger->error('Failed to update trending scores for inquiry ' . $inquiry->getId(), [
+                        'error' => $e->getMessage()
+                    ]);
+                }
             }
 
             // Small sleep to prevent DB overload
@@ -215,12 +214,12 @@ class TrendingService
 
         try {
             $scores = $this->calculateTrendingScores($inquiryId);
-            
+
             if ($this->cache !== null) {
                 $this->cache->set($cacheKey, $scores, self::CACHE_TTL);
                 $this->logger->debug('Trending scores cached', ['inquiryId' => $inquiryId]);
             }
-            
+
             return $scores;
         } catch (\Exception $e) {
             $this->logger->error('Failed to calculate trending scores', [
@@ -271,7 +270,7 @@ class TrendingService
 
         // Get all supports for this inquiry
         $supports = $this->supportMapper->findByInquiryId($inquiryId);
-        
+
         // Get all comments for this inquiry
         $comments = $this->commentMapper->findByInquiryId($inquiryId);
 
@@ -300,13 +299,13 @@ class TrendingService
 
         foreach ($options as $option) {
             $optionId = $option->getId();
-            
+
             // Merge option-specific supports with inquiry-level supports
             $optionSupports = array_merge(
                 $supportsByOption[$optionId] ?? [],
                 $inquirySupports
             );
-            
+
             $optionComments = $commentsByOption[$optionId] ?? [];
 
             $trendingScores[$optionId] = $this->calculateTrendingScore(

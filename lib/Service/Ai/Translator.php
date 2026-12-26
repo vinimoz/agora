@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -6,12 +7,14 @@
 
 namespace OCA\Agora\Service\Ai;
 
-class Translator {
+class Translator
+{
     private $promptRepository;
     private $aiClient;
     private $supportedLanguages = ['en', 'fr', 'de', 'es', 'it', 'pt', 'nl', 'ru', 'zh', 'ja'];
 
-    public function __construct(PromptRepository $promptRepository, $aiClient) {
+    public function __construct(PromptRepository $promptRepository, $aiClient)
+    {
         $this->promptRepository = $promptRepository;
         $this->aiClient = $aiClient;
     }
@@ -19,9 +22,10 @@ class Translator {
     /**
      * Translate content to target language
      */
-    public function translate(string $content, string $targetLanguage, string $sourceLanguage = 'auto'): string {
+    public function translate(string $content, string $targetLanguage, string $sourceLanguage = 'auto'): string
+    {
         $this->validateLanguage($targetLanguage);
-        
+
         $prompt = $this->promptRepository->getPrompt('translate', [
             'content' => $content,
             'source_language' => $sourceLanguage,
@@ -34,7 +38,8 @@ class Translator {
     /**
      * Detect content language
      */
-    public function detectLanguage(string $content): string {
+    public function detectLanguage(string $content): string
+    {
         $prompt = $this->promptRepository->getPrompt('language_detection', [
             'content' => $content
         ]);
@@ -45,7 +50,8 @@ class Translator {
     /**
      * Translate multiple messages
      */
-    public function translateBatch(array $messages, string $targetLanguage): array {
+    public function translateBatch(array $messages, string $targetLanguage): array
+    {
         $translated = [];
         foreach ($messages as $key => $message) {
             $translated[$key] = $this->translate($message, $targetLanguage);
@@ -56,7 +62,8 @@ class Translator {
     /**
      * Get translation with context awareness
      */
-    public function translateWithContext(string $content, string $targetLanguage, array $context = []): string {
+    public function translateWithContext(string $content, string $targetLanguage, array $context = []): string
+    {
         $prompt = $this->promptRepository->getPrompt('translate_context', [
             'content' => $content,
             'target_language' => $targetLanguage,
@@ -69,36 +76,41 @@ class Translator {
     /**
      * Generate multilingual summary
      */
-    public function generateMultilingualSummary(array $messages, array $languages): array {
+    public function generateMultilingualSummary(array $messages, array $languages): array
+    {
         $summaries = [];
         $baseSummary = $this->generateBaseSummary($messages);
-        
+
         foreach ($languages as $language) {
             $summaries[$language] = $this->translate($baseSummary, $language);
         }
-        
+
         return $summaries;
     }
 
-    private function generateBaseSummary(array $messages): string {
+    private function generateBaseSummary(array $messages): string
+    {
         $prompt = $this->promptRepository->getPrompt('summary_concise', [
             'messages' => json_encode($messages)
         ]);
-        
+
         return $this->aiClient->complete($prompt);
     }
 
-    private function validateLanguage(string $language): void {
+    private function validateLanguage(string $language): void
+    {
         if (!in_array($language, $this->supportedLanguages)) {
             throw new \InvalidArgumentException("Unsupported language: {$language}");
         }
     }
 
-    public function getSupportedLanguages(): array {
+    public function getSupportedLanguages(): array
+    {
         return $this->supportedLanguages;
     }
 
-    public function addSupportedLanguage(string $language): void {
+    public function addSupportedLanguage(string $language): void
+    {
         if (!in_array($language, $this->supportedLanguages)) {
             $this->supportedLanguages[] = $language;
         }

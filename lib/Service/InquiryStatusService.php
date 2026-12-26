@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Service;
 
-use OCA\Agora\Db\InquiryStatusMapper;
 use OCA\Agora\Db\InquiryStatus;
+use OCA\Agora\Db\InquiryStatusMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use Psr\Log\LoggerInterface;

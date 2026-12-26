@@ -10,12 +10,12 @@ declare(strict_types=1);
 namespace OCA\Agora\Model\Mail;
 
 use OCA\Agora\AppConstants;
-use OCA\Agora\Db\Log;
 use OCA\Agora\Db\Inquiry;
+use OCA\Agora\Db\Log;
 use OCA\Agora\Db\Subscription;
 use OCA\Agora\Event\CommentEvent;
-use OCA\Agora\Event\OptionEvent;
 use OCA\Agora\Event\InquiryEvent;
+use OCA\Agora\Event\OptionEvent;
 use OCA\Agora\Event\SupportEvent;
 
 class NotificationMail extends MailBase

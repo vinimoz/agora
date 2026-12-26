@@ -55,11 +55,19 @@ class InquiryTypeService
         return $this->inquiryTypeMapper->delete($inquiryType);
     }
 
+    /**
+     * @throws DoesNotExistException
+     * @throws MultipleObjectsReturnedException
+     */
+    public function findByInquiryType(string $inquiryType): InquiryType
+    {
+        return $this->inquiryTypeMapper->findByType($inquiryType);
+    }
+
     public function inquiryTypeExists(string $inquiryType): bool
     {
         return $this->inquiryTypeMapper->inquiryTypeExists($inquiryType);
     }
-
 
     public function create(
         string $inquiryType,
@@ -67,11 +75,12 @@ class InquiryTypeService
         string $icon = '',
         string $label = '',
         ?string $description = null,
-        ?string $fields = null,
-        ?string $allowedResponse = null,
-        ?string $allowedTransformation = null,
-        ?string $allowedOptionType = null
+        ?array $fields = null,
+        ?array $allowedResponse = null,
+        ?array $allowedTransformation = null,
+        ?array $allowedOptionType = null
     ): InquiryType {
+
         if ($this->inquiryTypeExists($inquiryType)) {
             throw new \InvalidArgumentException('Inquiry type already exists');
         }
@@ -97,10 +106,10 @@ class InquiryTypeService
         string $icon = '',
         string $label = '',
         ?string $description = null,
-        ?string $fields = null,
-        ?string $allowedResponse = null,
-        ?string $allowedTransformation = null,
-        ?string $allowedOptionType = null
+        ?array $fields = null,
+        ?array $allowedResponse = null,
+        ?array $allowedTransformation = null,
+        ?array $allowedOptionType = null
     ): InquiryType {
         $type = $this->find($id);
         $type->setInquiryType($inquiryType);

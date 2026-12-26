@@ -1,21 +1,22 @@
 <?php
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Service\Ai;
 
 use OCA\Agora\Service\AIService;
 
-class OptionGenerator {
+class OptionGenerator
+{
     private $promptRepository;
-    private $aiService;  
+    private $aiService;
 
     public function __construct(
-        PromptRepository $promptRepository, 
-        AIService $aiService  
+        PromptRepository $promptRepository,
+        AIService $aiService
     ) {
         $this->promptRepository = $promptRepository;
         $this->aiService = $aiService;
@@ -71,11 +72,11 @@ class OptionGenerator {
             return $this->getFallbackOptions($context, $count);
         }
     }
-  private function buildPrompt(array $context, int $count): string
+    private function buildPrompt(array $context, int $count): string
     {
         $title = $context['title'] ?? 'the topic';
         $description = $context['description'] ?? '';
-        
+
         return "Generate $count specific, actionable options for: $title\n\n" .
                "Context: $description\n\n" .
                "Please provide the response as a JSON array of objects, each with these fields:\n" .
@@ -85,24 +86,24 @@ class OptionGenerator {
                "- pros: Array of advantages (optional)\n" .
                "- cons: Array of disadvantages (optional)\n" .
                "- tags: Array of relevant keywords (optional)\n\n" .
-               "Return ONLY the JSON array, no other text.";
+               'Return ONLY the JSON array, no other text.';
     }
 
     private function parseJsonResponse(string $response): array
     {
         // Try to extract JSON from the response
         $json = $response;
-        
+
         // If response contains markdown code blocks, extract the JSON
         if (preg_match('/```(?:json)?\s*([\s\S]*?)\s*```/', $response, $matches)) {
             $json = trim($matches[1]);
         }
-        
+
         // Try to parse as JSON
         $decoded = json_decode($json, true);
-        
+
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-            return array_map(function($item) {
+            return array_map(function ($item) {
                 return [
                     'title' => $item['title'] ?? $item['text'] ?? '',
                     'text' => $item['text'] ?? $item['description'] ?? '',
@@ -113,7 +114,7 @@ class OptionGenerator {
                 ];
             }, $decoded);
         }
-        
+
         return [];
     }
 
@@ -123,10 +124,10 @@ class OptionGenerator {
         $lines = explode("\n", $response);
         $currentOption = null;
         $currentText = '';
-        
+
         foreach ($lines as $line) {
             $line = trim($line);
-            
+
             // Check for numbered options (1., 2., etc.)
             if (preg_match('/^(\d+)[\.\)]\s*(.+)/', $line, $matches)) {
                 if ($currentOption !== null) {
@@ -141,19 +142,19 @@ class OptionGenerator {
                 }
                 $currentOption = trim($matches[2]);
                 $currentText = $currentOption;
-            } 
+            }
             // Check for bullet points
             elseif (preg_match('/^[-*•]\s*(.+)/', $line, $matches)) {
                 if ($currentOption !== null) {
                     $currentText .= ' ' . trim($matches[1]);
                 }
-            } 
+            }
             // Continue line
             elseif ($line && $currentOption !== null) {
                 $currentText .= ' ' . $line;
             }
         }
-        
+
         // Add the last option
         if ($currentOption !== null) {
             $options[] = [
@@ -165,7 +166,7 @@ class OptionGenerator {
                 'tags' => []
             ];
         }
-        
+
         return $options;
     }
 
@@ -181,14 +182,14 @@ class OptionGenerator {
             ]);
 
             $response = $this->aiService->enhanceText($prompt);
-            
+
             if (empty($response)) {
                 return $this->getFallbackDecisionOptions($problem);
             }
-            
+
             $result = json_decode($response, true);
             return is_array($result) ? $result : $this->getFallbackDecisionOptions($problem);
-            
+
         } catch (\Throwable $e) {
             error_log('Error generating decision options: ' . $e->getMessage());
             return $this->getFallbackDecisionOptions($problem);
@@ -207,19 +208,19 @@ class OptionGenerator {
             ]);
 
             $response = $this->aiService->enhanceText($prompt);
-            
+
             if (empty($response)) {
                 return $this->getFallbackIdeas($topic, $count);
             }
-            
+
             $ideas = $this->parseIdeas($response);
-            
+
             if (empty($ideas)) {
                 return $this->getFallbackIdeas($topic, $count);
             }
-            
+
             return array_slice($ideas, 0, $count);
-            
+
         } catch (\Throwable $e) {
             error_log('Error generating creative ideas: ' . $e->getMessage());
             return $this->getFallbackIdeas($topic, $count);
@@ -230,8 +231,8 @@ class OptionGenerator {
      * Generate options from document (placeholder for future implementation)
      */
     public function generateOptionsFromDocument(
-        string $documentPath, 
-        string $optionType = 'chapter', 
+        string $documentPath,
+        string $optionType = 'chapter',
         array $options = []
     ): array {
         // For now, return empty array or use a simple prompt
@@ -295,7 +296,7 @@ class OptionGenerator {
     {
         $title = $context['title'] ?? 'the topic';
         $options = [];
-        
+
         $suggestions = [
             "Develop a comprehensive plan for '$title'",
             "Research best practices for '$title'",
@@ -306,7 +307,7 @@ class OptionGenerator {
             "Create a timeline for '$title' implementation",
             "Identify key challenges and solutions for '$title'"
         ];
-        
+
         return array_slice($suggestions, 0, $count);
     }
 

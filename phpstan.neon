@@ -1,0 +1,20 @@
+
+parameters:
+    level: 5
+
+    phpVersion: 80300
+
+    paths:
+        - lib
+
+    tmpDir: .build/phpstan
+
+    bootstrapFiles:
+        - vendor/autoload.php
+
+    reportUnmatchedIgnoredErrors: true
+
+    checkUninitializedProperties: true
+
+    treatPhpDocTypesAsCertain: false
+

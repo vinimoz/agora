@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -6,11 +7,13 @@
 
 namespace OCA\Agora\Service\Ai;
 
-class DebateAssistant {
+class DebateAssistant
+{
     private $promptRepository;
     private $aiClient;
 
-    public function __construct(PromptRepository $promptRepository, $aiClient) {
+    public function __construct(PromptRepository $promptRepository, $aiClient)
+    {
         $this->promptRepository = $promptRepository;
         $this->aiClient = $aiClient;
     }
@@ -18,7 +21,8 @@ class DebateAssistant {
     /**
      * Generate arguments for a position
      */
-    public function generateArguments(string $topic, string $position, int $count = 3): array {
+    public function generateArguments(string $topic, string $position, int $count = 3): array
+    {
         $prompt = $this->promptRepository->getPrompt('debate_arguments', [
             'topic' => $topic,
             'position' => $position,
@@ -32,7 +36,8 @@ class DebateAssistant {
     /**
      * Generate counter-arguments
      */
-    public function generateCounterArguments(string $topic, array $arguments): array {
+    public function generateCounterArguments(string $topic, array $arguments): array
+    {
         $prompt = $this->promptRepository->getPrompt('counter_arguments', [
             'topic' => $topic,
             'arguments' => json_encode($arguments)
@@ -45,7 +50,8 @@ class DebateAssistant {
     /**
      * Analyze debate structure
      */
-    public function analyzeDebate(array $messages): array {
+    public function analyzeDebate(array $messages): array
+    {
         $prompt = $this->promptRepository->getPrompt('debate_analysis', [
             'messages' => json_encode($messages)
         ]);
@@ -57,7 +63,8 @@ class DebateAssistant {
     /**
      * Generate debate summary
      */
-    public function generateDebateSummary(array $messages): string {
+    public function generateDebateSummary(array $messages): string
+    {
         $prompt = $this->promptRepository->getPrompt('debate_summary', [
             'messages' => json_encode($messages)
         ]);
@@ -68,7 +75,8 @@ class DebateAssistant {
     /**
      * Suggest compromise position
      */
-    public function suggestCompromise(string $topic, array $positions): array {
+    public function suggestCompromise(string $topic, array $positions): array
+    {
         $prompt = $this->promptRepository->getPrompt('compromise', [
             'topic' => $topic,
             'positions' => json_encode($positions)
@@ -81,7 +89,8 @@ class DebateAssistant {
     /**
      * Generate rebuttal to specific point
      */
-    public function generateRebuttal(string $point, array $context = []): string {
+    public function generateRebuttal(string $point, array $context = []): string
+    {
         $prompt = $this->promptRepository->getPrompt('rebuttal', [
             'point' => $point,
             'context' => json_encode($context)
@@ -90,11 +99,12 @@ class DebateAssistant {
         return $this->aiClient->complete($prompt);
     }
 
-    private function parseArguments(string $response): array {
+    private function parseArguments(string $response): array
+    {
         $arguments = [];
         $current = ['point' => '', 'evidence' => []];
         $lines = explode("\n", $response);
-        
+
         foreach ($lines as $line) {
             if (preg_match('/^(?:Argument|Point)\s*\d+[:.]\s*(.+)/i', trim($line), $matches)) {
                 if (!empty($current['point'])) {
@@ -105,15 +115,16 @@ class DebateAssistant {
                 $current['evidence'][] = trim($matches[1]);
             }
         }
-        
+
         if (!empty($current['point'])) {
             $arguments[] = $current;
         }
-        
+
         return $arguments;
     }
 
-    private function parseCounterArguments(string $response): array {
+    private function parseCounterArguments(string $response): array
+    {
         return json_decode($response, true) ?? [];
     }
 }

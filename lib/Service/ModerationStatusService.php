@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Service;
 
-use OCA\Agora\Db\ModerationStatusMapper;
 use OCA\Agora\Db\ModerationStatus;
+use OCA\Agora\Db\ModerationStatusMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use Psr\Log\LoggerInterface;

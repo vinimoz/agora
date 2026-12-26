@@ -53,21 +53,6 @@ class SupportResultController extends BaseController
     }
 
     /**
-     * Export engine results
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'GET', url: '/support/engine/{engineId}/results/export')]
-    public function export(int $engineId): JSONResponse
-    {
-        $format = $this->request->getParam('format', 'json');
-        $data = $this->supportResultService->exportResults($engineId, $format);
-        if ($format === 'csv') {
-            return new JSONResponse(['csv' => $data]); // Or use StreamResponse for file download
-        }
-        return new JSONResponse(['results' => $data]);
-    }
-
-    /**
      * Get results for a specific target
      */
     #[NoAdminRequired]

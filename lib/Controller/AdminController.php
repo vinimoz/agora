@@ -12,8 +12,8 @@ namespace OCA\Agora\Controller;
 use OCA\Agora\AppConstants;
 use OCA\Agora\Cron\AutoReminderCron;
 use OCA\Agora\Cron\JanitorCron;
-use OCA\Agora\Db\TableManager;
 use OCA\Agora\Cron\NotificationCron;
+use OCA\Agora\Db\TableManager;
 use OCA\Agora\Service\InquiryService;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -22,10 +22,10 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\Collaboration\Resources\LoadAdditionalScriptsEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\Util;
-use OCP\IDBConnection;
 
 /**
  * @psalm-api
@@ -44,10 +44,10 @@ class AdminController extends BaseController
         private TableManager $tableManager,
         private JanitorCron $janitorCron,
         private NotificationCron $notificationCron,
-        IDBConnection $connection, 
+        IDBConnection $connection,
     ) {
         parent::__construct($appName, $request);
-         $this->connection = $connection;
+        $this->connection = $connection;
     }
 
     /**
@@ -93,7 +93,7 @@ class AdminController extends BaseController
     #[FrontpageRoute(verb: 'GET', url: '/administration/cleaninstance/run')]
     public function runCleanInstance(): JSONResponse
     {
-         $this->tableManager->setConnection($this->connection);
+        $this->tableManager->setConnection($this->connection);
 
         $messages = [];
 
@@ -106,7 +106,6 @@ class AdminController extends BaseController
             'messages' => $messages
         ]);
     }
-
 
     /**
      * Run auto reminder job

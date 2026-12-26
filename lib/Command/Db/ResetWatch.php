@@ -36,13 +36,13 @@ class ResetWatch extends Command
     protected function runCommands(): int
     {
         $this->tableManager->setConnection($this->connection);
-        
+
         $this->printComment('Resetting watch table...');
         $messages = $this->tableManager->resetWatchTable();
         $this->printInfo($messages, '   ');
-        
+
         $this->printInfo('✅ Watch table has been reset successfully.');
-        
+
         return 0;
     }
 }

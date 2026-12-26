@@ -9,13 +9,12 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Migration;
 
-use OCA\Agora\Db\IndexManager;
 use OCA\Agora\Db\TableManager;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
-use OCP\DB\Types;
 
 /**
  * Migration from Agora version 1.5 to 1.6
@@ -66,23 +65,23 @@ class Version01060020251115120000 extends SimpleMigrationStep
     /**
      * Post-migration steps for data transformation and cleanup
      */
-public function postSchemaChange(IOutput $output, \Closure $schemaClosure, array $options): void
-{
-    $this->output = $output;
-    $this->logInfo('Finalizing migration');
+    public function postSchemaChange(IOutput $output, \Closure $schemaClosure, array $options): void
+    {
+        $this->output = $output;
+        $this->logInfo('Finalizing migration');
 
-    $messages = $this->tableManager->removeOrphaned();
-    $this->logInfo($messages, 'postMigration:  ');
+        $messages = $this->tableManager->removeOrphaned();
+        $this->logInfo($messages, 'postMigration:  ');
 
-    $messages = $this->tableManager->migrateShareLabels();
-    $this->logInfo($messages, 'postMigration:  ');
+        $messages = $this->tableManager->migrateShareLabels();
+        $this->logInfo($messages, 'postMigration:  ');
 
-    $messages = $this->tableManager->updateHashes();
-    $this->logInfo($messages, 'postMigration:  ');
+        $messages = $this->tableManager->updateHashes();
+        $this->logInfo($messages, 'postMigration:  ');
 
-    // Indices and FKs are handled by Version01071420260105120000::changeSchema().
-    $this->logInfo('Migration completed successfully');
-}
+        // Indices and FKs are handled by Version01071420260105120000::changeSchema().
+        $this->logInfo('Migration completed successfully');
+    }
 
     private function createInquiryGroupTypeTable(): void
     {
@@ -110,7 +109,7 @@ public function postSchemaChange(IOutput $output, \Closure $schemaClosure, array
         $table->addColumn('created', Types::BIGINT, ['notnull' => true, 'unsigned' => true, 'default' => 0]);
         $table->setPrimaryKey(['id']);
         $table->addUniqueIndex(['group_type'], 'agora_uniq_group_type');
-        
+
         $this->logInfo("Created {$tableName}");
     }
 
@@ -134,7 +133,7 @@ public function postSchemaChange(IOutput $output, \Closure $schemaClosure, array
         $table->addColumn('created', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
         $table->addColumn('updated', Types::BIGINT, ['notnull' => true, 'default' => 0, 'unsigned' => true, 'length' => 20]);
         $table->setPrimaryKey(['id']);
-        
+
         $this->logInfo("Created {$tableName}");
     }
 

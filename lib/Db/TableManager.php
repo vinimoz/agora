@@ -6,14 +6,12 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-
 namespace OCA\Agora\Db;
 
 use OCA\Agora\AppConstants;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
-use OCP\Migration\IOutput;
 use Psr\Log\LoggerInterface;
 
 class TableManager extends DbManager
@@ -25,7 +23,6 @@ class TableManager extends DbManager
     ) {
         parent::__construct($config, $connection, $logger);
     }
-
 
     private function disableForeignKeyChecks(): void
     {
@@ -67,26 +64,26 @@ class TableManager extends DbManager
             // PostgreSQL: search for tables ending with 'agora_%' or containing 'agora_'
             // The table names are like 'oc_agora_inquiries'
             $sql = "
-                SELECT tablename 
-                FROM pg_tables 
-                WHERE schemaname = 'public' 
+                SELECT tablename
+                FROM pg_tables
+                WHERE schemaname = 'public'
                 AND tablename LIKE '%agora_%'
             ";
             $result = $this->connection->executeQuery($sql);
         } else {
             // MySQL/MariaDB
             $sql = "
-                SELECT TABLE_NAME 
-                FROM information_schema.TABLES 
-                WHERE TABLE_SCHEMA = DATABASE() 
+                SELECT TABLE_NAME
+                FROM information_schema.TABLES
+                WHERE TABLE_SCHEMA = DATABASE()
                 AND TABLE_NAME LIKE '%agora_%'
             ";
             $result = $this->connection->executeQuery($sql);
         }
 
         while ($row = $result->fetchAssociative()) {
-            $tableName = $platform === 'postgresql' 
-                ? $row['tablename'] 
+            $tableName = $platform === 'postgresql'
+                ? $row['tablename']
                 : $row['TABLE_NAME'];
             $agoraTables[] = $tableName;
         }
@@ -96,23 +93,23 @@ class TableManager extends DbManager
         return $agoraTables;
     }*/
     private function getAllAgoraTables(): array
-{
-    $schema = $this->connection->createSchema();
+    {
+        $schema = $this->connection->createSchema();
 
-    $agoraTables = [];
+        $agoraTables = [];
 
-    foreach ($schema->getTables() as $table) {
-        $tableName = $table->getName();
+        foreach ($schema->getTables() as $table) {
+            $tableName = $table->getName();
 
-        if (str_contains($tableName, 'agora_')) {
-            $agoraTables[] = $tableName;
+            if (str_contains($tableName, 'agora_')) {
+                $agoraTables[] = $tableName;
+            }
         }
+
+        $this->logger->info('Found Agora tables', ['tables' => $agoraTables]);
+
+        return $agoraTables;
     }
-
-    $this->logger->info('Found Agora tables', ['tables' => $agoraTables]);
-
-    return $agoraTables;
-}
 
     /**
      * Purge all tables and all data
@@ -631,61 +628,60 @@ class TableManager extends DbManager
         return $messages;
     }
 
-     /**
-     * Remove obsolete tables if they still exist
-     *
-     * @deprecated 1.7.1 - Use Version010702 migration instead.
-     *             Kept for backward compatibility with existing repair steps.
-     *             Will be removed in 1.8.0.
-     *
-     * @return string[] Messages as array
-      */
+    /**
+    * Remove obsolete tables if they still exist
+    *
+    * @deprecated 1.7.1 - Use Version010702 migration instead.
+    *             Kept for backward compatibility with existing repair steps.
+    *             Will be removed in 1.8.0.
+    *
+    * @return string[] Messages as array
+     */
     public function removeObsoleteTables(): array
-{
-    $messages = [];
-    $platform = $this->connection->getDatabasePlatform()->getName();
+    {
+        $messages = [];
+        $platform = $this->connection->getDatabasePlatform()->getName();
 
-    $goneTables = [
-        'agora_assembly',
-        'agora_assembly_inq',
-        'agora_mod_status',
-    ];
+        $goneTables = [
+            'agora_assembly',
+            'agora_assembly_inq',
+            'agora_mod_status',
+        ];
 
-    $this->disableForeignKeyChecks();
+        $this->disableForeignKeyChecks();
 
-    try {
-        foreach ($goneTables as $logicalName) {
-            $fullTableName = $this->dbPrefix . $logicalName;
+        try {
+            foreach ($goneTables as $logicalName) {
+                $fullTableName = $this->dbPrefix . $logicalName;
 
-            if (!$this->connection->tableExists($fullTableName)) {
-                continue;
-            }
-
-            try {
-                if ($platform === 'postgresql') {
-                    $this->connection->executeStatement(
-                        'DROP TABLE IF EXISTS "' . $fullTableName . '" CASCADE'
-                    );
-                } else {
-                    $this->connection->executeStatement(
-                        'DROP TABLE IF EXISTS `' . $fullTableName . '`'
-                    );
+                if (!$this->connection->tableExists($fullTableName)) {
+                    continue;
                 }
-                $messages[] = 'Dropped obsolete table ' . $fullTableName;
-            } catch (\Exception $e) {
-                $messages[] = 'Failed to drop obsolete table ' . $fullTableName . ': ' . $e->getMessage();
+
+                try {
+                    if ($platform === 'postgresql') {
+                        $this->connection->executeStatement(
+                            'DROP TABLE IF EXISTS "' . $fullTableName . '" CASCADE'
+                        );
+                    } else {
+                        $this->connection->executeStatement(
+                            'DROP TABLE IF EXISTS `' . $fullTableName . '`'
+                        );
+                    }
+                    $messages[] = 'Dropped obsolete table ' . $fullTableName;
+                } catch (\Exception $e) {
+                    $messages[] = 'Failed to drop obsolete table ' . $fullTableName . ': ' . $e->getMessage();
+                }
             }
+        } finally {
+            $this->enableForeignKeyChecks();
         }
-    } finally {
-        $this->enableForeignKeyChecks();
-    }
 
-    if (empty($messages)) {
-        $messages[] = 'No obsolete tables found';
+        if (empty($messages)) {
+            $messages[] = 'No obsolete tables found';
+        }
+        return $messages;
     }
-    return $messages;
-    }
-
 
     /**
      * Remove obsolete columns if they still exist
@@ -697,62 +693,62 @@ class TableManager extends DbManager
      * @return string[] Messages as array
      */
     public function removeObsoleteColumns(): array
-{
-    $messages = [];
-    $platform = $this->connection->getDatabasePlatform()->getName();
+    {
+        $messages = [];
+        $platform = $this->connection->getDatabasePlatform()->getName();
 
-    $goneColumns = [
-        'agora_inquiries' => [
-            'anonymous', 'suggestions_expire', 'support_limit', 'admin_access',
-            'hide_booked_up', 'misc_settings', 'allow_support', 'level', 'slug', 'tags',
-        ],
-        'agora_options' => [
-            'inquiry_option_hash', 'timestamp', 'duration', 'order', 'confirmed',
-            'allow_support', 'target_type', 'option_text', 'released'
-        ],
-        'agora_inq_group' => ['groupStatus'],
-        'agora_inq_type' => ['is_option'],
-    ];
+        $goneColumns = [
+            'agora_inquiries' => [
+                'anonymous', 'suggestions_expire', 'support_limit', 'admin_access',
+                'hide_booked_up', 'misc_settings', 'allow_support', 'level', 'slug', 'tags',
+            ],
+            'agora_options' => [
+                'inquiry_option_hash', 'timestamp', 'duration', 'order', 'confirmed',
+                'allow_support', 'target_type', 'option_text', 'released'
+            ],
+            'agora_inq_group' => ['groupStatus'],
+            'agora_inq_type' => ['is_option'],
+        ];
 
-    foreach ($goneColumns as $logicalName => $columns) {
-        $fullTableName = $this->dbPrefix . $logicalName;
+        foreach ($goneColumns as $logicalName => $columns) {
+            $fullTableName = $this->dbPrefix . $logicalName;
 
-        try {
-            $schema = $this->connection->createSchema();
-            if (!$schema->hasTable($fullTableName)) {
-                continue;
-            }
-            $table = $schema->getTable($fullTableName);
-        } catch (\Exception $e) {
-            $this->logger->warning('Cannot read schema for table ' . $fullTableName, ['error' => $e->getMessage()]);
-            continue;
-        }
-
-        foreach ($columns as $columnName) {
-            if (!$table->hasColumn($columnName)) {
-                continue;
-            }
             try {
-                if ($platform === 'postgresql') {
-                    $this->connection->executeStatement(
-                        'ALTER TABLE "' . $fullTableName . '" DROP COLUMN IF EXISTS "' . $columnName . '" CASCADE'
-                    );
-                } else {
-                    $this->connection->executeStatement(
-                        'ALTER TABLE `' . $fullTableName . '` DROP COLUMN IF EXISTS `' . $columnName . '`'
-                    );
+                $schema = $this->connection->createSchema();
+                if (!$schema->hasTable($fullTableName)) {
+                    continue;
                 }
-                $messages[] = 'Dropped obsolete column ' . $columnName . ' from ' . $fullTableName;
+                $table = $schema->getTable($fullTableName);
             } catch (\Exception $e) {
-                $this->logger->error('Failed to drop column', ['column' => $columnName, 'table' => $fullTableName, 'error' => $e->getMessage()]);
+                $this->logger->warning('Cannot read schema for table ' . $fullTableName, ['error' => $e->getMessage()]);
+                continue;
+            }
+
+            foreach ($columns as $columnName) {
+                if (!$table->hasColumn($columnName)) {
+                    continue;
+                }
+                try {
+                    if ($platform === 'postgresql') {
+                        $this->connection->executeStatement(
+                            'ALTER TABLE "' . $fullTableName . '" DROP COLUMN IF EXISTS "' . $columnName . '" CASCADE'
+                        );
+                    } else {
+                        $this->connection->executeStatement(
+                            'ALTER TABLE `' . $fullTableName . '` DROP COLUMN IF EXISTS `' . $columnName . '`'
+                        );
+                    }
+                    $messages[] = 'Dropped obsolete column ' . $columnName . ' from ' . $fullTableName;
+                } catch (\Exception $e) {
+                    $this->logger->error('Failed to drop column', ['column' => $columnName, 'table' => $fullTableName, 'error' => $e->getMessage()]);
+                }
             }
         }
-    }
 
-    if (empty($messages)) {
-        $messages[] = 'No obsolete columns found';
-    }
-    return $messages;
+        if (empty($messages)) {
+            $messages[] = 'No obsolete columns found';
+        }
+        return $messages;
     }
 
     /**
@@ -848,7 +844,6 @@ class TableManager extends DbManager
         return [$this->setLastInteraction()];
     }
 
-
     /**
      * Update hashes for supports and options
      *
@@ -936,58 +931,58 @@ class TableManager extends DbManager
      * Update option hashes for entries that don't have one
      */
     private function updateOptionHashes(): int
-{
-    $updatedCount = 0;
-    $tableName = $this->dbPrefix . 'agora_options';
+    {
+        $updatedCount = 0;
+        $tableName = $this->dbPrefix . 'agora_options';
 
-    if (!$this->connection->tableExists($tableName)) {
-        return 0;
-    }
-
-    // Vérifier l'existence de la colonne option_hash via le schéma
-    try {
-        $schema = $this->connection->createSchema();
-        if (!$schema->hasTable($tableName)) {
+        if (!$this->connection->tableExists($tableName)) {
             return 0;
         }
-        $table = $schema->getTable($tableName);
-        if (!$table->hasColumn('option_hash')) {
+
+        // Vérifier l'existence de la colonne option_hash via le schéma
+        try {
+            $schema = $this->connection->createSchema();
+            if (!$schema->hasTable($tableName)) {
+                return 0;
+            }
+            $table = $schema->getTable($tableName);
+            if (!$table->hasColumn('option_hash')) {
+                return 0;
+            }
+        } catch (\Exception $e) {
+            $this->logger->error('Failed to check option_hash column: ' . $e->getMessage());
             return 0;
         }
-    } catch (\Exception $e) {
-        $this->logger->error('Failed to check option_hash column: ' . $e->getMessage());
-        return 0;
-    }
 
-    try {
-        $qb = $this->connection->getQueryBuilder();
-        $qb->select('id', 'text', 'parent_id')
-            ->from($tableName)   // attention : utiliser le nom complet
-            ->where($qb->expr()->orX(
-                $qb->expr()->isNull('option_hash'),
-                $qb->expr()->eq('option_hash', $qb->expr()->literal(''))
-            ));
-        $options = $qb->executeQuery()->fetchAll();
+        try {
+            $qb = $this->connection->getQueryBuilder();
+            $qb->select('id', 'text', 'parent_id')
+                ->from($tableName)   // attention : utiliser le nom complet
+                ->where($qb->expr()->orX(
+                    $qb->expr()->isNull('option_hash'),
+                    $qb->expr()->eq('option_hash', $qb->expr()->literal(''))
+                ));
+            $options = $qb->executeQuery()->fetchAll();
 
-        foreach ($options as $option) {
-            $newHash = $this->generateOptionHash(
-                $option['text'] ?? '',
-                (int)$option['parent_id']
-            );
+            foreach ($options as $option) {
+                $newHash = $this->generateOptionHash(
+                    $option['text'] ?? '',
+                    (int)$option['parent_id']
+                );
 
-            $update = $this->connection->getQueryBuilder();
-            $update->update($tableName)
-                ->set('option_hash', $update->createNamedParameter($newHash))
-                ->where($update->expr()->eq('id', $update->createNamedParameter($option['id'])))
-                ->executeStatement();
+                $update = $this->connection->getQueryBuilder();
+                $update->update($tableName)
+                    ->set('option_hash', $update->createNamedParameter($newHash))
+                    ->where($update->expr()->eq('id', $update->createNamedParameter($option['id'])))
+                    ->executeStatement();
 
-            $updatedCount++;
+                $updatedCount++;
+            }
+        } catch (\Exception $e) {
+            $this->logger->error('Failed to update option hashes: ' . $e->getMessage());
         }
-    } catch (\Exception $e) {
-        $this->logger->error('Failed to update option hashes: ' . $e->getMessage());
-    }
 
-    return $updatedCount;
+        return $updatedCount;
     }
 
     /**
@@ -1012,14 +1007,6 @@ class TableManager extends DbManager
         $normalizedText = trim(mb_strtolower($text));
         $data = $normalizedText . '|' . $inquiryId;
         return hash('sha256', $data);
-    }
-
-    /**
-     * Check if hash looks valid
-     */
-    private function isValidHash(string $hash): bool
-    {
-        return preg_match('/^[a-f0-9]{64}$/', $hash) === 1;
     }
 
     /**

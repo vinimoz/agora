@@ -11,9 +11,9 @@ namespace OCA\Agora\Cron;
 
 use OCA\Agora\AppConstants;
 use OCA\Agora\Db\CommentMapper;
+use OCA\Agora\Db\InquiryMapper;
 use OCA\Agora\Db\LogMapper;
 use OCA\Agora\Db\OptionMapper;
-use OCA\Agora\Db\InquiryMapper;
 use OCA\Agora\Db\PreferencesMapper;
 use OCA\Agora\Db\Share;
 use OCA\Agora\Db\ShareMapper;

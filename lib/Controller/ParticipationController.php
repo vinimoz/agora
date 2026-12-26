@@ -7,18 +7,15 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-or-later
 */
 
-
 namespace OCA\Agora\Controller;
 
-use OCA\Agora\Service\ParticipationService;
 use OCA\Agora\Service\LotteryService;
-use OCA\Agora\Db\ParticipationMapper;
-use OCA\Agora\Exceptions\Exception;
+use OCA\Agora\Service\ParticipationService;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Http;
 use OCP\IRequest;
 
 class ParticipationController extends BaseController
@@ -28,7 +25,6 @@ class ParticipationController extends BaseController
         IRequest $request,
         private ParticipationService $participationService,
         private LotteryService $lotteryService,
-        private ParticipationMapper $participationMapper,
     ) {
         parent::__construct($appName, $request);
     }
@@ -48,31 +44,30 @@ class ParticipationController extends BaseController
         );
     }
 
-	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'PUT', url: '/participation/{targetType}/{targetId}')]
-	public function setPolicy(string $targetType, int $targetId): JSONResponse
-	{
-		$data = $this->request->getParams('data');
+    #[NoAdminRequired]
+    #[FrontpageRoute(verb: 'PUT', url: '/participation/{targetType}/{targetId}')]
+    public function setPolicy(string $targetType, int $targetId): JSONResponse
+    {
+        $data = $this->request->getParams();
 
-		$policyType   = (string) ($data['policyType'] ?? '');
-		$policyConfig = is_array($data['policyConfig'] ?? null) ? $data['policyConfig'] : [];
+        $policyType   = (string) ($data['policyType'] ?? '');
+        $policyConfig = is_array($data['policyConfig'] ?? null) ? $data['policyConfig'] : [];
 
+        if ($policyType === '') {
+            return new JSONResponse(['error' => 'policyType is required'], Http::STATUS_BAD_REQUEST);
+        }
 
-		if ($policyType === '') {
-    		    return new JSONResponse(['error' => 'policyType is required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		return $this->response(
-			fn () => [
-				'participation' => $this->participationService->setPolicy(
-					$targetType,
-					$targetId,
-					$policyType,
-					$policyConfig,
-				),
-			]
-		);
-	}
+        return $this->response(
+            fn () => [
+                'participation' => $this->participationService->setPolicy(
+                    $targetType,
+                    $targetId,
+                    $policyType,
+                    $policyConfig,
+                ),
+            ]
+        );
+    }
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'DELETE', url: '/participation/{targetType}/{targetId}')]
@@ -115,87 +110,86 @@ class ParticipationController extends BaseController
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/run')]
-    public function runLottery(string $targetType, int $targetId,  ?string $seed = null): DataResponse
+    public function runLottery(string $targetType, int $targetId, ?string $seed = null): DataResponse
     {
-	    try {
-		    $run = $this->participationService->runLotteryForTarget($targetType, $targetId, $seed);
-		    return new DataResponse($run->jsonSerialize());
-	    } catch (\Exception $e) {
-		    return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-	    }
+        try {
+            $run = $this->participationService->runLotteryForTarget($targetType, $targetId, $seed);
+            return new DataResponse($run->jsonSerialize());
+        } catch (\Exception $e) {
+            return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+        }
     }
 
-    	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/validate')]
-	public function validateLottery(string $targetType, int $targetId): DataResponse
+    #[NoAdminRequired]
+    #[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/validate')]
+    public function validateLottery(string $targetType, int $targetId): DataResponse
     {
-	    try {
-		    $run = $this->participationService->validateLotteryForTarget($targetType, $targetId);
-		    return new DataResponse([
-			    'run'          => $run->jsonSerialize(),
-			    'status'       => 'validated',
-			    'is_validated' => true,
-		    ]);
-	    } catch (\Exception $e) {
-		    return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-	    }
+        try {
+            $run = $this->participationService->validateLotteryForTarget($targetType, $targetId);
+            return new DataResponse([
+                'run'          => $run->jsonSerialize(),
+                'status'       => 'validated',
+                'is_validated' => true,
+            ]);
+        } catch (\Exception $e) {
+            return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+        }
     }
-
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/reset')]
     public function resetLottery(string $targetType, int $targetId): DataResponse
     {
-	    try {
-		    $result = $this->participationService->resetLottery($targetType, $targetId);
-		    return new DataResponse($result);
-	    } catch (\Exception $e) {
-		    return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-	    }
+        try {
+            $result = $this->participationService->resetLottery($targetType, $targetId);
+            return new DataResponse($result);
+        } catch (\Exception $e) {
+            return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+        }
     }
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/cancel')]
     public function cancelLottery(string $targetType, int $targetId, string $reason): DataResponse
     {
-	    try {
-		    $run = $this->participationService->cancelLotteryForTarget($targetType, $targetId, $reason);
-		    return new DataResponse($run->jsonSerialize());
-	    } catch (\Exception $e) {
-		    return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-	    }
+        try {
+            $run = $this->participationService->cancelLotteryForTarget($targetType, $targetId, $reason);
+            return new DataResponse($run->jsonSerialize());
+        } catch (\Exception $e) {
+            return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+        }
     }
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'GET', url: '/participation/{targetType}/{targetId}/lottery/results')]
     public function getLotteryResults(string $targetType, int $targetId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'results' => $this->participationService->getLotteryResults($targetType, $targetId)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'results' => $this->participationService->getLotteryResults($targetType, $targetId)
+            ]
+        );
     }
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/lottery/selection/{selectionId}/accept')]
     public function acceptSelection(int $selectionId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'selection' => $this->participationService->acceptSelection($selectionId)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'selection' => $this->participationService->acceptSelection($selectionId)
+            ]
+        );
     }
 
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/lottery/selection/{selectionId}/decline')]
     public function declineSelection(int $selectionId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'selection' => $this->participationService->declineSelection($selectionId)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'selection' => $this->participationService->declineSelection($selectionId)
+            ]
+        );
     }
 }

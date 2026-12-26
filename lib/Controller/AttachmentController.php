@@ -13,8 +13,8 @@ use OCA\Agora\Service\AttachmentService;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IRequest;
 use OCP\Files\File;
+use OCP\IRequest;
 
 /**
  * @psalm-api
@@ -33,7 +33,7 @@ class AttachmentController extends BaseController
     /**
        * Handle group file upload
    *
-       * @param int $group ID of the group
+       * @param int $groupId ID of the group
        */
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/group/{groupId}/attachment')]
@@ -53,6 +53,7 @@ class AttachmentController extends BaseController
                 ]
         );
     }
+
     /**
        * Handle file upload
    *

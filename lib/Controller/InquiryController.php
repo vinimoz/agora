@@ -11,23 +11,22 @@ namespace OCA\Agora\Controller;
 
 use OCA\Agora\Db\Inquiry;
 use OCA\Agora\Dto\InquiryDto;
-use OCA\Agora\Exceptions\Exception;
 use OCA\Agora\Model\Settings\AppSettings;
-use OCA\Agora\Service\AIService;                 
+use OCA\Agora\Service\AIService;
+use OCA\Agora\Service\AttachmentService;
 use OCA\Agora\Service\CommentService;
+use OCA\Agora\Service\InquiryGroupService;
+use OCA\Agora\Service\InquiryLinkService;
+use OCA\Agora\Service\InquiryMiscService;
+use OCA\Agora\Service\InquiryService;
 use OCA\Agora\Service\MailService;
 use OCA\Agora\Service\OptionService;
-use OCA\Agora\Service\InquiryGroupService;
-use OCA\Agora\Service\AttachmentService;
-use OCA\Agora\Service\InquiryService;
+use OCA\Agora\Service\ParticipationService;
+use OCA\Agora\Service\ShareService;
+use OCA\Agora\Service\SubscriptionService;
 use OCA\Agora\Service\SupportEngineService;
 use OCA\Agora\Service\SupportResultService;
 use OCA\Agora\Service\SupportService;
-use OCA\Agora\Service\ParticipationService;
-use OCA\Agora\Service\InquiryMiscService;
-use OCA\Agora\Service\InquiryLinkService;
-use OCA\Agora\Service\ShareService;
-use OCA\Agora\Service\SubscriptionService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -59,7 +58,7 @@ class InquiryController extends BaseController
         private SupportResultService $supportResultService,
         private SupportService $supportService,
         private ParticipationService $participationService,
-        private AIService $aiService,            
+        private AIService $aiService,
         private LoggerInterface $logger,
     ) {
         parent::__construct($appName, $request);
@@ -96,7 +95,7 @@ class InquiryController extends BaseController
     {
         return $this->response(
             fn () => [
-                'childs' => $this->inquiryService->getChildInquiryIds($inquiryId),
+                'childs' => $this->inquiryService->getChildsInquiryIds($inquiryId),
             ]
         );
     }
@@ -131,13 +130,11 @@ class InquiryController extends BaseController
 
     private function getFullInquiry(int $inquiryId, bool $withTimings = false): array
     {
-        
+
         $timerMicro['start'] = microtime(true);
-	$inquiry = $this->inquiryService->get($inquiryId, true);
-    
-	$inquiry->setMiscFields($this->inquiryMiscService->findByInquiryId($inquiryId));
+        $inquiry = $this->inquiryService->get($inquiryId, true);
 
-
+        $inquiry->setMiscFields($this->inquiryMiscService->findByInquiryId($inquiryId));
 
         $diffMicro['total'] = microtime(true) - $timerMicro['start'];
         $timerMicro['inquiry'] = microtime(true);
@@ -171,11 +168,11 @@ class InquiryController extends BaseController
 
         $participations = $this->participationService->getPoliciesWithRelations('inquiry', $inquiryId);
         $timerMicro['participations'] = microtime(true);
-	
-	$dto = $this->inquiryService->toReadDto($inquiry); 
-	$dto->shares     = $shares;
-	$dto->isShared   = count($shares) > 0;
-	$dto->participationPolicies = $participations;
+
+        $dto = $this->inquiryService->toReadDto($inquiry);
+        $dto->shares     = $shares;
+        $dto->isShared   = count($shares) > 0;
+        $dto->participationPolicies = $participations;
 
         $diffMicro['inquiry'] = $timerMicro['inquiry'] - $timerMicro['start'];
         $diffMicro['options'] = $timerMicro['options'] - $timerMicro['inquiry'];
@@ -197,7 +194,7 @@ class InquiryController extends BaseController
             'options'              => $options,
             'comments'             => $comments,
             'effectivePermissions' => $dto->effectivePermissions,
-            'participationPolicies'=> $dto->participationPolicies,
+            'participationPolicies' => $dto->participationPolicies,
             'isShared'             => $dto->isShared,
             'shares'               => $shares,
             'subscribed'           => $subscribed,
@@ -206,7 +203,7 @@ class InquiryController extends BaseController
             'supportEngine'        => $supportEngine,
             'supportResult'        => $supportResult,
             'supports'             => $supports,
-	];
+    ];
 
     }
 
@@ -215,7 +212,7 @@ class InquiryController extends BaseController
     public function add(): JSONResponse
     {
         try {
-            $rawData = $this->request->getParams('data');
+            $rawData = $this->request->getParams();
             $data = $rawData;
 
             if (empty($data['title'])) {
@@ -229,13 +226,13 @@ class InquiryController extends BaseController
             $dto = new InquiryDto(
                 (string) $data['title'],
                 (string) $data['type'],
-                isset($data['family'])      ? (string) $data['family']      : '',
-                isset($data['visibility'])  ? (string) $data['visibility']  : '',
-                isset($data['ownedGroup'])  ? (string) $data['ownedGroup']  : '',
+                isset($data['family']) ? (string) $data['family'] : '',
+                isset($data['visibility']) ? (string) $data['visibility'] : '',
+                isset($data['ownedGroup']) ? (string) $data['ownedGroup'] : '',
                 isset($data['description']) ? (string) $data['description'] : '',
-                isset($data['parentId'])    ? (int) $data['parentId']       : null,
-                isset($data['locationId'])  ? (int) $data['locationId']     : 0,
-                isset($data['categoryId'])  ? (int) $data['categoryId']     : 0,
+                isset($data['parentId']) ? (int) $data['parentId'] : null,
+                isset($data['locationId']) ? (int) $data['locationId'] : 0,
+                isset($data['categoryId']) ? (int) $data['categoryId'] : 0,
                 isset($data['miscFields']) && is_array($data['miscFields']) ? $data['miscFields'] : [],
                 isset($data['visibilityGroups']) && is_array($data['visibilityGroups']) ? $data['visibilityGroups'] : [],
             );
@@ -310,7 +307,7 @@ class InquiryController extends BaseController
     public function update(int $inquiryId): JSONResponse
     {
         try {
-            $rawData = $this->request->getParams('updateData');
+            $rawData = $this->request->getParams();
             $data = $rawData;
 
             if (empty($data['title'])) {
@@ -324,13 +321,13 @@ class InquiryController extends BaseController
             $dto = new InquiryDto(
                 (string) $data['title'],
                 (string) $data['type'],
-                isset($data['family'])      ? (string) $data['family']      : '',
-                isset($data['visibility'])  ? (string) $data['visibility']  : '',
-                isset($data['ownedGroup'])  ? (string) $data['ownedGroup']  : '',
+                isset($data['family']) ? (string) $data['family'] : '',
+                isset($data['visibility']) ? (string) $data['visibility'] : '',
+                isset($data['ownedGroup']) ? (string) $data['ownedGroup'] : '',
                 isset($data['description']) ? (string) $data['description'] : '',
-                isset($data['parentId'])    ? (int) $data['parentId']       : 0,
-                isset($data['locationId'])  ? (int) $data['locationId']     : 0,
-                isset($data['categoryId'])  ? (int) $data['categoryId']     : 0,
+                isset($data['parentId']) ? (int) $data['parentId'] : 0,
+                isset($data['locationId']) ? (int) $data['locationId'] : 0,
+                isset($data['categoryId']) ? (int) $data['categoryId'] : 0,
                 isset($data['miscFields']) && is_array($data['miscFields']) ? $data['miscFields'] : [],
             );
 
@@ -348,8 +345,6 @@ class InquiryController extends BaseController
             );
         } catch (DoesNotExistException $e) {
             return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
-        } catch (Exception $e) {
-            return new JSONResponse(['message' => $e->getMessage()], $e->getStatus());
         } catch (\Exception $e) {
             return new JSONResponse(
                 ['error' => 'Internal server error in update'],
@@ -362,7 +357,7 @@ class InquiryController extends BaseController
     #[FrontpageRoute(verb: 'PUT', url: '/inquiry/updateconfig/{inquiryId}')]
     public function updateConfiguration(int $inquiryId): JSONResponse
     {
-        $rawData = $this->request->getParams('data');
+        $rawData = $this->request->getParams();
 
         return $this->response(
             fn () => [
@@ -388,12 +383,12 @@ class InquiryController extends BaseController
         );
     }
 
-     /**
-     * Update Moderation status
-     *
-     * @param int    $inquiryId Inquiry id
-     * @param string $status
-     */
+    /**
+    * Update Moderation status
+    *
+    * @param int    $inquiryId Inquiry id
+    * @param string $status
+    */
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'PUT', url: '/inquiry/updatemoderation/{inquiryId}/{status}')]
     public function updateModerationStatus(int $inquiryId, string $status): JSONResponse
@@ -414,7 +409,7 @@ class InquiryController extends BaseController
     #[FrontpageRoute(verb: 'PUT', url: '/inquiry/submitinquiry/{inquiryId}')]
     public function submitInquiry(int $inquiryId): JSONResponse
     {
-        $rawData = $this->request->getParams('data');
+        $rawData = $this->request->getParams();
 
         try {
             return $this->response(
@@ -428,22 +423,6 @@ class InquiryController extends BaseController
                 Http::STATUS_BAD_REQUEST
             );
         }
-    }
-
-    /**
-     * Lock Anonymous
-     *
-     * @param int $inquiryId Inquiry id
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'PUT', url: '/inquiry/{inquiryId}/lockAnonymous')]
-    public function lockAnonymous(int $inquiryId): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-                'inquiry' => $this->inquiryService->lockAnonymous($inquiryId),
-            ]
-        );
     }
 
     /**
@@ -535,7 +514,7 @@ class InquiryController extends BaseController
     #[FrontpageRoute(verb: 'POST', url: '/inquiry/{inquiryId}/clone')]
     public function clone(int $inquiryId): JSONResponse
     {
-        $rawData = $this->request->getParams('data');
+        $rawData = $this->request->getParams();
 
         return $this->response(
             fn () => [
@@ -549,7 +528,6 @@ class InquiryController extends BaseController
     private function cloneInquiry(int $inquiryId, ?string $type = null): Inquiry
     {
         $clone = $this->inquiryService->clone($inquiryId, $type);
-        $this->optionService->clone($inquiryId, $clone->getId());
 
         return $clone;
     }
@@ -598,8 +576,9 @@ class InquiryController extends BaseController
     #[FrontpageRoute(verb: 'POST', url: '/inquiry/get-text-ai')]
     public function getTextAi(): JSONResponse
     {
-        $rawData = $this->request->getParams('data');
+        $rawData = $this->request->getParams();
+        $text = (string) ($rawData['text'] ?? '');
 
-        return $this->response(fn () => $this->aiService->echanceText($rawData));
+        return $this->response(fn () => $this->aiService->enhanceText($text));
     }
 }

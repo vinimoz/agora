@@ -14,7 +14,6 @@ use OCA\Agora\AppInfo\Application;
 use OCA\Agora\Exceptions\ForbiddenException;
 use OCA\Agora\Exceptions\NotFoundException;
 use OCA\Agora\Service\InquiryService;
-use OCA\Agora\Service\SupportService;
 use OCP\Collaboration\Reference\ADiscoverableReferenceProvider;
 use OCP\Collaboration\Reference\IReference;
 use OCP\Collaboration\Reference\ISearchableReferenceProvider;
@@ -60,7 +59,6 @@ class ReferenceProvider extends ADiscoverableReferenceProvider implements ISearc
         return 0;
     }
 
-
     /**
      * @inheritDoc
      */
@@ -71,7 +69,6 @@ class ReferenceProvider extends ADiscoverableReferenceProvider implements ISearc
             $expired = false;
             $expiry = 0;
             $participated = false;
-
 
             if ($inquiryId) {
                 try {

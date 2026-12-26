@@ -23,7 +23,7 @@ class InquiryFamilyController extends BaseController
     public function __construct(
         string $appName,
         IRequest $request,
-        private InquiryTypeFamilyService $inquiryTypeFamilyService,
+        private InquiryFamilyService $inquiryTypeFamilyService,
     ) {
         parent::__construct($appName, $request);
     }
@@ -54,54 +54,6 @@ class InquiryFamilyController extends BaseController
         return $this->response(
             fn () => [
                 'families' => $this->inquiryTypeFamilyService->findBySearchTerm($searchTerm)
-            ]
-        );
-    }
-
-    /**
-     * Get a specific inquiry type family
-     *
-     * @param int $id Family ID
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'GET', url: '/inquiry-family/{id}')]
-    public function get(int $id): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-                'family' => $this->inquiryTypeFamilyService->find($id)
-            ]
-        );
-    }
-
-    /**
-     * Get inquiry type family by type
-     *
-     * @param string $inquiryType Inquiry type
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'GET', url: '/inquiry-family/type/{inquiryType}')]
-    public function getByType(string $inquiryType): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-                'family' => $this->inquiryTypeFamilyService->findByInquiryType($inquiryType)
-            ]
-        );
-    }
-
-    /**
-     * Check if inquiry type exists
-     *
-     * @param string $inquiryType Inquiry type to check
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'GET', url: '/inquiry-family/check/{inquiryType}')]
-    public function checkExists(string $inquiryType): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-                'exists' => $this->inquiryTypeFamilyService->inquiryTypeExists($inquiryType)
             ]
         );
     }
@@ -167,22 +119,6 @@ class InquiryFamilyController extends BaseController
                     $icon,
                     $sortOrder
                 )
-            ]
-        );
-    }
-
-    /**
-     * Update sort orders for multiple families
-     *
-     * @param array $sortOrders Array of [id => sortOrder] pairs
-     */
-    #[NoAdminRequired]
-    #[FrontpageRoute(verb: 'PUT', url: '/inquiry-families/sort-orders')]
-    public function updateSortOrders(array $sortOrders): JSONResponse
-    {
-        return $this->response(
-            fn () => [
-                'success' => $this->inquiryTypeFamilyService->updateSortOrders($sortOrders)
             ]
         );
     }

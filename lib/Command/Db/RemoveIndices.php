@@ -11,7 +11,6 @@ namespace OCA\Agora\Command\Db;
 
 use OCA\Agora\Command\Command;
 use OCA\Agora\Db\IndexManager;
-use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 
 /**
@@ -37,19 +36,19 @@ class RemoveIndices extends Command
     {
         // Create schema using the connection
         $schema = $this->connection->createSchema();
-        
+
         // Set the schema on the index manager
         $this->indexManager->setSchema($schema);
-        
+
         // Remove constraints and indices
         $this->deleteForeignKeyConstraints();
         $this->deleteGenericIndices();
         $this->deleteUniqueIndices();
         $this->deleteNamedIndices();
-        
+
         // Migrate the schema to the database
         $this->connection->migrateToSchema($schema);
-        
+
         return 0;
     }
 

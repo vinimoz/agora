@@ -28,7 +28,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserManager;
-use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -51,7 +50,6 @@ class UserMapper extends QBMapper
         $this->logger = $logger;
         parent::__construct($db, Share::TABLE, Share::class);
     }
-
 
     /**
      * Get inquiry participant
@@ -203,7 +201,7 @@ class UserMapper extends QBMapper
             User::TYPE => new User($id),
             Admin::TYPE => new Admin($id),
             Email::TYPE => new Email($id, $displayName, $emailAddress, $language),
-            UserBase::TYPE_EXTERNAL => new GenericUser($id, UserBase::TYPE_EXTERNAL, $displayName, $emailAddress, $language, $locale,$timeZoneName,'',[]),
+            UserBase::TYPE_EXTERNAL => new GenericUser($id, UserBase::TYPE_EXTERNAL, $displayName, $emailAddress, $language, $locale, $timeZoneName, '', []),
             UserBase::TYPE_PUBLIC => new GenericUser($id, UserBase::TYPE_PUBLIC, $displayName),
             default => throw new InvalidShareTypeException('Invalid user type (' . $type . ')'),
         };

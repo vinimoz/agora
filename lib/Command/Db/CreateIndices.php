@@ -11,7 +11,6 @@ namespace OCA\Agora\Command\Db;
 
 use OCA\Agora\Command\Command;
 use OCA\Agora\Db\IndexManager;
-use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 
 /**
@@ -30,21 +29,21 @@ class CreateIndices extends Command
         private IndexManager $indexManager,
         private IDBConnection $connection,
     ) {
-	    parent::__construct();
+        parent::__construct();
     }
 
     protected function runCommands(): int
     {
-	    $schema = $this->connection->createSchema();
-	    $this->indexManager->setSchema($schema);
+        $schema = $this->connection->createSchema();
+        $this->indexManager->setSchema($schema);
 
-	    // Indices first so FKs referencing indexed columns can be created
-	    // safely on all DB platforms (notably MySQL).
-	    $this->addIndices();
-	    $this->addForeignKeyConstraints();
+        // Indices first so FKs referencing indexed columns can be created
+        // safely on all DB platforms (notably MySQL).
+        $this->addIndices();
+        $this->addForeignKeyConstraints();
 
-	    $this->connection->migrateToSchema($schema);
-	    return 0;
+        $this->connection->migrateToSchema($schema);
+        return 0;
     }
 
     /**
@@ -52,9 +51,9 @@ class CreateIndices extends Command
      */
     private function addForeignKeyConstraints(): void
     {
-	    $this->printComment('Add foreign key constraints');
-	    $messages = $this->indexManager->createForeignKeyConstraints();
-	    $this->printInfo($messages, ' - ');
+        $this->printComment('Add foreign key constraints');
+        $messages = $this->indexManager->createForeignKeyConstraints();
+        $this->printInfo($messages, ' - ');
     }
 
     /**
@@ -62,8 +61,8 @@ class CreateIndices extends Command
      */
     private function addIndices(): void
     {
-	    $this->printComment('Add indices');
-	    $messages = $this->indexManager->createAllIndices();
-	    $this->printInfo($messages, ' - ');
+        $this->printComment('Add indices');
+        $messages = $this->indexManager->createAllIndices();
+        $this->printInfo($messages, ' - ');
     }
 }

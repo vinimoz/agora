@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SPDX-FileCopyrightText: 2026 Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -6,11 +7,13 @@
 
 namespace OCA\Agora\Service\Ai;
 
-class Summarizer {
+class Summarizer
+{
     private $promptRepository;
     private $aiClient;
 
-    public function __construct(PromptRepository $promptRepository, $aiClient) {
+    public function __construct(PromptRepository $promptRepository, $aiClient)
+    {
         $this->promptRepository = $promptRepository;
         $this->aiClient = $aiClient;
     }
@@ -18,7 +21,8 @@ class Summarizer {
     /**
      * Generate summary for discussion thread
      */
-    public function summarizeThread(array $messages, string $format = 'concise'): string {
+    public function summarizeThread(array $messages, string $format = 'concise'): string
+    {
         $prompt = $this->promptRepository->getPrompt('summarize', [
             'messages' => json_encode($messages),
             'format' => $format
@@ -30,7 +34,8 @@ class Summarizer {
     /**
      * Generate bullet-point summary
      */
-    public function summarizeKeyPoints(array $messages): array {
+    public function summarizeKeyPoints(array $messages): array
+    {
         $prompt = $this->promptRepository->getPrompt('summary_key_points', [
             'messages' => json_encode($messages)
         ]);
@@ -42,7 +47,8 @@ class Summarizer {
     /**
      * Generate TL;DR for long discussions
      */
-    public function generateTldr(array $messages, int $maxLength = 100): string {
+    public function generateTldr(array $messages, int $maxLength = 100): string
+    {
         $prompt = $this->promptRepository->getPrompt('tldr', [
             'messages' => json_encode($messages),
             'max_length' => $maxLength
@@ -51,7 +57,8 @@ class Summarizer {
         return $this->aiClient->complete($prompt);
     }
 
-    private function parseBulletPoints(string $text): array {
+    private function parseBulletPoints(string $text): array
+    {
         $points = [];
         $lines = explode("\n", $text);
         foreach ($lines as $line) {

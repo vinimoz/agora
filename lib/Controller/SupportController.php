@@ -10,10 +10,8 @@ declare(strict_types=1);
 namespace OCA\Agora\Controller;
 
 use OCA\Agora\Db\Support;
-use OCA\Agora\Db\SupportMapper;  
-use OCA\Agora\Service\SupportService;
 use OCA\Agora\Service\SupportResultService;
-use OCP\AppFramework\Http;
+use OCA\Agora\Service\SupportService;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -38,30 +36,30 @@ class SupportController extends BaseController
 
     private function resultForBallot(?int $engineId, int $inquiryId, int $optionId): ?array
     {
-	    if ($engineId === null) {
-		    // deliberative, case 1 / 2
-		    $type = $optionId > 0 ? 'option' : 'inquiry';
-		    $id   = $optionId > 0 ? $optionId : $inquiryId;
-		    $rows = $this->supportResultService->getResultsByTarget($type, $id, null);
-		    return $rows ? array_values($rows)[0]->getResult() : null;
-	    }
+        if ($engineId === null) {
+            // deliberative, case 1 / 2
+            $type = $optionId > 0 ? 'option' : 'inquiry';
+            $id   = $optionId > 0 ? $optionId : $inquiryId;
+            $rows = $this->supportResultService->getResultsByTarget($type, $id, null);
+            return $rows ? array_values($rows)[0]->getResult() : null;
+        }
 
-	    // case 4: inquiry_id = 0 && option_id = 0
-	    if ($inquiryId === 0 && $optionId === 0) {
-		    $engine = $this->supportResultService->resolveEngine($engineId);
-		    if ($engine === null || $engine->getInquiryGroupId() <= 0) {
-			    return null;
-		    }
-		    return $this->supportResultService->getGroupResultForEngine(
-			    $engine->getInquiryGroupId(),
-			    $engineId
-		    );
-	    }
-	    // cases 3a / 3b: inquiry_id > 0, option_id may be 0 or > 0
-	    $type = $optionId > 0 ? 'option' : 'inquiry';
-	    $id   = $optionId > 0 ? $optionId : $inquiryId;
-	    $rows = $this->supportResultService->getResultsByTarget($type, $id, $engineId);
-	    return $rows ? array_values($rows)[0]->getResult() : null;
+        // case 4: inquiry_id = 0 && option_id = 0
+        if ($inquiryId === 0 && $optionId === 0) {
+            $engine = $this->supportResultService->resolveEngine($engineId);
+            if ($engine === null || $engine->getInquiryGroupId() <= 0) {
+                return null;
+            }
+            return $this->supportResultService->getGroupResultForEngine(
+                $engine->getInquiryGroupId(),
+                $engineId
+            );
+        }
+        // cases 3a / 3b: inquiry_id > 0, option_id may be 0 or > 0
+        $type = $optionId > 0 ? 'option' : 'inquiry';
+        $id   = $optionId > 0 ? $optionId : $inquiryId;
+        $rows = $this->supportResultService->getResultsByTarget($type, $id, $engineId);
+        return $rows ? array_values($rows)[0]->getResult() : null;
     }
 
     /**
@@ -69,28 +67,28 @@ class SupportController extends BaseController
      */
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'POST', url: '/inquiry/support/{inquiryId}/{userId}/{optionId}')]
-public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
-{
-    return $this->response(
-        function () use ($inquiryId, $userId, $optionId) {
-            $body = json_decode(file_get_contents('php://input'), true);
-            $value = $body['value'] ?? null;
-            $weight = $body['weight'] ?? 1;
-            $engineId = $body['engineId'] ?? null;
+    public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
+    {
+        return $this->response(
+            function () use ($inquiryId, $userId, $optionId) {
+                $body = json_decode(file_get_contents('php://input'), true);
+                $value = $body['value'] ?? null;
+                $weight = $body['weight'] ?? 1;
+                $engineId = $body['engineId'] ?? null;
 
-            if ($value === null) {
-                throw new \InvalidArgumentException('Support value is required');
+                if ($value === null) {
+                    throw new \InvalidArgumentException('Support value is required');
+                }
+
+                $support = $this->supportService->addSupport($inquiryId, $userId, $value, $optionId, $weight, $engineId);
+
+                return [
+                    'support' => $support,
+                    'result'  => $this->resultForBallot($engineId, $inquiryId, $optionId),
+                ];
             }
-
-            $support = $this->supportService->addSupport($inquiryId, $userId, $value, $optionId, $weight, $engineId);
-
-            return [
-                'support' => $support,
-                'result'  => $this->resultForBallot($engineId, $inquiryId, $optionId),
-            ];
-        }
-    );
-}
+        );
+    }
     /**
      * Update support for an inquiry
      */
@@ -98,22 +96,21 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'PUT', url: '/inquiry/support/{inquiryId}/{userId}/{optionId}')]
     public function update(int $inquiryId, string $userId, int $optionId): JSONResponse
     {
-	    return $this->response(
-		    function () use ($inquiryId, $userId, $optionId) {
-			    $body = json_decode(file_get_contents('php://input'), true);
-			    $value = $body['value'] ?? null;
-			    $weight = $body['weight'] ?? 1;
-			    $engineId = $body['engineId'] ?? null;
+        return $this->response(
+            function () use ($inquiryId, $userId, $optionId) {
+                $body = json_decode(file_get_contents('php://input'), true);
+                $value = $body['value'] ?? null;
+                $weight = $body['weight'] ?? 1;
+                $engineId = $body['engineId'] ?? null;
 
-			    $support = $this->supportService->updateSupport($inquiryId, $userId, $value, $optionId, $weight, $engineId);
+                $support = $this->supportService->updateSupport($inquiryId, $userId, $value, $optionId, $weight, $engineId);
 
-
-			    return [
-				    'support' => $support,
-				    'result'  => $this->resultForBallot($engineId, $inquiryId, $optionId),
-			    ];
-		    }
-	    );
+                return [
+                    'support' => $support,
+                    'result'  => $this->resultForBallot($engineId, $inquiryId, $optionId),
+                ];
+            }
+        );
     }
 
     /**
@@ -123,24 +120,24 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'DELETE', url: '/inquiry/support/{inquiryId}/{userId}/{optionId}')]
     public function remove(int $inquiryId, string $userId, int $optionId): JSONResponse
     {
-	    return $this->response(
-		    function () use ($inquiryId, $userId, $optionId) {
-			    // Try to get engineId from query or body (optional)
-			    $engineId = $this->request->getParam('engineId');
-			    if ($engineId === null) {
-				    // fallback: parse from body if sent as JSON
-				    $body = json_decode(file_get_contents('php://input'), true);
-				    $engineId = $body['engineId'] ?? null;
-			    }
+        return $this->response(
+            function () use ($inquiryId, $userId, $optionId) {
+                // Try to get engineId from query or body (optional)
+                $engineId = $this->request->getParam('engineId');
+                if ($engineId === null) {
+                    // fallback: parse from body if sent as JSON
+                    $body = json_decode(file_get_contents('php://input'), true);
+                    $engineId = $body['engineId'] ?? null;
+                }
 
-			    $success = $this->supportService->removeSupport($inquiryId, $userId, $optionId, $engineId);
+                $success = $this->supportService->removeSupport($inquiryId, $userId, $optionId, $engineId);
 
-			    return [
-				    'success' => $success,
-				    'result'  => $this->resultForBallot($engineId, $inquiryId, $optionId),
-			    ];
-		    }
-	    );
+                return [
+                    'success' => $success,
+                    'result'  => $this->resultForBallot($engineId, $inquiryId, $optionId),
+                ];
+            }
+        );
     }
 
     /**
@@ -150,17 +147,16 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'DELETE', url: '/inquiry/support/{inquiryId}/{userId}/{optionId}/{engineId}')]
     public function removeWithEngine(int $inquiryId, string $userId, int $optionId, int $engineId): JSONResponse
     {
-	    return $this->response(
-		    function () use ($inquiryId, $userId, $optionId, $engineId) {
-			    $success = $this->supportService->removeSupport($inquiryId, $userId, $optionId, $engineId);
+        return $this->response(
+            function () use ($inquiryId, $userId, $optionId, $engineId) {
+                $success = $this->supportService->removeSupport($inquiryId, $userId, $optionId, $engineId);
 
-
-			    return [
-				    'success' => $success,
-				    'result'  => $this->resultForBallot($engineId, $inquiryId, $optionId),
-			    ];
-		    }
-	    );
+                return [
+                    'success' => $success,
+                    'result'  => $this->resultForBallot($engineId, $inquiryId, $optionId),
+                ];
+            }
+        );
     }
 
     /**
@@ -169,12 +165,12 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'DELETE', url: '/inquiry/support/inquiry/{inquiryId}/all')]
     public function removeAll(int $inquiryId): JSONResponse
     {
-	    return $this->response(
-		    function () use ($inquiryId) {
-			    $count = $this->supportService->removeAllSupportForInquiry($inquiryId);
-			    return ['success' => true, 'count' => $count];
-		    }
-	    );
+        return $this->response(
+            function () use ($inquiryId) {
+                $count = $this->supportService->removeAllSupportForInquiry($inquiryId);
+                return ['success' => true, 'count' => $count];
+            }
+        );
     }
 
     /**
@@ -184,13 +180,12 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'GET', url: '/inquiry/support/user/{userId}')]
     public function getByUser(string $userId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'supports' => $this->supportService->getSupportsForUser($userId)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'supports' => $this->supportService->getSupportsForUser($userId)
+            ]
+        );
     }
-
 
     /**
      * Get supports for a group (Case 4 — engine-scoped, inquiry_group_id set, inquiry_id = 0)
@@ -199,11 +194,11 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'GET', url: '/inquiry/support/group/{groupId}')]
     public function getByGroupId(int $groupId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'supports' => $this->supportService->getSupportByGroupId($groupId)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'supports' => $this->supportService->getSupportByGroupId($groupId)
+            ]
+        );
     }
 
     /**
@@ -213,11 +208,11 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'GET', url: '/inquiry/support/engine/{engineId}')]
     public function getByEngineId(int $engineId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'supports' => $this->supportService->getSupportByEngineId($engineId)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'supports' => $this->supportService->getSupportByEngineId($engineId)
+            ]
+        );
     }
 
     /**
@@ -227,11 +222,11 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'GET', url: '/inquiry/support/inquiry/{inquiryId}')]
     public function getByInquiryId(int $inquiryId): JSONResponse
     {
-	    return $this->response(
-		    fn () => [
-			    'supports' => $this->supportService->getSupportByInquiryId($inquiryId)
-		    ]
-	    );
+        return $this->response(
+            fn () => [
+                'supports' => $this->supportService->getSupportByInquiryId($inquiryId)
+            ]
+        );
     }
 
     /**
@@ -240,8 +235,8 @@ public function add(int $inquiryId, string $userId, int $optionId): JSONResponse
     #[FrontpageRoute(verb: 'GET', url: '/inquiry/support/stats/grouped')]
     public function getGroupedStats(): JSONResponse
     {
-	    return $this->response(
-		    fn () => $this->supportService->getStatsGroupedByType()
-	    );
+        return $this->response(
+            fn () => $this->supportService->getStatsGroupedByType()
+        );
     }
 }

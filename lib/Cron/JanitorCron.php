@@ -12,9 +12,9 @@ namespace OCA\Agora\Cron;
 use Exception;
 use OCA\Agora\AppConstants;
 use OCA\Agora\Db\CommentMapper;
+use OCA\Agora\Db\InquiryMapper;
 use OCA\Agora\Db\LogMapper;
 use OCA\Agora\Db\OptionMapper;
-use OCA\Agora\Db\InquiryMapper;
 use OCA\Agora\Db\ShareMapper;
 use OCA\Agora\Db\TableManager;
 use OCA\Agora\Db\WatchMapper;
@@ -99,7 +99,6 @@ class JanitorCron extends TimedJob
                     );
                 }
             }
-
 
             // archive inquiries after defined days after closing date
             $autoArchiveOffset = $this->appSettings->getAutoArchiveOffsetDays();

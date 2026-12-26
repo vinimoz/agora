@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Service;
 
-use OCA\Agora\Db\Log;
-use OCA\Agora\Db\LogMapper;
 use OCA\Agora\Db\Inquiry;
 use OCA\Agora\Db\InquiryMapper;
+use OCA\Agora\Db\Log;
+use OCA\Agora\Db\LogMapper;
 use OCA\Agora\Db\Share;
 use OCA\Agora\Db\ShareMapper;
 use OCA\Agora\Db\SubscriptionMapper;
@@ -310,7 +310,7 @@ class MailService
             );
 
             try {
-                   $reminder->send();
+                $reminder->send();
                 $this->logger->info(
                     'Reminder sent',
                     [
@@ -322,7 +322,7 @@ class MailService
                 $this->logger->warning(
                     'Invalid or missing email address for sending out reminder',
                     [
-                    'inquiryId' => $inquiry->getid(),
+                    'inquiryId' => $inquiry->getId(),
                     'shareId' => $share->getId()
                     ]
                 );

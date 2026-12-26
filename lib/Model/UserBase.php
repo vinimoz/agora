@@ -23,13 +23,13 @@ use OCA\Agora\Model\User\Email;
 use OCA\Agora\Model\User\Ghost;
 use OCA\Agora\Model\User\User;
 use OCA\Agora\UserSession;
+use OCP\Accounts\IAccountManager;
 use OCP\Collaboration\Collaborators\ISearch;
 use OCP\IDateTimeZone;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserManager;
 use OCP\Share\IShare;
-use OCP\Accounts\IAccountManager;
 
 class UserBase implements JsonSerializable
 {
@@ -134,6 +134,12 @@ class UserBase implements JsonSerializable
         return null;
     }
 
+    public function getIsEnabled(): bool
+    {
+        $user = $this->userManager->get($this->id);
+        return $user !== null && $user->isEnabled();
+    }
+
     public function getShareUserId(): string
     {
         return $this->getId();
@@ -158,13 +164,12 @@ class UserBase implements JsonSerializable
 
     protected function loadAccountData(): void
     {
-        $userManager = \OC::$server->get(IUserManager::class);
-        $accountManager = \OC::$server->get(IAccountManager::class);
-        $user = $userManager->get($this->id);
+        $accountManager = Container::queryClass(IAccountManager::class);
+        $user = $this->userManager->get($this->id);
 
         if ($user) {
             $account = $accountManager->getAccount($user);
-            $addressProperty = $account->getProperty('address');
+            $addressProperty = $account->getProperty(IAccountManager::PROPERTY_ADDRESS);
             if ($addressProperty !== null) {
                 $this->location = $addressProperty->getValue();
             }
@@ -241,7 +246,6 @@ class UserBase implements JsonSerializable
         return $this->location;
     }
 
-
     public function getLanguageCodeIntl(): string
     {
         return str_replace('_', '-', $this->getLanguageCode());
@@ -266,26 +270,26 @@ class UserBase implements JsonSerializable
     }
 
     public function getGroups(): array
-{
-    if ($this->groups !== []) {
+    {
+        if ($this->groups !== []) {
+            return $this->groups;
+        }
+
+        // Only real Nextcloud users have groups
+        if (!in_array($this->type, [User::TYPE, Admin::TYPE])) {
+            return [];
+        }
+
+        $user = $this->userManager->get($this->id);
+        if (!$user) {
+            return [];
+        }
+
+        $this->groups = array_values(array_map(
+            fn (\OCP\IGroup $g) => $g->getGID(),
+            $this->groupManager->getUserGroups($user)
+        ));
         return $this->groups;
-    }
-
-    // Only real Nextcloud users have groups
-    if (!in_array($this->type, [User::TYPE, Admin::TYPE])) {
-        return [];
-    }
-
-    $user = $this->userManager->get($this->id);
-    if (!$user) {
-        return [];
-    }
-
-$this->groups = array_values(array_map(
-    fn(\OCP\IGroup $g) => $g->getGID(),
-    $this->groupManager->getUserGroups($user)
-));
-    return $this->groups;
     }
 
     public function getLocaleCodeIntl(): string

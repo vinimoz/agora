@@ -9,9 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Db;
 
-use OCA\Agora\Model\UserBase;
-use OCP\AppFramework\Db\Entity;
 use JsonSerializable;
+use OCA\Agora\Model\UserBase;
 
 /**
  * @psalm-suppress UnusedProperty
@@ -36,7 +35,7 @@ use JsonSerializable;
  * @method         int|null getSupportEngineId()
  * @method         void setSupportEngineId(?int $value)
  */
-class Support extends Entity implements JsonSerializable
+class Support extends EntityWithUser implements JsonSerializable
 {
     public const TABLE = 'agora_supports';
 
@@ -72,7 +71,7 @@ class Support extends Entity implements JsonSerializable
         $this->addType('hidden', 'boolean');
     }
 
-    public function getUser(): ?UserBase
+    public function getUser(): UserBase
     {
         if ($this->user === null && $this->userId !== '') {
             try {

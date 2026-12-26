@@ -14,9 +14,6 @@ use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
-use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http\DataResponse;
 
 /**
  * @psalm-api
@@ -27,7 +24,6 @@ class InquiryLinkController extends BaseController
         string $appName,
         IRequest $request,
         private InquiryLinkService $inquiryLinkService,
-        IUserSession $userSession,
     ) {
         parent::__construct($appName, $request);
     }
