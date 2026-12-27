@@ -75,6 +75,8 @@ OC.L10N.register(
     "Details" : "Butiran",
     "Saved" : "Disimpan",
     "Responses" : "Respons",
+    "Survey" : "Tinjauan",
+    "Feedback" : "Maklum balas",
     "Results" : "Hasil",
     "Email" : "Email",
     "Legal notice" : "Notis undang-undang",

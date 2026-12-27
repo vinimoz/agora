@@ -134,6 +134,7 @@ OC.L10N.register(
     "Progress" : "Progress",
     "Responses" : "Atbildes",
     "Voting" : "Balsošana",
+    "Survey" : "Aptauja",
     "Feedback" : "Atsauksmes",
     "Results" : "Rezultāti",
     "Reset" : "Atiestatīt",

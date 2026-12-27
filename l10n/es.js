@@ -479,6 +479,7 @@ OC.L10N.register(
     "Progress" : "Progreso",
     "Responses" : "Respuestas",
     "Voting" : "Votación",
+    "Survey" : "Encuesta",
     "Poll" : "Encuesta",
     "Feedback" : "Observaciones",
     "Cards" : "Tarjetas",

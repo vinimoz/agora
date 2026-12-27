@@ -284,6 +284,7 @@ OC.L10N.register(
     "Responses" : "Odzivi",
     "Submit vote" : "Objavi glasovanje",
     "Voting" : "Glasovanje",
+    "Survey" : "Anketa",
     "Poll" : "Anketa",
     "Feedback" : "Pošlji sporočilo razvijalcem programa",
     "Results" : "Zadetki",

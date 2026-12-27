@@ -353,6 +353,7 @@ OC.L10N.register(
     "Responses" : "Отговори",
     "Submit vote" : "Изпращане на гласуване",
     "Voting" : "Гласуване",
+    "Survey" : "Анкета",
     "Poll" : "Анкета",
     "Feedback" : "Обратна връзка",
     "Results" : "Резултати",

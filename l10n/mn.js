@@ -282,6 +282,7 @@ OC.L10N.register(
     "Voted" : "Санал өгсөн",
     "Submit vote" : "Санал өгөх",
     "Voting" : "Санал хураалт",
+    "Survey" : "Судалгаа",
     "Poll" : "Санал асуулга",
     "Feedback" : "Санал",
     "Results" : "“Æ—Ä –¥“Ø–Ω",

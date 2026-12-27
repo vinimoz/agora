@@ -468,6 +468,7 @@ OC.L10N.register(
     "Responses" : "Одговори",
     "Submit vote" : "Постави глас",
     "Voting" : "Гласање",
+    "Survey" : "Анкета",
     "Poll" : "Гласање",
     "Feedback" : "Ваше мишљење",
     "Results" : "Резултати",

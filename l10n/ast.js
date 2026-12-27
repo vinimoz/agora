@@ -182,6 +182,7 @@ OC.L10N.register(
     "Progress" : "Progresu",
     "Responses" : "Rempuestes",
     "Submit vote" : "Unviar el votu",
+    "Survey" : "Encuesta",
     "Poll" : "Encuesta",
     "Feedback" : "Feedback",
     "Results" : "Resultaos",

@@ -68,6 +68,8 @@ OC.L10N.register(
     "Details" : "विवरण",
     "Saved" : "सहेजा गया",
     "Responses" : "प्रतिक्रियाएँ",
+    "Survey" : "सर्वेक्षण",
+    "Feedback" : "प्रतिक्रिया",
     "Results" : "परिणाम",
     "Email" : "ईमेल",
     "Legal notice" : "कानूनी सूचना",

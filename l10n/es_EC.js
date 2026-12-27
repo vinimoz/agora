@@ -222,6 +222,7 @@ OC.L10N.register(
     "Responses" : "Respuestas",
     "Submit vote" : "Enviar voto",
     "Voting" : "Votación",
+    "Survey" : "Encuesta",
     "Poll" : "Encuesta",
     "Feedback" : "Retroalimentación",
     "Results" : "Resultados",

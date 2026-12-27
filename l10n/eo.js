@@ -103,6 +103,7 @@ OC.L10N.register(
     "Saved" : "Konservita",
     "Not saved" : "Ne konservita",
     "Responses" : "Respondoj",
+    "Survey" : "Enketo",
     "Feedback" : "Prikomentado",
     "Reset" : "Restarigi",
     "Approve" : "Aprobi",

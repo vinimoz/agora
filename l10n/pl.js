@@ -253,6 +253,7 @@ OC.L10N.register(
     "Voted" : "Oddano głos",
     "Submit vote" : "Wyślij głos",
     "Voting" : "Głosowanie",
+    "Survey" : "Ankieta",
     "Feedback" : "Opinie",
     "Results" : "Wyniki",
     "Reset" : "Resetuj",

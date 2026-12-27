@@ -330,6 +330,7 @@ OC.L10N.register(
     "Responses" : "Risposte",
     "Submit vote" : "Invia voto",
     "Voting" : "Votazione",
+    "Survey" : "Sondaggio",
     "Poll" : "Sondaggio",
     "Feedback" : "Segnalazioni",
     "Results" : "Risultati",

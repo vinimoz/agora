@@ -291,6 +291,7 @@ OC.L10N.register(
     "Responses" : "Besvarelser",
     "Submit vote" : "Send inn stemme",
     "Voting" : "Stemmegivning",
+    "Survey" : "Spørreundersøkelse",
     "Poll" : "Avstemning",
     "Feedback" : "Tilbakemelding",
     "Results" : "Resultater",

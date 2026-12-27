@@ -101,6 +101,7 @@ OC.L10N.register(
     "Not saved" : "Nuk u ruajt",
     "Progress" : "Progresi",
     "Responses" : "Përgjigjet",
+    "Survey" : "Anketë",
     "Feedback" : "Përshtypje",
     "Reset" : "Rivendos",
     "Approve" : "Mirato",

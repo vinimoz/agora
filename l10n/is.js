@@ -170,6 +170,7 @@ OC.L10N.register(
     "Progress" : "Framvinda",
     "Responses" : "Svör",
     "Voting" : "Kosið",
+    "Survey" : "Könnun",
     "Feedback" : "Umsögn",
     "Results" : "Niðurstöður",
     "Reset" : "Endurstilla",

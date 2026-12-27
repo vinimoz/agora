@@ -400,6 +400,7 @@ OC.L10N.register(
     "Responses" : "全部回应",
     "Submit vote" : "提交投票",
     "Voting" : "投票",
+    "Survey" : "调查",
     "Poll" : "投票",
     "Feedback" : "反馈",
     "Results" : "结果",

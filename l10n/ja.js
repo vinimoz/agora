@@ -261,6 +261,7 @@ OC.L10N.register(
     "Responses" : "回答",
     "Submit vote" : "投票する",
     "Voting" : "投票",
+    "Survey" : "アンケート",
     "Poll" : "投票",
     "Feedback" : "フィードバック",
     "Results" : "結果",

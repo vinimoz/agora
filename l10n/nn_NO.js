@@ -91,6 +91,7 @@ OC.L10N.register(
     "Saving …" : "Lagrar …",
     "Saved" : "Lagra",
     "Responses" : "Svar",
+    "Survey" : "Spørjeundersøking",
     "Feedback" : "Tilbakemelding",
     "Results" : "Resultat",
     "Reset" : "Tilbakestill",

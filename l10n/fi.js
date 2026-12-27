@@ -212,6 +212,7 @@ OC.L10N.register(
     "Voted" : "Äänestetty",
     "Submit vote" : "Lähetä ääni",
     "Voting" : "Äänestys",
+    "Survey" : "Kysely",
     "Poll" : "Kysely",
     "Feedback" : "Palaute",
     "Results" : "Tulokset",

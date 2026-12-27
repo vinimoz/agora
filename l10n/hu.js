@@ -473,6 +473,7 @@ OC.L10N.register(
     "No options to vote on yet" : "Még nincsenek szavazási lehetőségek",
     "Add options to start the voting process" : "Lehetőségek hozzáadása a szavazási folyamat megkezdéséhez",
     "Voting" : "Szavazás",
+    "Survey" : "Felmérés",
     "Feedback" : "Visszajelzés",
     "Results" : "Eredmények",
     "Quorum: {quorum}" : "Quorum: {quorum}",

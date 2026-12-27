@@ -656,6 +656,7 @@ OC.L10N.register(
     "Voted" : "已投票",
     "Submit vote" : "遞交投票",
     "Voting" : "投票",
+    "Survey" : "問卷調查",
     "Poll" : "投票",
     "Feedback" : "回饋",
     "Results" : "結果",

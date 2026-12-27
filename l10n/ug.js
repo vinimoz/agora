@@ -595,6 +595,7 @@ OC.L10N.register(
     "Voted" : "ئاۋاز بېرىلدى",
     "Submit vote" : "بېلەت تاشلاڭ",
     "Voting" : "بېلەت تاشلاش",
+    "Survey" : "راي سىناش",
     "Poll" : "راي سىناش",
     "Feedback" : "قايتۇرما ئىنكاس",
     "Results" : "نەتىجە",

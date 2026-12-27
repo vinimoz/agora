@@ -524,6 +524,7 @@ OC.L10N.register(
     "Responses" : "Відповіді",
     "Submit vote" : "Подати голос",
     "Voting" : "Голосування",
+    "Survey" : "Опитування",
     "Poll" : "Опитування",
     "Feedback" : "Зворотній зв'язок",
     "Results" : "Результат",

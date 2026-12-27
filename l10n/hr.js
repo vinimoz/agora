@@ -189,6 +189,7 @@ OC.L10N.register(
     "Voted" : "Glasano",
     "Submit vote" : "Pošalji glas",
     "Voting" : "Glasanje",
+    "Survey" : "Anketa",
     "Poll" : "Anketa",
     "Feedback" : "Povratne informacije",
     "Results" : "Rezultati",

@@ -171,6 +171,7 @@ OC.L10N.register(
     "Not saved" : "No guardado",
     "Progress" : "Avance",
     "Responses" : "Respuestas",
+    "Survey" : "Encuesta",
     "Feedback" : "Retroalimentación",
     "Results" : "Resultados",
     "Reset" : "Reiniciar",

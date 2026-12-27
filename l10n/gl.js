@@ -668,6 +668,7 @@ OC.L10N.register(
     "Voted" : "Votado",
     "Submit vote" : "Enviar o voto",
     "Voting" : "Votación",
+    "Survey" : "Enquisa",
     "Poll" : "Enquisa",
     "Feedback" : "Comentarios",
     "Results" : "Resultados",

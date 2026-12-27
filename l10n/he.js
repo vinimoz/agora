@@ -150,6 +150,7 @@ OC.L10N.register(
     "Not saved" : "לא נשמר",
     "Progress" : "תהליך",
     "Responses" : "תגובות",
+    "Survey" : "סקר",
     "Feedback" : "משוב",
     "Reset" : "איפוס",
     "Approve" : "אישור",
