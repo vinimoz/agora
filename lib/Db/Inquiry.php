@@ -249,7 +249,8 @@ class Inquiry extends EntityWithUser implements JsonSerializable
     // Dynamic fields for inquiry types
     protected array $miscFields = [];
     protected ?float $trendingScore = null;
-    private ?int $grantLevelCache = null;
+
+    private ?int $participationLevel = null;
 
     public function __construct()
     {
@@ -475,12 +476,12 @@ class Inquiry extends EntityWithUser implements JsonSerializable
             'isLoggedIn' => $this->userSession->getIsLoggedIn(),
             'isOwner' => $this->getIsInquiryOwner(),
             'shareToken' => $this->getShareToken(),
+            'participationLevel' => $this->getParticipationLevel(),
             'userId' => $this->userSession->getCurrentUserId(),
             'userRole' => $this->getUserRole(),
             'orphanedInquiries' => $this->getOrphanedInquiries(),
         ];
     }
-
     public function getConfigurationArray(): array
     {
         return [
@@ -561,7 +562,6 @@ class Inquiry extends EntityWithUser implements JsonSerializable
         return $this;
     }
 
-    // ── 1.8 participation policy ──
     public function getParticipationPolicy(): ?Participation
     {
         return $this->participationPolicy;
@@ -600,51 +600,17 @@ class Inquiry extends EntityWithUser implements JsonSerializable
         }
 
         $this->participationPolicy = $policy;
-        $this->grantLevelCache = null;
     }
 
-    /**
-     * Whether the current user may perform $action on this inquiry.
-     *
-     * $action is a participation bitmask from HasParticipationLevel:
-     *   PARTICIPATION_VOTE     = 1
-     *   PARTICIPATION_COMMENT  = 2
-     *   PARTICIPATION_OPTION   = 4
-     *   PARTICIPATION_CREATE   = 8
-     *
-     * Defaults to VOTE for backward compatibility with callers that used
-     * the previous 0-arg form as a generic "can participate at all" probe.
-     */
-    public function canParticipate(int $action = UserRelation::PARTICIPATION_VOTE): bool
+    public function canParticipate(int $action = ParticipationLevel::VOTE): bool
     {
-        $userId = $this->userSession->getCurrentUserId();
-
         if ($this->getIsInquiryOwner()) {
             return true;
         }
         if (!$this->getAllowVisibilityInquiry()) {
             return false;
         }
-
-        $share = $this->userSession->getShare();
-        $hasShare =  $share->getId();
-
-        if ($hasShare) {
-            return $this->participationService->canParticipateForShare(
-                $userId,
-                Participation::TARGET_INQUIRY,
-                $this->getId(),
-                $action,
-                (int) $share->getParticipationLevel(),
-            );
-        }
-
-        return $this->participationService->canParticipate(
-            $userId,
-            Participation::TARGET_INQUIRY,
-            $this->getId(),
-            $action,
-        );
+        return ($this->getParticipationLevel() & $action) !== 0;
     }
 
     private function userIsInGroups(string $userId, array $groupIds): bool
@@ -711,11 +677,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
             };
         }
 
-        $policy = $this->participationPolicy;
-
         switch ($policyType) {
-            case Participation::POLICY_NONE:
-                return false;
 
             case Participation::POLICY_EVERYONE:
                 return $this->matchesVisibilityAudience($userId);
@@ -723,34 +685,12 @@ class Inquiry extends EntityWithUser implements JsonSerializable
             case Participation::POLICY_USERS:
             case Participation::POLICY_GROUPS:
             case Participation::POLICY_LOTTERY:
-                return ($this->resolveGrantLevel() & UserRelation::PARTICIPATION_ALL) !== 0;
+                return $this->getParticipationLevel() > 0;
 
             default:
                 return false;
         }
-    }
 
-    private function resolveGrantLevel(): int
-    {
-        if ($this->grantLevelCache !== null) {
-            return $this->grantLevelCache;
-        }
-
-        $userId = $this->userSession->getCurrentUserId();
-        $id     = $this->getId();
-        if ($id === null) {
-            return $this->grantLevelCache = 0;
-        }
-
-        $share = $this->userSession->getShare();
-        $hasShare = (bool) $share->getId();
-
-        return $this->grantLevelCache = $this->participationResolver->resolve(
-            UserRelation::TARGET_INQUIRY,
-            $id,
-            $userId,
-            $hasShare ? (int) $share->getParticipationLevel() : null,
-        );
     }
 
     // Status helpers
@@ -875,6 +815,30 @@ class Inquiry extends EntityWithUser implements JsonSerializable
         $this->setOwner($userId);
     }
 
+    public function setParticipationLevel(int $level): void
+    {
+        $this->participationLevel = $level;
+    }
+
+    public function getParticipationLevel(): int
+    {
+        $sessionShare = $this->userSession->getShare();
+        $tokenLevel = ($sessionShare && $sessionShare->getId())
+            ? (int) $sessionShare->getParticipationLevel()
+            : 0;
+        return ($this->participationLevel ?? 0) | $tokenLevel;
+    }
+
+    /**
+     * Convenience: true when any share targets the current user on this inquiry.
+     * Distinct from getIsShared() (which is the SQL join flag) so the entity
+     * does not depend on the join being present.
+     */
+    public function hasShareGrant(): bool
+    {
+        return $this->getIsShared();
+    }
+
     private function getGroupShares(): array
     {
         if ($this->groupShares !== null && $this->groupShares !== '') {
@@ -960,7 +924,6 @@ class Inquiry extends EntityWithUser implements JsonSerializable
             self::PERMISSION_SUPPORT_FOREIGN_CHANGE => $this->getAllowChangeForeignSupports(),
             self::PERMISSION_SHARE_ADD => $this->systemSettings->getShareCreateAllowed(),
             self::PERMISSION_SHARE_ADD_EXTERNAL => $this->systemSettings->getExternalShareCreationAllowed(),
-            self::PERMISSION_DEANONYMIZE => $this->getAllowDeanonymize(),
             default => false,
         };
     }
@@ -977,7 +940,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
             || $this->getIsParticipant()
             || $this->getIsPersonallyInvited()
             || $this->getIsInvitedViaGroupShare()
-            || $this->getIsShared()          // ← from main
+            || $this->getIsShared()        
         );
     }
 
@@ -1111,8 +1074,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
 
         switch ($this->getVisibility()) {
             case self::VISIBILITY_PRIVATE:
-                // Owner/admin already returned above → no one else can view.
-                return false;
+                return $this->getIsShared();
 
             case self::VISIBILITY_GROUPS:
                 return $this->isVisibleToAnyGroup($user->getGroups());
@@ -1250,7 +1212,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
             return ['allowed' => true, 'reason' => null];
         }
 
-        if (!$this->canParticipate(UserRelation::PARTICIPATION_COMMENT)) {
+        if (!$this->canParticipate(ParticipationLevel::COMMENT)) {
             return ['allowed' => false, 'reason' => 'not_participant'];
         }
 
@@ -1265,24 +1227,13 @@ class Inquiry extends EntityWithUser implements JsonSerializable
         if (!$this->getAllowVisibilityInquiry()) {
             return false;
         }
-
-        // "Voting is enabled for this inquiry" is orthogonal to who is eligible.
         if ($this->getSupportFeature() === 'none') {
             return false;
         }
-
-        // Owner bypasses eligibility — mirrors canParticipate().
         if ($this->getIsInquiryOwner()) {
             return true;
         }
-
-        $userId = $this->userSession->getCurrentUserId();
-
-        return $this->participationResolver->canVote(
-            UserRelation::TARGET_INQUIRY,
-            $this->getId(),
-            $userId,
-        );
+        return ($this->getParticipationLevel() & ParticipationLevel::VOTE) !== 0;
     }
 
     private function getAllowDeleteSupport(): bool
@@ -1300,10 +1251,6 @@ class Inquiry extends EntityWithUser implements JsonSerializable
         return $this->getAllowEditInquiry() && $this->getUser()->getIsUnrestrictedInquiryOwner();
     }
 
-    private function getAllowDeanonymize(): bool
-    {
-        return $this->getAllowEditInquiry() && $this->getUser()->getIsUnrestrictedInquiryOwner();
-    }
 
     private function getAllowSubscribeToInquiry(): bool
     {

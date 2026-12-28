@@ -64,11 +64,11 @@ class ShareMapper extends QBMapper
     {
         $qb = $this->db->getQueryBuilder();
         $qb->select('*')
-            ->from($this->getTableName())
-            ->where($qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
-            ->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
-            ->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
-            ->setMaxResults(1);
+     ->from($this->getTableName())
+     ->where($qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
+     ->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+     ->setMaxResults(1);
 
         try {
             return $this->findEntity($qb);
@@ -78,6 +78,118 @@ class ShareMapper extends QBMapper
     }
 
     /**
+     * Effective participation level per inquiry for the given user, from all
+     * non-deleted share rows that target the user directly (type IN ('user','admin')
+     * AND user_id = userId) or via one of the user's groups (type = 'group'
+     * AND user_id IN groupNames).
+     *
+     * The share row's `user_id` column is polymorphic: a user id for user/admin
+     * shares, a group *name* for group shares. `group_id` is the shared object
+     * (inquiry group) column and is NULL for inquiry shares in this deployment —
+     * do not use it here.
+     *
+     * @param  int[]    $inquiryIds
+     * @param  string   $userId
+     * @param  string[] $userGroupNames
+     * @return array<int, int>  inquiryId → OR of participation_levels (0 if none)
+     */
+/**
+ * Effective participation level per target for the given user, from all
+ * non-deleted share rows that target the user directly (type IN ('user','admin')
+ * AND user_id = userId) or via one of the user's groups (type = 'group'
+ * AND user_id IN groupNames).
+ *
+ * @param  'inquiry'|'inquiry_group' $targetType
+ * @param  int[]    $targetIds
+ * @param  string   $userId
+ * @param  string[] $userGroupNames
+ * @return array<int, int>  targetId → OR of participation_levels (0 if none)
+ */
+public function findApplicableShareLevelsForTargets(
+    string $targetType,
+    array $targetIds,
+    string $userId,
+    array $userGroupNames
+): array {
+    if (empty($targetIds) || $userId === '') {
+        return [];
+    }
+
+    $column = match ($targetType) {
+        'inquiry'       => 's.inquiry_id',
+        'inquiry_group' => 's.group_id',
+        default         => throw new \InvalidArgumentException(
+            'Unsupported share target type: ' . $targetType
+        ),
+    };
+
+    $qb = $this->db->getQueryBuilder();
+    $qb->select($column . ' AS target_id')
+       ->addSelect('s.participation_level')
+       ->from(self::TABLE, 's')
+       ->where($qb->expr()->eq('s.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+       ->andWhere($qb->expr()->in(
+           $column,
+           $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)
+       ))
+       ->andWhere($qb->expr()->in(
+           's.type',
+           $qb->createNamedParameter(
+               ['user', 'admin', 'group'],
+               IQueryBuilder::PARAM_STR_ARRAY
+           )
+       ));
+
+    $match = $qb->expr()->orX(
+        $qb->expr()->eq('s.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR))
+    );
+    if (!empty($userGroupNames)) {
+        $match->add($qb->expr()->andX(
+            $qb->expr()->eq('s.type', $qb->createNamedParameter('group', IQueryBuilder::PARAM_STR)),
+            $qb->expr()->in(
+                's.user_id',
+                $qb->createNamedParameter($userGroupNames, IQueryBuilder::PARAM_STR_ARRAY)
+            )
+        ));
+    }
+    $qb->andWhere($match);
+
+    $stmt = $qb->executeQuery();
+    $levels = [];
+    while ($row = $stmt->fetch()) {
+        $id    = (int) $row['target_id'];
+        if ($id === 0) {
+            continue;   // guard: NULL coalesced to 0
+        }
+        $level = (int) $row['participation_level'];
+        $levels[$id] = ($levels[$id] ?? 0) | $level;
+    }
+    $stmt->closeCursor();
+
+    return $levels;
+}
+
+/**
+ * Backwards-compatible wrapper for inquiry callers.
+ * @param  int[]    $inquiryIds
+ * @param  string   $userId
+ * @param  string[] $userGroupNames
+ * @return array<int, int>
+ */
+public function findApplicableShareLevels(
+    array $inquiryIds,
+    string $userId,
+    array $userGroupNames
+): array {
+    return $this->findApplicableShareLevelsForTargets(
+        'inquiry',
+        $inquiryIds,
+        $userId,
+        $userGroupNames
+    );
+}
+
+    /**
      * @throws ShareNotFoundException if not found
      */
     public function findByInquiryGroupAndUser(int $inquiryGroupId, string $userId, bool $findDeleted = false): Share
@@ -85,11 +197,11 @@ class ShareMapper extends QBMapper
         $qb = $this->db->getQueryBuilder();
 
         $qb->select(self::TABLE . '.*')
-            ->from($this->getTableName(), self::TABLE)
-            ->groupBy(self::TABLE . '.id')
-            ->where($qb->expr()->eq(self::TABLE . '.group_id', $qb->createNamedParameter($inquiryGroupId, IQueryBuilder::PARAM_INT)))
-            ->andWhere($qb->expr()->eq(self::TABLE . '.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
-            ->andWhere($qb->expr()->isNotNull(self::TABLE . '.id'));
+     ->from($this->getTableName(), self::TABLE)
+     ->groupBy(self::TABLE . '.id')
+     ->where($qb->expr()->eq(self::TABLE . '.group_id', $qb->createNamedParameter($inquiryGroupId, IQueryBuilder::PARAM_INT)))
+     ->andWhere($qb->expr()->eq(self::TABLE . '.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->isNotNull(self::TABLE . '.id'));
 
         if (!$findDeleted) {
             $qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
@@ -112,9 +224,9 @@ class ShareMapper extends QBMapper
         $qb = $this->db->getQueryBuilder();
 
         $qb->select(self::TABLE . '.*')
-            ->from($this->getTableName(), self::TABLE)
-            ->groupBy(self::TABLE . '.id')
-            ->where($qb->expr()->eq(self::TABLE . '.group_id', $qb->createNamedParameter($inquiryGroupId, IQueryBuilder::PARAM_INT)));
+     ->from($this->getTableName(), self::TABLE)
+     ->groupBy(self::TABLE . '.id')
+     ->where($qb->expr()->eq(self::TABLE . '.group_id', $qb->createNamedParameter($inquiryGroupId, IQueryBuilder::PARAM_INT)));
 
         if (!$getDeleted) {
             $qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
@@ -135,9 +247,9 @@ class ShareMapper extends QBMapper
         $qb = $this->db->getQueryBuilder();
 
         $qb->select('*')
-            ->from($this->getTableName())
-            ->where($qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
-            ->andWhere($qb->expr()->eq('invitation_sent', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+     ->from($this->getTableName())
+     ->where($qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
+     ->andWhere($qb->expr()->eq('invitation_sent', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
 
         if (!$getDeleted) {
             $qb->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
@@ -156,9 +268,9 @@ class ShareMapper extends QBMapper
         $qb = $this->db->getQueryBuilder();
 
         $qb->select('*')
-            ->from($this->getTableName())
-            ->where($qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
-            ->andWhere($qb->expr()->eq('reminder_sent', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+     ->from($this->getTableName())
+     ->where($qb->expr()->eq('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
+     ->andWhere($qb->expr()->eq('reminder_sent', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
 
         if (!$getDeleted) {
             $qb->andWhere($qb->expr()->eq('deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
@@ -175,11 +287,11 @@ class ShareMapper extends QBMapper
         $qb = $this->db->getQueryBuilder();
 
         $qb->select(self::TABLE . '.*')
-            ->from($this->getTableName(), self::TABLE)
-            ->groupBy(self::TABLE . '.id')
-            ->where($qb->expr()->eq(self::TABLE . '.inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
-            ->andWhere($qb->expr()->eq(self::TABLE . '.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
-            ->andWhere($qb->expr()->isNotNull(self::TABLE . '.id'));
+     ->from($this->getTableName(), self::TABLE)
+     ->groupBy(self::TABLE . '.id')
+     ->where($qb->expr()->eq(self::TABLE . '.inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT)))
+     ->andWhere($qb->expr()->eq(self::TABLE . '.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+     ->andWhere($qb->expr()->isNotNull(self::TABLE . '.id'));
 
         if (!$findDeleted) {
             $qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
@@ -201,9 +313,9 @@ class ShareMapper extends QBMapper
         $qb = $this->db->getQueryBuilder();
 
         $qb->select(self::TABLE . '.*')
-            ->from($this->getTableName(), self::TABLE)
-            ->groupBy(self::TABLE . '.id')
-            ->where($qb->expr()->eq(self::TABLE . '.token', $qb->createNamedParameter($token, IQueryBuilder::PARAM_STR)));
+     ->from($this->getTableName(), self::TABLE)
+     ->groupBy(self::TABLE . '.id')
+     ->where($qb->expr()->eq(self::TABLE . '.token', $qb->createNamedParameter($token, IQueryBuilder::PARAM_STR)));
 
         if (!$getDeleted) {
             $qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
@@ -225,10 +337,10 @@ class ShareMapper extends QBMapper
     {
         $query = $this->db->getQueryBuilder();
         $query->delete($this->getTableName())
-            ->where('user_id = :id')
-            ->andWhere('type = :type')
-            ->setParameter('id', $id)
-            ->setParameter('type', $type);
+    ->where('user_id = :id')
+    ->andWhere('type = :type')
+    ->setParameter('id', $id)
+    ->setParameter('type', $type);
         $query->executeStatement();
     }
 
@@ -236,12 +348,12 @@ class ShareMapper extends QBMapper
     {
         $query = $this->db->getQueryBuilder();
         $query->delete($this->getTableName())
-            ->where(
-                $query->expr()->gt('deleted', $query->expr()->literal(0, IQueryBuilder::PARAM_INT))
-            )
-            ->andWhere(
-                $query->expr()->lt('deleted', $query->createNamedParameter($offset))
-            );
+    ->where(
+        $query->expr()->gt('deleted', $query->expr()->literal(0, IQueryBuilder::PARAM_INT))
+    )
+    ->andWhere(
+        $query->expr()->lt('deleted', $query->createNamedParameter($offset))
+    );
         return $query->executeStatement();
     }
 

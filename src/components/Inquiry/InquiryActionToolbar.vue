@@ -22,7 +22,7 @@ import {
   getAvailableResponseTypesWithPermissions,
   getAvailableTransformTypesWithPermissions,
   createInquiryContext,
-  anEdit,
+  canEdit,
 } from '../../utils/permissions.ts'
 
 // Props

@@ -273,7 +273,6 @@ const allowedParticipationOptions = computed<ParticipationPolicyType[]>(() => {
   return ['none']
 })
 
-// Coerce incompatible current choice when visibility changes
 watch(visibilityType, (vis) => {
   const allowed = ALLOWED_PARTICIPATION[vis] ?? ['everyone']
   if (!allowed.includes(localParticipationType.value)) {
@@ -422,6 +421,7 @@ const saveParticipationPolicy = async (
       type,
       toBackendConfig(config)
     )
+    coerceParticipationToVisibility()
   } catch (error) {
     if ((error as { code?: string })?.code === 'ERR_CANCELED') return
     console.error('Failed to save participation policy', {
@@ -452,6 +452,16 @@ const visibilityOptionLabels: Record<string, string> = {
   private: t('agora', 'Private'),
 }
 
+const coerceParticipationToVisibility = (vis: VisibilityType) => {
+  const allowed = ALLOWED_PARTICIPATION[vis] ?? ['none']
+  if (!allowed.includes(localParticipationType.value)) {
+    const next = allowed[0]
+    localParticipationType.value = next
+    return next
+  }
+  return null
+}
+
 // ============================================================
 // LOAD
 // ============================================================
@@ -473,6 +483,7 @@ const loadAccessData = async () => {
     if (participationStore.isLottery) {
       await loadLotteryStatus()
     }
+    coerceParticipationToVisibility()
   } catch (error) {
     console.error('Failed to load access data:', error)
     showError(t('agora', 'Failed to load access data'))

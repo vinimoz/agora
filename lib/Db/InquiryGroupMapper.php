@@ -11,9 +11,11 @@ namespace OCA\Agora\Db;
 
 use Exception;
 use OCA\Agora\UserSession;
+use OCA\Agora\Db\ParticipationLevel;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use Psr\Log\LoggerInterface;
 
 /**
  * @template-extends QBMapper<InquiryGroup>
@@ -27,10 +29,16 @@ class InquiryGroupMapper extends QBMapper
      * @psalm-suppress PossiblyUnusedMethod
      */
     public function __construct(
-        IDBConnection $db,
-        private UserSession $userSession,
-    ) {
-        parent::__construct($db, InquiryGroup::TABLE, InquiryGroup::class);
+    IDBConnection $db,
+    private UserSession $userSession,
+    private GroupRelationMapper $groupRelationMapper,
+    private UserRelationMapper $userRelationMapper,
+    private ParticipationMapper $participationMapper,
+    private ShareMapper $shareMapper,
+    private LotterySelectionMapper $lotterySelectionMapper,
+    private LoggerInterface $logger,
+) {
+    parent::__construct($db, InquiryGroup::TABLE, InquiryGroup::class);
     }
 
     /**
@@ -46,12 +54,7 @@ class InquiryGroupMapper extends QBMapper
 
         $inquiryGroups = $this->findEntities($qb);
 
-        // Batched hydration — one query per relation type, never per row.
-        $this->loadDynamicFieldsForMultiple($inquiryGroups);
-        $this->loadVisibilityGroupsForMultiple($inquiryGroups);
-        $this->loadVisibilityUsersForMultiple($inquiryGroups);
-        $this->loadInquiryIdsForMultiple($inquiryGroups);
-
+$this->hydrate($inquiryGroups);
         return $inquiryGroups;
     }
     /**
@@ -63,9 +66,7 @@ class InquiryGroupMapper extends QBMapper
         $qb->where($qb->expr()->eq(self::TABLE . '.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
 
         $inquiryGroup = $this->findEntity($qb);
-        $this->loadDynamicFields($inquiryGroup);
-        $inquiryGroup->setVisibilityGroups($this->getVisibilityGroupsForGroup($id));
-        $inquiryGroup->setVisibilityUsers($this->getVisibilityUsersForGroup($id));
+    $this->hydrateOne($inquiryGroup);
 
         return $inquiryGroup;
     }
@@ -75,44 +76,181 @@ class InquiryGroupMapper extends QBMapper
         $this->loadDynamicFields($inquiryGroup);
     }
 
-    public function get(int $id, bool $getDeleted = false, bool $withMiscFields = true): InquiryGroup
-    {
-        $qb = $this->db->getQueryBuilder();
-        $qb->select(self::TABLE . '.*')
-     ->from($this->getTableName(), self::TABLE)
-     ->where($qb->expr()->eq(self::TABLE . '.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
-
-        if (!$getDeleted) {
-            $qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
-        }
-
-        $inquiryGroup = $this->findEntity($qb);
-
-        if ($withMiscFields) {
-            $this->loadDynamicFields($inquiryGroup);
-        }
-
-        $inquiryGroup->setVisibilityGroups($this->getVisibilityGroupsForGroup($id));
-        $inquiryGroup->setVisibilityUsers($this->getVisibilityUsersForGroup($id));
-
-        return $inquiryGroup;
+    protected function joinIsShared(
+    IQueryBuilder &$qb,
+    string $fromAlias,
+    ?string $currentUserId,
+    array $userGroups,
+): void {
+    if ($currentUserId === null || $currentUserId === '') {
+        $qb->addSelect($qb->createFunction('0 AS is_shared'));
+        return;
     }
+$sql = sprintf(
+    "CASE WHEN EXISTS (
+        SELECT 1 FROM `*PREFIX*%s` s
+        WHERE s.group_id = %s.id
+        AND s.deleted = 0
+        AND s.type IN ('user','admin','group','email','contact','external')
+        AND (s.user_id = :is_shared_user OR s.user_id IN (:is_shared_groups))
+    ) THEN 1 ELSE 0 END AS is_shared",
+    Share::TABLE,
+    $fromAlias
+);
+
+$qb->addSelect($qb->createFunction($sql));
+$qb->setParameter('is_shared_user', $currentUserId, IQueryBuilder::PARAM_STR);
+$qb->setParameter('is_shared_groups', $userGroups ?: [''], IQueryBuilder::PARAM_STR_ARRAY);
+
+    }
+
+    private function loadParticipationLevels(array $inquiryGroups): void
+{
+    if (empty($inquiryGroups)) {
+        return;
+    }
+
+    $ids = array_values(array_unique(array_map(
+        static fn ($g) => $g instanceof InquiryGroup ? (int)$g->getId() : (int)$g,
+        $inquiryGroups
+    )));
+    if (empty($ids)) {
+        return;
+    }
+
+    // 1. Policies — ALWAYS load (evaluateCanParticipate needs them, even for guests)
+    $policies = $this->participationMapper->findByTargets(
+        Participation::TARGET_INQUIRY_GROUP,
+        $ids
+    );
+    foreach ($inquiryGroups as $group) {
+        if ($group instanceof InquiryGroup) {
+            $group->setParticipationPolicy($policies[(int)$group->getId()] ?? null, false);
+        }
+    }
+
+    $userId = $this->userSession->getCurrentUserId();
+    if ($userId === '') {
+        return; // no levels for anonymous
+    }
+
+    $groupNames = $this->userSession->getCurrentUser()->getGroups();
+
+    // 2. Relations — only if any policy is users/groups/null
+    $needRelations = false;
+    foreach ($ids as $id) {
+        $p = $policies[$id] ?? null;
+        $pt = $p?->getPolicyType();
+        if ($p === null || $pt === Participation::POLICY_USERS || $pt === Participation::POLICY_GROUPS) {
+            $needRelations = true;
+            break;
+        }
+    }
+
+    $userLevels = $needRelations
+        ? $this->userRelationMapper->getParticipationLevelsForUserAndTargets(
+            UserRelation::TARGET_INQUIRY_GROUP,
+            $ids,
+            $userId
+        )
+        : [];
+
+    $groupLevels = $needRelations && !empty($groupNames)
+        ? $this->groupRelationMapper->getParticipationLevelsForGroupsAndTargets(
+            GroupRelation::TARGET_INQUIRY_GROUP,
+            $ids,
+            $groupNames
+        )
+        : [];
+
+    // 3. Lottery grants — only if any policy is lottery
+    $needLottery = false;
+    foreach ($ids as $id) {
+        if (($policies[$id] ?? null)?->getPolicyType() === Participation::POLICY_LOTTERY) {
+            $needLottery = true;
+            break;
+        }
+    }
+    $acceptedLotteryIds = $needLottery
+        ? array_flip($this->lotterySelectionMapper->findAcceptedTargetIdsForUser(
+            Participation::TARGET_INQUIRY_GROUP,
+            $ids,
+            $userId
+        ))
+        : [];
+
+    // 4. Shares — group shares (group_id column)
+    $shareLevels = $this->shareMapper->findApplicableShareLevelsForTargets(
+        'inquiry_group',
+        $ids,
+        $userId,
+        $groupNames
+    );
+
+    // 5. Compute combined per group
+    foreach ($inquiryGroups as $group) {
+        if (!$group instanceof InquiryGroup) {
+            continue;
+        }
+        $id = (int)$group->getId();
+        $policy = $policies[$id] ?? null;
+        $pt = $policy?->getPolicyType();
+
+        if ($group->getOwner() === $userId) {
+            $group->setParticipationLevel(ParticipationLevel::ALL);
+            continue;
+        }
+
+        $level = 0;
+
+        if ($policy !== null) {
+            $config = $policy->getPolicyConfig() ?? [];
+            if ($pt === Participation::POLICY_EVERYONE) {
+                $level |= (int) ($config['participation_level'] ?? ParticipationLevel::ALL);
+            } elseif ($pt === Participation::POLICY_LOTTERY && isset($acceptedLotteryIds[$id])) {
+                $level |= (int) ($config['participation_level'] ?? ParticipationLevel::ALL);
+            }
+        }
+
+        $usesRelations = $policy === null
+            || $pt === Participation::POLICY_USERS
+            || $pt === Participation::POLICY_GROUPS;
+        if ($usesRelations) {
+            $level |= $userLevels[$id]  ?? 0;
+            $level |= $groupLevels[$id] ?? 0;
+        }
+
+        $level |= $shareLevels[$id] ?? 0;
+
+        $group->setParticipationLevel($level);
+    }
+    }
+
+public function get(int $id, bool $getDeleted = false, bool $withMiscFields = true): InquiryGroup
+{
+    $qb = $this->buildQuery();
+    $qb->where($qb->expr()->eq(self::TABLE . '.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
+    if (!$getDeleted) {
+        $qb->andWhere($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)));
+    }
+    $inquiryGroup = $this->findEntity($qb);
+    $this->hydrateOne($inquiryGroup, $withMiscFields);
+    return $inquiryGroup;
+}
+
 
     /**
      * @return InquiryGroup[]
      */
-    public function findActive(): array
-    {
-        $qb = $this->buildQuery();
-        $qb->where($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0)))
-     ->orderBy('created', 'ASC')
-     ->addOrderBy('title', 'ASC');
-
-        $inquiryGroups = $this->findEntities($qb);
-        $this->loadDynamicFieldsForMultiple($inquiryGroups);
-
-        return $inquiryGroups;
-    }
+public function findActive(): array
+{
+    $qb = $this->buildQuery();
+    $qb->where($qb->expr()->eq(self::TABLE . '.deleted', $qb->expr()->literal(0)))
+       ->orderBy('created', 'ASC')->addOrderBy('title', 'ASC');
+    $groups = $this->findEntities($qb);
+    $this->hydrate($groups);
+    return $groups;
+}
 
     /**
      * @return InquiryGroup[]
@@ -126,8 +264,8 @@ class InquiryGroupMapper extends QBMapper
      ->addOrderBy('title', 'ASC');
 
         $inquiryGroups = $this->findEntities($qb);
-        $this->loadDynamicFieldsForMultiple($inquiryGroups);
 
+    $this->hydrate($inquiryGroups);
         return $inquiryGroups;
     }
 
@@ -148,6 +286,30 @@ class InquiryGroupMapper extends QBMapper
         $result->closeCursor();
 
         return array_map('strval', $groupIds);
+    }
+    /**
+     * Persist only the `visibility` column for a group.
+     * Needed because InquiryGroup::setVisibility() is a hand-written
+     * setter and OCP\Entity's update() only writes fields it tracked
+     * as dirty via its magic setters.
+     */
+    public function saveVisibility(InquiryGroup $group): void
+    {
+        $qb = $this->db->getQueryBuilder();
+
+        $qb->update(InquiryGroup::TABLE)
+            ->set(
+                'visibility',
+                $qb->createNamedParameter($group->getVisibility(), IQueryBuilder::PARAM_STR)
+            )
+            ->where(
+                $qb->expr()->eq(
+                    'id',
+                    $qb->createNamedParameter($group->getId(), IQueryBuilder::PARAM_INT)
+                )
+            );
+
+        $qb->executeStatement();
     }
 
     public function saveVisibilityGroups(InquiryGroup $inquiryGroup): void
@@ -461,7 +623,7 @@ class InquiryGroupMapper extends QBMapper
      ->addOrderBy('title', 'ASC');
 
         $inquiryGroups = $this->findEntities($qb);
-        $this->loadDynamicFieldsForMultiple($inquiryGroups);
+    $this->hydrate($inquiryGroups);
 
         return $inquiryGroups;
     }
@@ -477,7 +639,7 @@ class InquiryGroupMapper extends QBMapper
      ->addOrderBy('title', 'ASC');
 
         $inquiryGroups = $this->findEntities($qb);
-        $this->loadDynamicFieldsForMultiple($inquiryGroups);
+    $this->hydrate($inquiryGroups);
 
         return $inquiryGroups;
     }
@@ -493,7 +655,7 @@ class InquiryGroupMapper extends QBMapper
      ->addOrderBy('title', 'ASC');
 
         $inquiryGroups = $this->findEntities($qb);
-        $this->loadDynamicFieldsForMultiple($inquiryGroups);
+    $this->hydrate($inquiryGroups);
 
         return $inquiryGroups;
     }
@@ -700,19 +862,50 @@ class InquiryGroupMapper extends QBMapper
         }
     }
 
-    protected function buildQuery(): IQueryBuilder
-    {
-        $qb = $this->db->getQueryBuilder();
-        $qb->select(self::TABLE . '.*')
-     ->from($this->getTableName(), self::TABLE);
+protected function buildQuery(): IQueryBuilder
+{
+    $qb = $this->db->getQueryBuilder();
+    $qb->select(self::TABLE . '.*')
+       ->from($this->getTableName(), self::TABLE);
 
-        return $qb;
+    $currentUserId = $this->userSession->getCurrentUserId();
+    $userGroups = [];
+    try {
+        $userGroups = $this->userSession->getCurrentUser()->getGroups();
+    } catch (\Throwable $e) {
+        $userGroups = [];
     }
+    $this->joinIsShared($qb, self::TABLE, $currentUserId, $userGroups);
+    return $qb;
+}
 
     public function loadInquiryIds(InquiryGroup $inquiryGroup): void
     {
         $inquiryGroup->setInquiryIds($this->getInquiryIdsForGroup($inquiryGroup->getId()));
     }
+
+    private function hydrate(array $inquiryGroups): void
+{
+    if (empty($inquiryGroups)) {
+        return;
+    }
+    $this->loadDynamicFieldsForMultiple($inquiryGroups);
+    $this->loadVisibilityGroupsForMultiple($inquiryGroups);
+    $this->loadVisibilityUsersForMultiple($inquiryGroups);
+    $this->loadInquiryIdsForMultiple($inquiryGroups);
+    $this->loadParticipationLevels($inquiryGroups);
+}
+
+private function hydrateOne(InquiryGroup $inquiryGroup, bool $withMiscFields = true): void
+{
+    if ($withMiscFields) {
+        $this->loadDynamicFields($inquiryGroup);
+    }
+    $inquiryGroup->setVisibilityGroups($this->getVisibilityGroupsForGroup($inquiryGroup->getId()));
+    $inquiryGroup->setVisibilityUsers($this->getVisibilityUsersForGroup($inquiryGroup->getId()));
+    $this->loadInquiryIds($inquiryGroup);
+    $this->loadParticipationLevels([$inquiryGroup]);
+}
 
     public function loadInquiryIdsForMultiple(array $inquiryGroups): void
     {

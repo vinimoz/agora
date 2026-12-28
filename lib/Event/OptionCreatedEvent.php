@@ -17,4 +17,8 @@ class OptionCreatedEvent extends OptionEvent
         parent::__construct($option);
         $this->eventId = self::ADD;
     }
+    public function getOption(): Option
+    {
+        return $this->option;
+    }
 }

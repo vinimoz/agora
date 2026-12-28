@@ -16,6 +16,8 @@ use OCA\Agora\Db\CommentMapper;
 use OCA\Agora\Db\GroupRelationMapper;
 use OCA\Agora\Db\InquiryLinkMapper;
 use OCA\Agora\Db\InquiryMapper;
+use OCA\Agora\Db\InquiryGroupMapper;
+use OCA\Agora\Db\ShareMapper;
 use OCA\Agora\Db\LogMapper;
 use OCA\Agora\Db\LotteryRunMapper;
 use OCA\Agora\Db\LotterySelectionMapper;
@@ -232,6 +234,22 @@ class Application extends App implements IBootstrap
         );
 
         $context->registerService(
+            InquiryGroupMapper::class,
+            function (ContainerInterface $c): InquiryGroupMapper {
+                return new InquiryGroupMapper(
+                    $c->get(IDBConnection::class),
+                    $c->get(UserSession::class),
+                    $c->get(GroupRelationMapper::class),
+                    $c->get(UserRelationMapper::class),
+                    $c->get(ParticipationMapper::class),
+                    $c->get(ShareMapper::class),
+                    $c->get(LotterySelectionMapper::class),
+                    $c->get(LoggerInterface::class),
+                );
+            }
+	);
+
+        $context->registerService(
             InquiryMapper::class,
             function (ContainerInterface $c): InquiryMapper {
                 return new InquiryMapper(
@@ -240,6 +258,8 @@ class Application extends App implements IBootstrap
                     $c->get(GroupRelationMapper::class),
                     $c->get(UserRelationMapper::class),
                     $c->get(ParticipationMapper::class),
+                    $c->get(ShareMapper::class),
+                    $c->get(LotterySelectionMapper::class),
                     $c->get(LoggerInterface::class),
                 );
             }

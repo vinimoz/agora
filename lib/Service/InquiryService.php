@@ -961,7 +961,7 @@ class InquiryService
             throw new \Exception('Inquiry not found');
         }
 
-        $inquiry->request(Inquiry::PERMISSION_INQUIRY_VIEW);   // ← ADD (main)
+        $inquiry->request(Inquiry::PERMISSION_INQUIRY_VIEW);
 
         $user = $this->userSession->getCurrentUser();
         $selfAccept = !$this->appSettings->getUseModeration()

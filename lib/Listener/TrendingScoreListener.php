@@ -33,17 +33,17 @@ class TrendingScoreListener implements IEventListener
         // Handle different event types
         if ($event instanceof InquiryUpdatedEvent || $event instanceof InquiryCreatedEvent) {
             $inquiry = $event->getInquiry();
-            $inquiryId = $inquiry->getId();
+            $inquiryId = $inquiry->getInquiryId();
             $shouldUpdate = $inquiry->getSupportFeature() === 'trending';
         } elseif ($event instanceof SupportAddEvent) {
-            $inquiryId = $event->getInquiryId();
+            $inquiryId = $event->getSupport()->getInquiryId();
             $shouldUpdate = true;
         } elseif ($event instanceof CommentAddEvent) {
-            $inquiryId = $event->getInquiryId();
+            $inquiryId = $event->getComment()->getInquiryId();
             $shouldUpdate = true;
         } elseif ($event instanceof OptionCreatedEvent) {
             $option = $event->getOption();
-            $inquiryId = $option->getInquiryId();
+            $inquiryId = $event->getInquiryId();
             $shouldUpdate = true;
         }
 

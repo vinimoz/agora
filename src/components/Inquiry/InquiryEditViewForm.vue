@@ -66,8 +66,7 @@ const participationPolicy = computed(() => participationStore.participation)
 
 // Context for permissions
 const context = computed(() => {
-  if (!isStoreReady.value) return null
-  return createInquiryContext(inquiryStore, sessionStore.appSettings)
+  return createInquiryContext(inquiryStore)
 })
 
 const canEditHere = computed(() => context.value && canEdit(context.value))
@@ -75,11 +74,15 @@ const canSupportHere = computed(() => (context.value ? canSupport(context.value)
 const canCommentHere = computed(() =>
   context.value ? canCommentInInquiry(context.value, participationPolicy.value) : false
 )
+
 const canParticipateHere = computed(() =>
   context.value ? canParticipateInInquiry(context.value, participationPolicy.value) : false
 )
 
 const isEditor = computed(() => (context.value ? canEdit(context.value) : false))
+
+console.log(" IS EDITOR ", isEditor.value)
+console.log(" CAN PARTICIPAT HERE  ", canParticipateHere.value)
 
 const imageFileInput = ref(null)
 const currentCoverUrl = ref('')
@@ -409,7 +412,7 @@ onMounted(async () => {
   // 3. Permission check as before.
   if (!canView(context.value)) {
     hasAccess.value = false
-    showError('Error you cannot view this  !')
+    showError('Error you cannot view this inquiry !')
     router.push({ name: 'list', params: { type: 'relevant' } })
     return
   }
@@ -936,12 +939,14 @@ const expirationDate = computed({
       </div>
     </div>
 
-    <OptionEditView
-      v-if="isEditor || participationStore.hasPolicy"
-      :has-visible-families="hasVisibleFamilies"
-      :participation="participationStore.participation"
-      :participation-status="participationStore.participationStatus"
-    />
+
+  <OptionEditView
+  v-if="isEditor || participationStore.hasPolicy || canParticipateHere"
+  :has-visible-families="hasVisibleFamilies"
+  :participation="participationStore.participation"
+  :participation-status="participationStore.participationStatus"
+/>
+
   </div>
 </template>
 

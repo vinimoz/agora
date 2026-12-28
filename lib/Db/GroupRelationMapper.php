@@ -77,6 +77,39 @@ class GroupRelationMapper extends QBMapper
         return $this->findEntities($qb);
     }
     /**
+     * @param  int[]    $targetIds
+     * @param  string[] $groupIds
+     * @return array<int, int>  target_id => OR of matching groups' levels
+     */
+    public function getParticipationLevelsForGroupsAndTargets(
+        string $targetType,
+        array $targetIds,
+        array $groupIds,
+        string $relationType = GroupRelation::RELATION_PARTICIPATION,
+    ): array {
+        if (empty($targetIds) || empty($groupIds)) {
+            return [];
+        }
+
+        $qb = $this->db->getQueryBuilder();
+        $qb->select('target_id', 'participation_level')
+           ->from(GroupRelation::TABLE)
+           ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+           ->andWhere($qb->expr()->eq('relation_type', $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR)))
+           ->andWhere($qb->expr()->in('group_id', $qb->createNamedParameter($groupIds, IQueryBuilder::PARAM_STR_ARRAY)))
+           ->andWhere($qb->expr()->in('target_id', $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)));
+
+        $stmt = $qb->executeQuery();
+        $levels = [];
+        while ($row = $stmt->fetch()) {
+            $id = (int)$row['target_id'];
+            $levels[$id] = ($levels[$id] ?? 0) | (int)$row['participation_level'];
+        }
+        $stmt->closeCursor();
+        return $levels;
+    }
+
+    /**
            * Level map for participation rows of a target: userId => level.
            * Only returns rows whose participation_level > 0.
            *

@@ -174,62 +174,105 @@ class InquiryGroupController extends BaseController
     #[NoAdminRequired]
     #[FrontpageRoute(verb: 'PUT', url: '/inquirygroup/update/{inquiryGroupId}')]
     public function updateGroup(int $inquiryGroupId): JSONResponse
-    {
-        try {
-            $data = $this->request->getParams();
-
-            $visibilityGroups = null;
-            $visibilityUsers = null;
-
-            if (isset($data['configuration']['visibilityGroups']) && is_array($data['configuration']['visibilityGroups'])) {
-                $visibilityGroups = $data['configuration']['visibilityGroups'];
+{
+    try {
+        // Read the raw JSON body first — this is the most reliable source.
+        $rawBody = file_get_contents('php://input');
+        $body = [];
+        if (is_string($rawBody) && $rawBody !== '') {
+            $decodedBody = json_decode($rawBody, true);
+            if (is_array($decodedBody)) {
+                $body = $decodedBody;
             }
-
-            if (isset($data['configuration']['visibilityUsers']) && is_array($data['configuration']['visibilityUsers'])) {
-                $visibilityUsers = $data['configuration']['visibilityUsers'];
-            }
-
-            $this->logger->error('UPDATE GROUP', ['data' => $data]);
-            return $this->response(
-                fn () => [
-                    'inquiryGroup' => $this->inquiryGroupService->updateGroup(
-                        inquiryGroupId: $inquiryGroupId,
-                        title: $data['title'] ?? null,
-                        titleExt: $data['titleExt'] ?? null,
-                        description: $data['description'] ?? null,
-                        type: $data['type'] ?? null,
-                        parentId: $data['parentId'] ?? null,
-                        protected: array_key_exists('protected', $data['configuration'] ?? [])
-    ? filter_var($data['configuration']['protected'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
-    : null,
-                        groupStatus: $data['groupStatus'] ?? 'draft',
-                        expire: $data['expire'] ?? null,
-                        miscFields: $data['miscFields'] ?? null,
-                        visibility: $data['configuration']['visibility'] ?? null,
-                        visibilityGroups: $data['configuration']['visibilityGroups'] ?? null,
-                        visibilityUsers: $data['configuration']['visibilityUsers'] ?? null,
-                    ),
-                ],
-            );
-        } catch (\InvalidArgumentException $e) {
-            return new JSONResponse(
-                ['error' => 'VALIDATION_ERROR', 'message' => $e->getMessage()],
-                Http::STATUS_BAD_REQUEST
-            );
-        } catch (\Exception $e) {
-            $this->logger->critical(
-                'Server error updating inquiry group',
-                [
-                    'exception' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
-                ]
-            );
-            return new JSONResponse(
-                ['error' => 'SERVER_ERROR', 'message' => 'An unexpected error occurred'],
-                Http::STATUS_INTERNAL_SERVER_ERROR
-            );
         }
+
+        // Fall back to / merge with getParams() for form-encoded requests.
+        $params = $this->request->getParams();
+        // Unwrap Nextcloud's {app, data} envelope if present.
+        if (isset($params['data']) && is_string($params['data'])) {
+            $inner = json_decode($params['data'], true);
+            if (is_array($inner)) {
+                $params = array_merge($params, $inner);
+            }
+            unset($params['data']);
+        }
+        // Unwrap a nested string "configuration" param if present.
+        if (isset($params['configuration']) && is_string($params['configuration'])) {
+            $innerConfig = json_decode($params['configuration'], true);
+            if (is_array($innerConfig)) {
+                $params['configuration'] = $innerConfig;
+            }
+        }
+
+        // Prefer the raw body's values; fall back to params.
+        $data = array_merge($params, $body);
+
+        // Normalize configuration one more time.
+        $config = $data['configuration'] ?? [];
+        if (is_string($config)) {
+            $config = json_decode($config, true) ?? [];
+        }
+        if (!is_array($config)) {
+            $config = [];
+        }
+
+        $this->logger->error('UPDATE GROUP', [
+            'rawBody' => $rawBody,
+            'params' => $params,
+            'body' => $body,
+            'data' => $data,
+            'config' => $config,
+        ]);
+
+        $visibilityGroups = isset($config['visibilityGroups']) && is_array($config['visibilityGroups'])
+            ? $config['visibilityGroups']
+            : null;
+        $visibilityUsers = isset($config['visibilityUsers']) && is_array($config['visibilityUsers'])
+            ? $config['visibilityUsers']
+            : null;
+
+        $protected = array_key_exists('protected', $config)
+            ? filter_var($config['protected'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+            : null;
+
+        return $this->response(
+            fn () => [
+                'inquiryGroup' => $this->inquiryGroupService->updateGroup(
+                    inquiryGroupId: $inquiryGroupId,
+                    title: $data['title'] ?? null,
+                    titleExt: $data['titleExt'] ?? null,
+                    description: $data['description'] ?? null,
+                    type: $data['type'] ?? null,
+                    parentId: $data['parentId'] ?? null,
+                    protected: $protected,
+                    groupStatus: $data['groupStatus'] ?? null,
+                    expire: $data['expire'] ?? null,
+                    miscFields: $data['miscFields'] ?? null,
+                    visibility: $config['visibility'] ?? null,
+                    visibilityGroups: $visibilityGroups,
+                    visibilityUsers: $visibilityUsers,
+                ),
+            ],
+        );
+    } catch (\InvalidArgumentException $e) {
+        return new JSONResponse(
+            ['error' => 'VALIDATION_ERROR', 'message' => $e->getMessage()],
+            Http::STATUS_BAD_REQUEST
+        );
+    } catch (\Exception $e) {
+        $this->logger->critical(
+            'Server error updating inquiry group',
+            [
+                'exception' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]
+        );
+        return new JSONResponse(
+            ['error' => 'SERVER_ERROR', 'message' => 'An unexpected error occurred'],
+            Http::STATUS_INTERNAL_SERVER_ERROR
+        );
     }
+}
 
     /**
      * Delete an inquirygroup

@@ -239,10 +239,6 @@ class TrendingService
         try {
             $inquiry = $this->inquiryMapper->find($inquiryId);
 
-            if (!$inquiry || $inquiry->getSupportFeature() !== 'trending') {
-                return [];
-            }
-
             $scores = $this->calculateAndStoreTrendingScores($inquiryId);
             $this->invalidateCache($inquiryId);
 

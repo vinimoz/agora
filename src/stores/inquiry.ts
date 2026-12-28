@@ -96,6 +96,7 @@ export const useInquiryStore = defineStore('inquiry', {
       isLoggedIn: false,
       isOwner: false,
       shareToken: '',
+      participationLevel: 0,
       userId: '',
       userRole: '' as UserType,
       countInquiries: 0,

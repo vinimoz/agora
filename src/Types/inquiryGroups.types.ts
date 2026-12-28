@@ -139,6 +139,18 @@ export interface InquiryGroupType {
   created?: number | string
 }
 
+export type CurrentUserInquiryGroupStatus = {
+  isOwner: boolean
+  isLoggedIn: boolean
+  isShared: boolean
+  userId: string
+  participationLevel: number
+  shareToken: string
+  userRole: UserType
+  canEdit: boolean
+  isProtected: boolean
+}
+
 // ===== INQUIRY GROUP =====
 export interface InquiryGroup {
   id: number
@@ -152,6 +164,7 @@ export interface InquiryGroup {
   type: string
   trendingScore?: number
   configuration: InquiryGroupConfiguration
+  currentUserStatus: CurrentUserInquiryGroupStatus
   status: InquiryGroupStatus
   title: string
   titleExt: string | null
@@ -167,11 +180,3 @@ export interface InquiryGroup {
   permissions?: InquiryGroupPermissions
 }
 
-export type CurrentUserInquiryGroupStatus = {
-  isOwner: boolean
-  isLoggedIn: boolean
-  userId: string
-  userRole: UserType
-  canEdit: boolean
-  isProtected: boolean
-}

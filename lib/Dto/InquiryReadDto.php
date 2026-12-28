@@ -13,7 +13,6 @@ use JsonSerializable;
 use OCA\Agora\Db\Inquiry;
 use OCA\Agora\Db\Participation;
 use OCA\Agora\Db\ParticipationLevel;
-use OCA\Agora\Db\UserRelation;
 use OCA\Agora\Service\ParticipationResolver;
 
 class InquiryReadDto implements JsonSerializable
@@ -39,9 +38,7 @@ class InquiryReadDto implements JsonSerializable
     ): self {
         $isOwner = $inquiry->getIsInquiryOwner();
 
-        $level = ($userId === null || $inquiry->getId() === null)
-            ? 0
-            : $resolver->resolve(UserRelation::TARGET_INQUIRY, $inquiry->getId(), $userId);
+        $level = $userId === null ? 0 : $inquiry->getParticipationLevel();
 
         if ($isOwner) {
             $level = ParticipationLevel::ALL;

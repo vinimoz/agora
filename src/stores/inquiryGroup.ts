@@ -17,6 +17,7 @@ import { useInquiriesStore } from './inquiries.ts'
 import { useInquiryGroupsStore } from './inquiryGroups.ts'
 import { AppSettings } from '../Types/appSettings.types.ts'
 import type {
+  Inquiry,
   InquiryGroup,
   InquiryGroupType,
   InquiryGroupConfiguration,
@@ -75,6 +76,17 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
         displayArchitecture: undefined,
       } as InquiryGroupUIConfig,
     },
+    currentUserStatus: {
+      isOwner: false,
+      isLoggedIn: false,
+      isShared: false,
+      userId: '',
+      participationLevel: 0,
+      shareToken: '',
+      userRole: '' as UserType,
+      canEdit: false,
+      isProtected: false,
+    } as CurrentUserInquiryGroupStatus,
 
     // Status - matches inquiry.ts pattern
     status: {
@@ -311,24 +323,20 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
     isClosed(): boolean {
       return this.status.groupStatus === 'closed'
     },
-
-    // ============================================================
-    // ============================================================
-    currentUserStatus(): CurrentUserInquiryGroupStatus {
-      const sessionStore = useSessionStore()
-      return {
-        isOwner: this.owner.id === sessionStore.currentUser.id,
-        isLoggedIn: sessionStore.currentUser.id !== '',
-        userId: sessionStore.currentUser.id,
-        userRole: sessionStore.currentUser.type,
-        canEdit: this.permissions.edit,
-        isProtected: this.configuration.protected,
-      }
+    isCompleted(): boolean {
+      return this.status.groupStatus === 'completed'
+    },
+    isSuspended(): boolean {
+      return this.status.groupStatus === 'suspended'
+    },
+    isCanceled(): boolean {
+      return this.status.groupStatus === 'canceled'
     },
 
     // ============================================================
     // ============================================================
     inquiryGroup(): InquiryGroup {
+      const sessionStore = useSessionStore()
       return {
         id: this.id,
         parentId: this.parentId,
@@ -349,12 +357,23 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
           titleExt: this.configuration.titleExt,
           ui: this.configuration.ui,
         },
+        currentUserStatus: {
+          isOwner: this.owner.id === sessionStore.currentUser.id,
+          isLoggedIn: sessionStore.currentUser.id !== '',
+          isShared: this.currentUserStatus.isShared,
+          userId: sessionStore.currentUser.id,
+          userRole: sessionStore.currentUser.type,
+          canEdit: this.permissions.edit,
+          isProtected: this.configuration.protected,
+          participationLevel: this.currentUserStatus.participationLevel,
+          shareToken: this.currentUserStatus.shareToken,
+        },
         status: {
           groupStatus: this.status.groupStatus,
           created: this.status.created,
           deleted: this.status.deleted,
           updated: this.status.updated || 0,
-          supportResult: this.status.supportResult || null,
+          supportResult: this.status.supportResult || [],
         },
         title: this.title,
         titleExt: this.titleExt || null,
@@ -477,7 +496,7 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
         this.syncToCollectionStore()
         return
       }
-
+      /*
       let uiConfig: InquiryGroupUIConfig
       if (Array.isArray(template.ui)) {
         uiConfig = {
@@ -488,6 +507,17 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
         }
       } else {
         uiConfig = template.ui as InquiryGroupUIConfig
+      }*/
+      let uiConfig: InquiryGroupUIConfig
+      if (Array.isArray(template.ui)) {
+        uiConfig = {
+          experience: 'dashboard',
+          features: template.ui,
+          layout: { type: 'grid', columns: 2, rows: 2, responsive: true },
+          displayArchitecture: {},
+        }
+      } else {
+        uiConfig = { ...(template.ui as InquiryGroupUIConfig) }
       }
 
       if (uiConfig && 'display_architecture' in uiConfig && !uiConfig.displayArchitecture) {
@@ -572,6 +602,12 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
       if (data.miscFields !== undefined) this.miscFields = data.miscFields || {}
       if (data.trendingScore !== undefined) this.trendingScore = data.trendingScore
       if (data.owner !== undefined) this.owner = data.owner || this.owner
+      if (data.currentUserStatus) {
+        this.currentUserStatus = {
+          ...this.currentUserStatus,
+          ...data.currentUserStatus,
+        }
+      }
 
       // Handle status
       if (data.status) {
@@ -663,6 +699,18 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
         isOwner: false,
         groups: [],
       }
+      this.currentUserStatus = {
+        isOwner: false,
+        isLoggedIn: false,
+        isShared: false,
+        userId: '',
+        participationLevel: 0,
+        shareToken: '',
+        userRole: '' as UserType,
+        canEdit: false,
+        isProtected: false,
+      }
+
       this.meta = 'loaded'
       this.updating = false
       // Reset permissions
@@ -689,7 +737,8 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
       }
 
       if (!groupId || groupId === 0) {
-        throw new Error('No inquiry group ID provided')
+        Logger.warn('No inquiry group ID provided')
+        return
       }
 
       this.meta = 'loading'
@@ -736,11 +785,11 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
           title_ext: payload.titleExt ?? '',
           type: payload.type || 'default',
           parentId: payload.parentId ?? undefined,
-          protected: payload.protected || true,
+          protected: payload.protected ?? true,
           ownedGroup: payload.ownedGroup ?? '',
           groupStatus: payload.groupStatus || 'draft',
+          inquiryIds: payload.inquiryIds,
         })
-
         if (response.data?.inquiryGroup) {
           const group = response.data.inquiryGroup
           this.patchFromResponse(group)
@@ -809,10 +858,12 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
 
       try {
         const response = await InquiryGroupsAPI.updateGroup(this.id, payload)
+if (response.data?.inquiryGroup) {
+  this.patchFromResponse(response.data.inquiryGroup)
+} else {
+  throw new Error('updateGroup returned no inquiryGroup')
+}
 
-        if (response.data?.inquiryGroup) {
-          this.patchFromResponse(response.data.inquiryGroup)
-        }
       } catch (error) {
         Logger.error('Error updating inquiry group', {
           error,
@@ -853,16 +904,18 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
     },
      */
     async updateConfiguration(configUpdate: Partial<InquiryGroupConfiguration>): Promise<void> {
-      if (this.id === 0) return
-
-      await this.update({
-        configuration: {
-          ...this.configuration,
-          ...configUpdate,
-        },
-      })
-    },
-
+      console.log(" INQUIRY GROUP ID",this.id)
+      console.log(" INQUIRY GROUP IDi CONFIGR UPDATE",configUpdate)
+  if (this.id === 0) return
+  const previous = { ...this.configuration }
+  this.configuration = { ...this.configuration, ...configUpdate }
+  try {
+    await this.update({ configuration: this.configuration })
+  } catch (e) {
+    this.configuration = previous   // revert so UI matches DB
+    throw e
+  }
+},
     /**
      * Update visibility
      */
@@ -937,8 +990,6 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
           inquiryGroupId: this.id,
         })
         throw error
-      } finally {
-        inquiriesStore.load()
       }
     },
 
@@ -947,7 +998,7 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
      */
     async write(): Promise<void> {
       if (!this.title) {
-        showError(t('inquiries', 'Group title must not be empty!'))
+        showError(t('agora', 'Group title must not be empty!'))
         return
       }
 
@@ -958,7 +1009,7 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
           titleExt: this.titleExt,
           description: this.description,
           type: this.type,
-          parentId: this.parentId || undefined,
+          parentId: this.parentId,
           ownedGroup: this.ownedGroup,
           groupStatus: this.status.groupStatus,
           configuration: this.configuration,
@@ -969,7 +1020,7 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
 
           emit('update:inquiry-group', {
             store: 'inquiryGroup',
-            message: t('inquiries', 'Group successfully updated'),
+            message: t('agora', 'Group successfully updated'),
           })
         }
       } catch (error) {
@@ -977,12 +1028,10 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
           return
         }
         Logger.error('Error writing inquiry group:', { error })
-        showError(t('inquiries', 'Error writing inquiry group'))
+        showError(t('agora', 'Error writing inquiry group'))
         throw error
       } finally {
         this.updating = false
-        const inquiriesStore = useInquiriesStore()
-        inquiriesStore.load()
       }
     },
 
@@ -1000,7 +1049,7 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
           this.patchFromResponse(response.data.inquiryGroup)
           emit('archive:inquiry-group', {
             store: 'inquiryGroup',
-            message: t('inquiries', 'Inquiry group archived'),
+            message: t('agora', 'Inquiry group archived'),
           })
         }
       } catch (error) {
@@ -1029,7 +1078,7 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
           this.patchFromResponse(response.data.inquiryGroup)
           emit('restore:inquiry-group', {
             store: 'inquiryGroup',
-            message: t('inquiries', 'Inquiry group restored'),
+            message: t('agora', 'Inquiry group restored'),
           })
         }
       } catch (error) {

@@ -58,6 +58,42 @@ class LotterySelectionMapper extends QBMapper
     }
 
     /**
+     * Target IDs (of $targetType) where the user has an **accepted** lottery
+     * selection on the participation row for that target.
+     *
+     * @param  int[] $targetIds
+     * @return int[] target_id list
+     */
+    public function findAcceptedTargetIdsForUser(
+        string $targetType,
+        array $targetIds,
+        string $userId,
+    ): array {
+        if (empty($targetIds) || $userId === '') {
+            return [];
+        }
+
+        $qb = $this->db->getQueryBuilder();
+        $qb->selectDistinct('p.target_id')
+           ->from(LotterySelection::TABLE, 'ls')
+           ->innerJoin(
+               'ls',
+               Participation::TABLE,
+               'p',
+               $qb->expr()->eq('p.id', 'ls.participation_id')
+           )
+           ->where($qb->expr()->eq('p.target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+           ->andWhere($qb->expr()->in('p.target_id', $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)))
+           ->andWhere($qb->expr()->eq('ls.selected_user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+           ->andWhere($qb->expr()->eq('ls.status', $qb->createNamedParameter(LotterySelection::STATUS_ACCEPTED, IQueryBuilder::PARAM_STR)));
+
+        $stmt = $qb->executeQuery();
+        $ids = array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+        $stmt->closeCursor();
+        return $ids;
+    }
+
+    /**
      * Find selections by participation ID
      *
      * @return LotterySelection[]

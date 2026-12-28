@@ -48,8 +48,8 @@ class ParticipationMapper extends QBMapper
     }
 
     /**
-     * @param int[] $targetIds
-     * @return array<int, Participation>  keyed by target_id
+     * @param  int[] $targetIds
+     * @return array<int, Participation>   target_id => Participation
      */
     public function findByTargets(string $targetType, array $targetIds): array
     {
@@ -58,9 +58,9 @@ class ParticipationMapper extends QBMapper
         }
         $qb = $this->db->getQueryBuilder();
         $qb->select('*')
-     ->from($this->getTableName())
-     ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
-     ->andWhere($qb->expr()->in('target_id', $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)));
+           ->from(Participation::TABLE)
+           ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+           ->andWhere($qb->expr()->in('target_id', $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)));
 
         $out = [];
         foreach ($this->findEntities($qb) as $p) {

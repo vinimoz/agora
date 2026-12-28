@@ -29,4 +29,8 @@ abstract class CommentEvent extends BaseEvent
         'name' => $comment->getComment(),
         ];
     }
+    public function getComment(): ?int
+    {
+        return $this->comment;
+    }
 }

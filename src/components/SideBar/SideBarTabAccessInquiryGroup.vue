@@ -232,9 +232,12 @@ const selectedVisibility = computed({
   get: () => inquiryGroupStore.configuration?.visibility || 'private',
   set: async (val: VisibilityType) => {
     if (!canEdit.value) return
-    inquiryGroupStore.configuration.visibility = val
-    await inquiryGroupStore.updateConfiguration({ visibility: val })
-    showSuccess(t('agora', 'Visibility updated'))
+    try {
+      await inquiryGroupStore.updateConfiguration({ visibility: val })
+      showSuccess(t('agora', 'Visibility updated'))
+    } catch (e) {
+      showError(t('agora', 'Failed to update visibility'))
+    }
   },
 })
 

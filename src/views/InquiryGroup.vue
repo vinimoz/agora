@@ -637,9 +637,8 @@ const hasSlug = computed(() => {
 
 const activeFamily = computed<string | null>(() => (route.query.family as string) || null)
 
-const isFamilyBrowserMode = computed(
-  () => !hasSlug.value && !!activeFamily.value && !currentGroupType.value
-)
+const selectedGroupType = computed(() => (route.query.selectedGroupType as string) || '')
+
 const currentInquiryGroup = computed<InquiryGroup | null>(() => {
   if (!hasSlug.value) return null
   const slug = route.params.slug as string
@@ -648,7 +647,6 @@ const currentInquiryGroup = computed<InquiryGroup | null>(() => {
   return group
 })
 console.log(' ACTIVE FAMILY ', activeFamily.value)
-console.log(' IS FAMILY BROS ', isFamilyBrowserMode.value)
 console.log(' CURRENT INQUIRY GROUP ', currentInquiryGroup.value)
 
 // ============================================================
@@ -754,6 +752,10 @@ const currentGroupType = computed(
     ''
 )
 
+const isFamilyBrowserMode = computed(
+  () => !hasSlug.value && !!activeFamily.value && !currentGroupType.value
+)
+
 // "Create group" is available whenever the current context can host a new
 // root group (family browser / type view) or a subgroup (inside a group).
 const canCreateGroupHere = computed<boolean>(() => {
@@ -775,6 +777,7 @@ const activeTool = ref<string>('')
 function selectTool(tool: string) {
   activeTool.value = tool
 }
+
 
 // "Create inquiry" only inside a real group, and only if participation allows
 const canCreateInquiryInCurrentGroup = computed<boolean>(
@@ -828,7 +831,6 @@ function goToFamilyRoot() {
   })
 }
 
-const selectedGroupType = computed(() => (route.query.selectedGroupType as string) || '')
 
 // ============================================================
 // Derived data

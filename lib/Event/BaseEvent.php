@@ -58,21 +58,28 @@ abstract class BaseEvent extends Event
         }
     }
 
+    public function getInquiry(): ?Inquiry
+    {
+        return $this->inquiry;
+    }
+
     public function getInquiryId(): int
     {
+        if ($this->eventObject instanceof Inquiry) {
+            return $this->eventObject->getId();
+        }
         if ($this->eventObject instanceof Option) {
             return $this->eventObject->getTargetId() ?? 0;
         }
-        // Entities expose getInquiryId() through Entity::__call, so method_exists()
-        // does not see it and the id silently falls back to 0.
-        if (method_exists($this->eventObject, 'getInquiryId')
-            || property_exists($this->eventObject, 'inquiryId')
-        ) {
-            return $this->eventObject->getInquiryId() ?? 0;
-        }
-        return 0;
-    }
 
+        // Comment, Share, Support expose getInquiryId() through Entity::__call.
+        // method_exists()/property_exists() cannot detect that, so call it directly.
+        try {
+            return (int)($this->eventObject->getInquiryId() ?? 0);
+        } catch (\BadMethodCallException) {
+            return 0;
+        }
+    }
     public function getInquiryTitle(): string
     {
         return $this->inquiry?->getTitle() ?? '';

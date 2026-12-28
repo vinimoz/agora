@@ -59,6 +59,38 @@ class UserRelationMapper extends QBMapper
     }
 
     /**
+ * @param  int[] $targetIds
+ * @return array<int, int>  target_id => participation_level  (only rows present)
+ */
+    public function getParticipationLevelsForUserAndTargets(
+        string $targetType,
+        array $targetIds,
+        string $userId,
+        string $relationType = UserRelation::RELATION_PARTICIPATION,
+    ): array {
+        if (empty($targetIds) || $userId === '') {
+            return [];
+        }
+
+        $qb = $this->db->getQueryBuilder();
+        $qb->select('target_id', 'participation_level')
+           ->from(UserRelation::TABLE)
+           ->where($qb->expr()->eq('target_type', $qb->createNamedParameter($targetType, IQueryBuilder::PARAM_STR)))
+           ->andWhere($qb->expr()->eq('relation_type', $qb->createNamedParameter($relationType, IQueryBuilder::PARAM_STR)))
+           ->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
+           ->andWhere($qb->expr()->in('target_id', $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)));
+
+        $stmt = $qb->executeQuery();
+        $levels = [];
+        while ($row = $stmt->fetch()) {
+            $id = (int)$row['target_id'];
+            $levels[$id] = ($levels[$id] ?? 0) | (int)$row['participation_level'];
+        }
+        $stmt->closeCursor();
+        return $levels;
+    }
+
+    /**
      * Get all user IDs for a specific target with a specific relation type
      *
      * @return string[] List of user IDs

@@ -27,6 +27,11 @@ abstract class SupportEvent extends BaseEvent
         'type' => 'highlight',
         'id' => (string)$support->getId(),
         'name' => $support->getSupport(),
-        ];
+    ];
+
+    }
+    public function getSupport(): ?int
+    {
+        return $this->support;
     }
 }
