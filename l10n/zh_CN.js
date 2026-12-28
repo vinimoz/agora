@@ -439,6 +439,7 @@ OC.L10N.register(
     "Up" : "上",
     "Down" : "下",
     "Select icon" : "选择图标",
+    "{n} groups" : "{n} groups",
     "Configure" : "配置",
     "Inquiry status" : "查询状态",
     "The style settings are still experimental!" : "样式设置仍旧是实验性的！",

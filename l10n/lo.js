@@ -866,6 +866,7 @@ OC.L10N.register(
     "Select icon" : "ເລືອກໄອຄອນ",
     "Final statuses cannot be changed once set" : "ສະຖານະສຸດທ້າຍຈະບໍ່ສາມາດປ່ຽນແປງໄດ້ເມື່ອກຳນົດແລ້ວ",
     "No type selected" : "ບໍ່ໄດ້ເລືອກປະເພດ",
+    "{n} groups" : "{n} groups",
     "Configure" : "ຕັ້ງຄ່າ",
     "Enable unrestricted owners globally" : "ເປີດໃຊ້ເຈົ້າຂອງທີ່ບໍ່ມີຂໍ້ຈຳກັດທົ່ວລະບົບ",
     "Effects on restricted owners" : "ຜົນກະທົບຕໍ່ເຈົ້າຂອງທີ່ຖືກຈຳກັດ",

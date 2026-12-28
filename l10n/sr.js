@@ -535,6 +535,7 @@ OC.L10N.register(
     "Up" : "Горе",
     "Down" : "Доле",
     "Select icon" : "Избор иконе",
+    "{n} groups" : "{n} groups",
     "Configure" : "Подеси",
     "Enable unrestricted owners globally" : "Укључи неограничене власнике глобално",
     "Use calendar lookup for conflicting calendar events" : "Користи претрагу календара за догађаје у конфликту",

@@ -1088,6 +1088,7 @@ OC.L10N.register(
     "Add status" : "Přidat stav",
     "Edit status" : "Upravit stav",
     "No type selected" : "Nevybrán žádný typ",
+    "{n} groups" : "{n} groups",
     "Configure" : "Nastavit",
     "Enable unrestricted owners globally" : "Zapnout neomezené vlastníky globálně",
     "Effects on restricted owners" : "Uplatňuje se na omezené vlastníky",

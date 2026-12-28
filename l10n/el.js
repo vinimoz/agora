@@ -1177,6 +1177,7 @@ OC.L10N.register(
     "Add status" : "Προσθήκη κατάστασης",
     "Edit status" : "Επεξεργασία κατάστασης",
     "No type selected" : "Δεν έχει επιλεγεί τύπος",
+    "{n} groups" : "{n} groups",
     "Configure" : "Διαμόρφωση",
     "Edit inquiry type" : "Επεξεργασία τύπου δημοσκόπησης",
     "Enable unrestricted owners globally" : "Καθολική ενεργοποίηση απεριόριστων κατόχων",

@@ -735,6 +735,7 @@ OC.L10N.register(
     "Select icon" : "سىنبەلگىنى تاللاڭ",
     "Final statuses cannot be changed once set" : "بېكىتىلگەندىن كېيىن ئاخىرقى ھالەتلەرنى ئۆزگەرتكىلى بولمايدۇ",
     "No type selected" : "ھېچقانداق تىپ تاللانمىدى",
+    "{n} groups" : "{n} groups",
     "Configure" : "سەپلەڭ",
     "Enable unrestricted owners globally" : "ئۇمۇمىي ھالدا چەكلىمىسىز ئىگىلىرىنى قوزغىتىش",
     "Effects on restricted owners" : "چەكلىك ئىگىلىرىگە تەسىرى",

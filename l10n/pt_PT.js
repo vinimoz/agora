@@ -1064,6 +1064,7 @@ OC.L10N.register(
     "Select icon" : "Selecionar ícone",
     "Final statuses cannot be changed once set" : "Os status finais não podem ser alterados depois de definidos",
     "No type selected" : "Nenhum tipo selecionado",
+    "{n} groups" : "{n} groups",
     "Configure" : "Configurar",
     "Enable unrestricted owners globally" : "Permitir proprietários irrestritos globalmente",
     "Effects on restricted owners" : "Efeitos para proprietários restritos",

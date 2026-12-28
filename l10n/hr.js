@@ -226,6 +226,7 @@ OC.L10N.register(
     "Show details" : "Prikaži detalje",
     "Up" : "Gore",
     "Down" : "Dolje",
+    "{n} groups" : "{n} groups",
     "Configure" : "Konfiguriraj",
     "The style settings are still experimental!" : "Postavke stila još uvijek su eksperimentalne!",
     "Styles" : "Stilovi",

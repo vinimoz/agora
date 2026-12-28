@@ -354,6 +354,7 @@ OC.L10N.register(
     "Up" : "Opp",
     "Down" : "Ned",
     "Select icon" : "Velg ikon",
+    "{n} groups" : "{n} groups",
     "Configure" : "Konfigurer",
     "Use calendar lookup for conflicting calendar events" : "Bruk kalenderoppslag for motstridende kalenderhendelser",
     "Specify in which period (in hours) before the option existing appointments should be included in the search results." : "Angi i hvilken periode (i timer) før alternativet eksisterende avtaler skal inkluderes i søkeresultatene.",

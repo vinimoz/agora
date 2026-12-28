@@ -199,6 +199,7 @@ OC.L10N.register(
     "Show details" : "Mostrar detalles",
     "Up" : "Arriba",
     "Down" : "Abajo",
+    "{n} groups" : "{n} groups",
     "Configure" : "Configurar",
     "Share label" : "Etiqueta del recurso compartido",
     "Copy link to clipboard" : "Copiar enlace al portapapeles",

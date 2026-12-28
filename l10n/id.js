@@ -1381,6 +1381,7 @@ OC.L10N.register(
     "Add status" : "Tambahkan status",
     "Edit status" : "Edit status",
     "No type selected" : "Tidak ada jenis yang dipilih",
+    "{n} groups" : "{n} groups",
     "Configure" : "Konfigurasi",
     "Edit inquiry type" : "Edit jenis pertanyaan",
     "Enable unrestricted owners globally" : "Aktifkan pemilik tanpa pembatasan secara global",

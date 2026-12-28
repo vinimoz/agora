@@ -1265,6 +1265,7 @@ OC.L10N.register(
     "Add status" : "Pridėti būseną",
     "Edit status" : "Redaguoti būseną",
     "No type selected" : "Nepasirinktas joks tipas",
+    "{n} groups" : "{n} groups",
     "Configure" : "Konfigūruoti",
     "Edit inquiry type" : "Redaguoti užklausos tipą",
     "Enable unrestricted owners globally" : "Įjungti neribotą savininkų prieigą visuotinai",

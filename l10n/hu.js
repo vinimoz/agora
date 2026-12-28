@@ -524,6 +524,7 @@ OC.L10N.register(
     "Show details" : "Részletek megjelenítése",
     "Up" : "Fel",
     "Down" : "Le",
+    "{n} groups" : "{n} groups",
     "Configure" : "Beállítás",
     "Inquiry status" : "Vizsgálat állapota",
     "Use calendar lookup for conflicting calendar events" : "Naptár átvizsgálása az ütköző naptáresemények megkereséséhez",

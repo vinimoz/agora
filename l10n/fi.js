@@ -251,6 +251,7 @@ OC.L10N.register(
     "Up" : "Ylös",
     "Down" : "Alas",
     "Select icon" : "Valitse kuvake",
+    "{n} groups" : "{n} groups",
     "Configure" : "Asetukset",
     "The style settings are still experimental!" : "Tyyliasetukset ovat yhä kokeellisia!",
     "Styles" : "Tyylit",

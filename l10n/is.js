@@ -202,6 +202,7 @@ OC.L10N.register(
     "Show details" : "Birta nánari upplýsingar",
     "Up" : "Upp",
     "Down" : "Niður",
+    "{n} groups" : "{n} groups",
     "Configure" : "Stilla",
     "Share label" : "Merking á sameign",
     "Resend invitation mail" : "Senda boðspóst aftur",

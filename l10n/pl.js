@@ -298,6 +298,7 @@ OC.L10N.register(
     "Show details" : "Pokaż szczegóły",
     "Up" : "W górę",
     "Down" : "W dół",
+    "{n} groups" : "{n} groups",
     "Configure" : "Konfiguruj",
     "Use calendar lookup for conflicting calendar events" : "Użyj sprawdzenia kalendarza dla konfliktów wydarzeń w kalendarzu",
     "Specify in which period (in hours) before the option existing appointments should be included in the search results." : "Określ, w jakim okresie (w godzinach) przed wyborem istniejące spotkania mają być uwzględnione w wynikach wyszukiwania.",

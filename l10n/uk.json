@@ -637,6 +637,7 @@
     "Enter display label" : "Введіть мітку дисплея",
     "Select icon" : "Виберіть значок",
     "Final statuses cannot be changed once set" : "Фінальні статуси не можуть бути змінені після встановлення",
+    "{n} groups" : "{n} groups",
     "Configure" : "Налаштування",
     "Enable unrestricted owners globally" : "Створюйте можливості для необмежених власників у всьому світі",
     "Anonymizing a inquiry of a restricted owner means that this inquiry is anonymous for everyone, including the owner." : "Анонімізація запиту власника з обмеженим доступом означає, що цей запит є анонімним для всіх, включаючи власника.",

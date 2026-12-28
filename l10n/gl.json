@@ -810,6 +810,7 @@
     "Select icon" : "Seleccione a icona",
     "Final statuses cannot be changed once set" : "Non é posíbel cambiar os estados finais unha vez definidos",
     "No type selected" : "Non seleccionou ningún tipo",
+    "{n} groups" : "{n} groups",
     "Configure" : "Configurar",
     "Enable unrestricted owners globally" : "Activar os propietarios sen restricións a nivel global",
     "Effects on restricted owners" : "Efectos sobre os propietarios restrinxidos",

@@ -331,6 +331,7 @@ OC.L10N.register(
     "Show details" : "Дэлгэрэнгүйг харуулах",
     "Show email addresses of internal accounts" : "Дотоод хаягуудын имэйл хаягуудыг харуулах",
     "Show only to members of the following groups" : "Зөвхөн дараах бүлгүүдийн гишүүдэд харуулах",
+    "{n} groups" : "{n} groups",
     "Enable unrestricted owners globally" : "Хязгааргүй эзэмшигчдийг дэлхий даяар идэвхжүүлэх",
     "Use calendar lookup for conflicting calendar events" : "Зөрчилтэй календарийн үйл явдлуудад календар хайлт ашиглах",
     "Specify in which period (in hours) before the option existing appointments should be included in the search results." : "Сонголтоос өмнөх хэдэн цагийн хугацаанд байгаа цаг товлосон уулзалтуудыг хайлтын үр дүнд оруулахыг зааж өгнө үү (цагаар).",
