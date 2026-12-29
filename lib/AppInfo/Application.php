@@ -247,7 +247,7 @@ class Application extends App implements IBootstrap
                     $c->get(LoggerInterface::class),
                 );
             }
-	);
+        );
 
         $context->registerService(
             InquiryMapper::class,

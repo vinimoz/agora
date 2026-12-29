@@ -23,7 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </div>
         <div class="stat">
           <span class="stat-value">{{ stats.withParticipants }}</span>
-          <span class="stat-label">{{ t('agora', 'You participated in') }}</span>
+          <span class="stat-label">{{ t('agora', 'Participated in') }}</span>
         </div>
         <div class="stat">
           <span class="stat-value">{{ stats.owned }}</span>

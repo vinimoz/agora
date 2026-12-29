@@ -179,4 +179,3 @@ export interface InquiryGroup {
   inquiryGroupType?: InquiryGroupType
   permissions?: InquiryGroupPermissions
 }
-

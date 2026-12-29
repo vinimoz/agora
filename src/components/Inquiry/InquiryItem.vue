@@ -94,6 +94,11 @@ function htmlToFirstLine(html: string): string {
   return firstLine
 }
 
+const isFeatureEnabled = computed(() => {
+  const feature = inquiry.configuration.supportFeature
+  return !!feature && feature !== 'none'
+})
+
 const timeExpirationRelative = computed(() => {
   if (inquiry.configuration.expire) {
     return DateTime.fromMillis(inquiry.configuration.expire * 1000).toRelative()
@@ -376,7 +381,7 @@ const hasVotePeriod = computed(
           <NcCounterBubble :count="inquiry.status.countComments || 0" :raw="true" />
         </div>
 
-        <div v-if="showSupport && canSupport(context)" class="chip chip--supports">
+        <div v-if="isFeatureEnabled && canSupport(context)" class="chip chip--supports">
           <SupportFeature
             :key="inquiry.id + '-' + (inquiry.status?.countSupports ?? 0)"
             :item="inquiry"
@@ -668,7 +673,7 @@ const hasVotePeriod = computed(
                 </div>
 
                 <SupportFeature
-                  v-if="showSupport && canSupport(context)"
+                  v-if="isFeatureEnabled && canSupport(context)"
                   :item="inquiry"
                   item-type="inquiry"
                   :context="context"

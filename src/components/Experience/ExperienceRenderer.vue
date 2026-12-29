@@ -758,7 +758,7 @@ function processOptionZoneData(options: Option[], zone: DisplayZone): Option[] {
     filter: Object.keys(filterIn).length ? filterIn : undefined,
   }
 
-  console.log('[processOptionZoneData]', {
+  /* console.log('[processOptionZoneData]', {
     zoneFamily: family, // "debate" from your log
     tool,
     layout,
@@ -766,7 +766,7 @@ function processOptionZoneData(options: Option[], zone: DisplayZone): Option[] {
     keptCount: kept.length, // how many survived the family filter
     optionFamilies: [...new Set(options.map((o: Option) => o.family))],
     optionForceLayouts: options.map((o: Option) => (o.miscFields ?? o).force_layouts),
-  })
+  }) */
 
   return processZoneData(kept, restZone)
 }
@@ -1438,12 +1438,10 @@ function getZoneProps(zone: DisplayZone, zoneKey?: string) {
 
   const data = getZoneData(zone)
   const selectedInquiry = getSelectedInquiry()
-  console.log(' GET ZONE PROPS ', content)
   switch (content) {
     case 'inquiry_groups': {
       const groupsData: InquiryGroup[] = Array.isArray(data) ? data : []
 
-      console.log(' DISPLAY GROUPPPPPPPP S DATA ', groupsData)
       return {
         ...baseProps,
         groups: groupsData,
@@ -1482,7 +1480,7 @@ function getZoneProps(zone: DisplayZone, zoneKey?: string) {
             (f: { family_type?: string; type?: string }) => (f.family_type || f.type) === familyKey
           ) ?? null)
         : null
-      console.log(
+      /* console.log(
         '[Renderer] getZoneProps(options)',
         'zoneKey =',
         zoneKey,
@@ -1494,7 +1492,7 @@ function getZoneProps(zone: DisplayZone, zoneKey?: string) {
         optionsData.slice(0, 3).map((o) => o.id),
         '| familyKey =',
         zone.scope?.optionFamily
-      )
+      ) */
       return {
         ...baseProps,
         items: toItems(optionsData),
@@ -1980,12 +1978,12 @@ function executeInquiryAction(
 // ============================================================
 function handleInteraction(item: Inquiry | InquiryGroup, zoneKey: string) {
   if (!item?.id) return
-  console.log(
+  /* console.log(
     '[interaction]',
     zoneKey,
     item.id,
     filteredArchitecture.value[zoneKey]?.interaction?.action
-  )
+  )*/
 
   const zone = filteredArchitecture.value[zoneKey]
   const interaction = zone?.interaction as

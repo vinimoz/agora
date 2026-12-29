@@ -70,6 +70,36 @@ class ParticipationController extends BaseController
     }
 
     #[NoAdminRequired]
+    #[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/selections/{selectionId}/accept')]
+    public function acceptLotterySelection(string $targetType, int $targetId, int $selectionId): JSONResponse
+    {
+        return $this->response(
+            fn () => [
+                'participation' => $this->participationService->acceptLotterySelection(
+                    $targetType,
+                    $targetId,
+                    $selectionId,
+                ),
+            ]
+        );
+    }
+
+    #[NoAdminRequired]
+    #[FrontpageRoute(verb: 'POST', url: '/participation/{targetType}/{targetId}/lottery/selections/{selectionId}/decline')]
+    public function declineLotterySelection(string $targetType, int $targetId, int $selectionId): JSONResponse
+    {
+        return $this->response(
+            fn () => [
+                'participation' => $this->participationService->declineLotterySelection(
+                    $targetType,
+                    $targetId,
+                    $selectionId,
+                ),
+            ]
+        );
+    }
+
+    #[NoAdminRequired]
     #[FrontpageRoute(verb: 'DELETE', url: '/participation/{targetType}/{targetId}')]
     public function deletePolicy(string $targetType, int $targetId): JSONResponse
     {

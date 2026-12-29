@@ -28,6 +28,7 @@ import {
   SideBarTabAccess,
   SideBarTabResources,
   SideBarTabMisc,
+  SideBarTabAbout,
 } from '../components/SideBar/index.js'
 
 const inquiryStore = useInquiryStore()
@@ -95,6 +96,13 @@ function closeSideBar() {
       :name="t('agora', 'Details')"
       @close="closeSideBar()"
     >
+      <NcAppSidebarTab id="about" :order="0" :name="t('agora', 'About')">
+        <template #icon>
+          <component :is="InquiryGeneralIcons.Info" />
+        </template>
+        <SideBarTabAbout />
+      </NcAppSidebarTab>
+
       <NcAppSidebarTab
         v-if="context && canCommentInInquiry(context, participationPolicy)"
         id="comments"

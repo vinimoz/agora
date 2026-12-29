@@ -15,8 +15,8 @@ export type LotteryMethod = 'random' | 'weighted' | 'stratified'
 // OCA\Agora\Db\Inquiry::ALLOWED_PARTICIPATION_BY_VISIBILITY
 export const ALLOWED_PARTICIPATION: Record<VisibilityType, ParticipationPolicyType[]> = {
   private: ['none'],
-  groups: ['groups','users','lottery','none'],
-  users: ['none','users','lottery'],
+  groups: ['groups', 'users', 'lottery', 'none'],
+  users: ['none', 'users', 'lottery'],
   participants: ['none', 'everyone', 'users', 'groups', 'lottery'],
   everyone: ['none', 'everyone', 'groups', 'users', 'lottery'],
 }

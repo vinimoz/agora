@@ -74,8 +74,12 @@ class SupportService
             ) {
                 throw new ForbiddenException('Support engine is not open for this inquiry');
             }
+            // Engine ballots are participation-gated (complex vote).
+            if (!$isOwn || !$inquiry->canParticipate(ParticipationLevel::VOTE)) {
+                // $isOwn already handled above (non-own only allowed for delete)
+                throw new ForbiddenException('Not allowed to vote on this inquiry');
+            }
         } elseif ($isOwn) {
-            // Only own votes need the ADD permission in deliberative mode.
             $inquiry->request(Inquiry::PERMISSION_SUPPORT_ADD);
         }
 

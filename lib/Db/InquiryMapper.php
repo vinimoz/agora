@@ -10,7 +10,6 @@ namespace OCA\Agora\Db;
 
 use OCA\Agora\Helper\SqlHelper;
 use OCA\Agora\UserSession;
-use OCA\Agora\Db\ParticipationLevel;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -473,14 +472,13 @@ class InquiryMapper extends QBMapper
             ))
             : [];
 
-
-	// 4. Shares — group shares (group_id column, not inquiry_id)
-$shareLevels = $this->shareMapper->findApplicableShareLevelsForTargets(
-    'inquiry',
-    $ids,
-    $userId,
-    $groupNames
-);
+        // 4. Shares — group shares (group_id column, not inquiry_id)
+        $shareLevels = $this->shareMapper->findApplicableShareLevelsForTargets(
+            'inquiry',
+            $ids,
+            $userId,
+            $groupNames
+        );
 
         // 5. Compute combined per inquiry
         foreach ($inquiries as $inquiry) {

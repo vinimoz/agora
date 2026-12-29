@@ -580,7 +580,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
             $allowed = self::ALLOWED_PARTICIPATION_BY_VISIBILITY[$this->getVisibility()] ?? [];
 
             if (!in_array($policy->getPolicyType(), $allowed, true)) {
-                $fallbackType = $allowed[0] ?? Participation::POLICY_EVERYONE;
+                $fallbackType = $allowed[0] ?? Participation::POLICY_NONE;
 
                 if ($policy->getPolicyType() !== $fallbackType) {
                     $coerced = new Participation();
@@ -673,7 +673,8 @@ class Inquiry extends EntityWithUser implements JsonSerializable
                 self::VISIBILITY_GROUPS => $this->userIsInGroups($userId, $this->getVisibilityGroups()),
                 self::VISIBILITY_USERS => in_array($userId, $this->getVisibilityUsers(), true),
                 self::VISIBILITY_PARTICIPANTS => false,
-                default => true,
+                default => false,
+
             };
         }
 
@@ -940,7 +941,7 @@ class Inquiry extends EntityWithUser implements JsonSerializable
             || $this->getIsParticipant()
             || $this->getIsPersonallyInvited()
             || $this->getIsInvitedViaGroupShare()
-            || $this->getIsShared()        
+            || $this->getIsShared()
         );
     }
 
@@ -1230,10 +1231,8 @@ class Inquiry extends EntityWithUser implements JsonSerializable
         if ($this->getSupportFeature() === 'none') {
             return false;
         }
-        if ($this->getIsInquiryOwner()) {
-            return true;
-        }
-        return ($this->getParticipationLevel() & ParticipationLevel::VOTE) !== 0;
+
+        return true;
     }
 
     private function getAllowDeleteSupport(): bool
@@ -1250,7 +1249,6 @@ class Inquiry extends EntityWithUser implements JsonSerializable
     {
         return $this->getAllowEditInquiry() && $this->getUser()->getIsUnrestrictedInquiryOwner();
     }
-
 
     private function getAllowSubscribeToInquiry(): bool
     {

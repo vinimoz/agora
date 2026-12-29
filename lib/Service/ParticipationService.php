@@ -27,7 +27,6 @@ use Psr\Log\LoggerInterface;
 class ParticipationService
 {
     public function __construct(
-        private ParticipationMapper $participationMapper,
         private LotteryRunMapper $lotteryRunMapper,
         private LotterySelectionMapper $lotterySelectionMapper,
         private UserSession $userSession,
@@ -36,6 +35,8 @@ class ParticipationService
         private LoggerInterface $logger,
         private LotteryService $lotteryService,
         private ParticipationResolver $participationResolver,
+        private ParticipationMapper $participationMapper,
+        private MailService $mailService,
     ) {
     }
 
@@ -96,6 +97,7 @@ class ParticipationService
             }
             $policyConfig['participation_level'] = $level;
         }
+
         // ============ NORMALIZE FIRST (before persisting) ============
         if ($policyType === Participation::POLICY_LOTTERY) {
 
@@ -224,6 +226,137 @@ class ParticipationService
 
         return true;
     }
+
+    /**
+     * Accept a lottery selection.
+     *
+     * @throws DoesNotExistException  selection or participation not found
+     * @throws \DomainException       already decided / expired / wrong user / run not validated
+     */
+    public function acceptLotterySelection(
+        string $targetType,
+        int $targetId,
+        int $selectionId
+    ): Participation {
+        return $this->decideLotterySelection(
+            $targetType,
+            $targetId,
+            $selectionId,
+            LotterySelection::STATUS_ACCEPTED,
+        );
+    }
+
+    /**
+     * Decline a lottery selection.
+     *
+     * @throws DoesNotExistException  selection or participation not found
+     * @throws \DomainException       already decided / expired / wrong user / run not validated
+     */
+    public function declineLotterySelection(
+        string $targetType,
+        int $targetId,
+        int $selectionId
+    ): Participation {
+        return $this->decideLotterySelection(
+            $targetType,
+            $targetId,
+            $selectionId,
+            LotterySelection::STATUS_DECLINED,
+        );
+    }
+
+    /**
+     * Shared state-transition for accept/decline.
+     */
+    private function decideLotterySelection(
+        string $targetType,
+        int $targetId,
+        int $selectionId,
+        string $newStatus
+    ): Participation {
+        // 1. Resolve the participation row for this target.
+        $participation = $this->participationMapper->findByTarget($targetType, $targetId);
+        if ($participation === null) {
+            throw new DoesNotExistException('Participation policy not found for target');
+        }
+
+        // 2. Resolve the selection (throws DoesNotExistException if missing).
+        $selection = $this->lotterySelectionMapper->find($selectionId);
+
+        // 3. Selection must belong to this participation.
+        if ($selection->getParticipationId() !== $participation->getId()) {
+            throw new DoesNotExistException('Selection not found for this participation');
+        }
+
+        // 4. Only the selectee may decide.
+        $currentUserId = $this->userSession->getCurrentUserId();
+        if ($currentUserId === null || $currentUserId === '') {
+            throw new ForbiddenException('Not authenticated');
+        }
+        if (!$this->selectionBelongsToUser($selection, $currentUserId)) {
+            throw new \DomainException('This selection does not belong to you');
+        }
+
+        // 5. Parent run must be validated.
+        $run = $this->lotteryRunMapper->find($selection->getRunId());
+        if ($run === null || !$run->isValidated()) {
+            throw new \DomainException('Lottery has not been validated yet');
+        }
+
+        // 6. State machine: only pending can transition.
+        if ($selection->getStatus() !== LotterySelection::STATUS_PENDING) {
+            throw new \DomainException(
+                sprintf('Selection is already %s', $selection->getStatus())
+            );
+        }
+
+        // 7. Deadline check (client derives 'expired', server enforces).
+        $expiresAt = $selection->getExpiresAt();
+        if ($expiresAt !== null && $expiresAt < time()) {
+            $selection->setStatus(LotterySelection::STATUS_EXPIRED);
+            $this->lotterySelectionMapper->update($selection);
+            throw new \DomainException('Selection has expired');
+        }
+
+        // 8. Apply the transition.
+        $selection->setStatus($newStatus);
+        if ($newStatus === LotterySelection::STATUS_ACCEPTED) {
+            $selection->setAcceptedAt(time());
+        }
+        $this->lotterySelectionMapper->update($selection);
+
+        // 9. Return the hydrated policy so the controller can hand it back.
+        $hydrated = $this->getPolicyWithRelations($targetType, $targetId);
+        if ($hydrated === null) {
+            throw new DoesNotExistException('Participation policy not found for target');
+        }
+        return $hydrated;
+    }
+
+    /**
+     * True when the selection targets the given user directly, or targets
+     * a group the user belongs to.
+     */
+    private function selectionBelongsToUser(LotterySelection $selection, string $userId): bool
+    {
+        if ($selection->getSelectedUserId() === $userId) {
+            return true;
+        }
+
+        $groupId = $selection->getSelectedGroupId();
+        if ($groupId === null) {
+            return false;
+        }
+
+        $user = $this->userManager->get($userId);
+        if ($user === null) {
+            return false;
+        }
+
+        $userGroups = $this->groupManager->getUserGroupIds($user);
+        return in_array($groupId, $userGroups, true);
+    }
+
     public function resolveForShare(
         ?string $userId,
         string $targetType,
@@ -316,36 +449,16 @@ class ParticipationService
         if ($participation === null) {
             throw new Exception('Participation policy not found for target');
         }
-        return $this->lotteryService->runLottery($participation, $seed);
+
+        $run = $this->lotteryService->runLottery($participation, $seed);
+
+        // Notify pending selections
+        $selections = $this->lotterySelectionMapper->findByRunId($run->getId());
+        $this->mailService->sendLotterySelectionNotifications($participation, $selections);
+
+        return $run;
     }
-    /*
-    public function validateLotteryForTarget(string $targetType, int $targetId): array
-    {
-        $policy = $this->participationMapper->findByTarget($targetType, $targetId);
-        if ($policy === null || !$policy->isLottery()) {
-        throw new Exception('No lottery policy found for this target');
-        }
 
-        // Get the latest run
-        $latestRun = $this->lotteryRunMapper->findLatestByParticipationId($policy->getId());
-
-        if ($latestRun === null) {
-        throw new Exception('No lottery run found');
-        }
-
-        if ($latestRun->getStatus() !== LotteryRun::STATUS_COMPLETED) {
-        throw new Exception('Cannot validate a lottery that is not completed');
-        }
-
-        // Validate the lottery
-        $validatedRun = $this->lotteryService->validateLottery($latestRun->getId());
-
-        return [
-        'run' => $validatedRun->jsonSerialize(),
-        'status' => 'validated',
-        'is_validated' => true,
-        ];
-    }*/
     public function validateLotteryForTarget(string $targetType, int $targetId): LotteryRun  // Change return type
     {
         $policy = $this->participationMapper->findByTarget($targetType, $targetId);

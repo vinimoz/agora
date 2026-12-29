@@ -17,12 +17,15 @@ use OCA\Agora\Db\Share;
 use OCA\Agora\Db\ShareMapper;
 use OCA\Agora\Db\SubscriptionMapper;
 use OCA\Agora\Db\UserMapper;
+use OCA\Agora\Db\LotterySelection;
+use OCA\Agora\Db\Participation;
 use OCA\Agora\Exceptions\InvalidEmailAddress;
 use OCA\Agora\Exceptions\NoDeadLineException;
 use OCA\Agora\Exceptions\NoEmailAddress;
 use OCA\Agora\Model\Mail\ConfirmationMail;
 use OCA\Agora\Model\Mail\InvitationMail;
 use OCA\Agora\Model\Mail\NotificationMail;
+use OCA\Agora\Model\Mail\LotterySelectionMail;
 use OCA\Agora\Model\Mail\ReminderMail;
 use OCA\Agora\Model\SentResult;
 use OCA\Agora\Model\UserBase;
@@ -146,6 +149,56 @@ class MailService
         'invalidEmails' => $invalidEmails,
         'noEmails' => $noEmails,
         ];
+    }
+
+    /**
+ * Notify all pending lottery selections for a run.
+ * Returns a SentResult so callers (controller/background job) can report.
+ */
+    public function sendLotterySelectionNotifications(
+        Participation $participation,
+        array $selections,          // LotterySelection[]
+        ?SentResult &$sentResult = null,
+    ): SentResult {
+        $sentResult ??= new SentResult();
+
+        foreach ($selections as $selection) {
+            if (!$selection->isPending()) {
+                continue; // already accepted/declined/expired
+            }
+
+            $recipientId = $selection->getSelectedUserId();
+
+            try {
+                $mail = new LotterySelectionMail(
+                    $recipientId,
+                    $selection,
+                    $participation,
+                    $this->inquiryMapper,
+                );
+                $mail->send();
+
+                $sentResult->AddSentMail($this->userMapper->getUserById($recipientId));
+            } catch (InvalidEmailAddress $e) {
+                $sentResult->AddAbortedMail(
+                    $this->userMapper->getUserById($recipientId),
+                    SentResult::INVALID_EMAIL_ADDRESS
+                );
+                $this->logger->warning('Invalid or no email for lottery selection', [
+                    'recipient'   => $recipientId,
+                    'selectionId' => $selection->getId(),
+                ]);
+            } catch (\Exception $e) {
+                $sentResult->AddAbortedMail($this->userMapper->getUserById($recipientId));
+                $this->logger->error('Error sending lottery selection mail', [
+                    'recipient'   => $recipientId,
+                    'selectionId' => $selection->getId(),
+                    'exception'   => $e,
+                ]);
+            }
+        }
+
+        return $sentResult;
     }
 
     public function sendNotifications(): void

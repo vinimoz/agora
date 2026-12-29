@@ -70,13 +70,13 @@ export const useInquiryGroupsStore = defineStore('inquiryGroups', () => {
     addOrUpdateInquiryGroupInList({ inquiryGroup: group })
   }
 
-function updateInquiryGroup(updatedGroup: Partial<InquiryGroup> & { id: number }) {
-  const existing = byId(updatedGroup.id)
-  if (!existing) return
-  addOrUpdateInquiryGroupInList({
-    inquiryGroup: { ...existing, ...updatedGroup } as InquiryGroup,
-  })
-}
+  function updateInquiryGroup(updatedGroup: Partial<InquiryGroup> & { id: number }) {
+    const existing = byId(updatedGroup.id)
+    if (!existing) return
+    addOrUpdateInquiryGroupInList({
+      inquiryGroup: { ...existing, ...updatedGroup } as InquiryGroup,
+    })
+  }
 
   function removeInquiryGroup(groupId: number) {
     inquiryGroups.value = inquiryGroups.value.filter((g) => g.id !== groupId)
@@ -470,29 +470,29 @@ function updateInquiryGroup(updatedGroup: Partial<InquiryGroup> & { id: number }
    * @param payload
    */
   async function writeCurrentInquiryGroup(payload: Partial<InquiryGroup>): Promise<void> {
-  const group = currentInquiryGroup.value
-  if (!group) {
-    Logger.error('No current inquiry group to write')
-    return
-  }
-
-  const { status, ...rest } = payload
-
-  try {
-    const response = await InquiryGroupsAPI.updateGroup(group.id, {
-      ...rest,
-      ownedGroup: rest.ownedGroup ?? group.ownedGroup ?? '',
-      groupStatus: status?.groupStatus ?? group.status.groupStatus,
-    } as Parameters<typeof InquiryGroupsAPI.updateGroup>[1])
-
-    if (response.data?.inquiryGroup) {
-      updateInquiryGroup(response.data.inquiryGroup)
+    const group = currentInquiryGroup.value
+    if (!group) {
+      Logger.error('No current inquiry group to write')
+      return
     }
-  } catch (error) {
-    Logger.error('Error writing inquiry group', { error, payload })
-    throw error
+
+    const { status, ...rest } = payload
+
+    try {
+      const response = await InquiryGroupsAPI.updateGroup(group.id, {
+        ...rest,
+        ownedGroup: rest.ownedGroup ?? group.ownedGroup ?? '',
+        groupStatus: status?.groupStatus ?? group.status.groupStatus,
+      } as Parameters<typeof InquiryGroupsAPI.updateGroup>[1])
+
+      if (response.data?.inquiryGroup) {
+        updateInquiryGroup(response.data.inquiryGroup)
+      }
+    } catch (error) {
+      Logger.error('Error writing inquiry group', { error, payload })
+      throw error
+    }
   }
-}
 
   /**
    * Add an inquiry to an inquiry group

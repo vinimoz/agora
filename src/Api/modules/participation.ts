@@ -11,6 +11,36 @@ const participation = {
   // PARTICIPATION
   // ============================================================
 
+  acceptLotterySelection(
+    targetType: string,
+    targetId: number,
+    selectionId: number
+  ): Promise<AxiosResponse<{ participation: ParticipationPolicy }>> {
+    return httpInstance.request({
+      method: 'POST',
+      url: `participation/${targetType}/${targetId}/lottery/selections/${selectionId}/accept`,
+      params: { time: +new Date() },
+      cancelToken:
+        cancelTokenHandlerObject[this.acceptLotterySelection.name].handleRequestCancellation()
+          .token,
+    })
+  },
+
+  declineLotterySelection(
+    targetType: string,
+    targetId: number,
+    selectionId: number
+  ): Promise<AxiosResponse<{ participation: ParticipationPolicy }>> {
+    return httpInstance.request({
+      method: 'POST',
+      url: `participation/${targetType}/${targetId}/lottery/selections/${selectionId}/decline`,
+      params: { time: +new Date() },
+      cancelToken:
+        cancelTokenHandlerObject[this.declineLotterySelection.name].handleRequestCancellation()
+          .token,
+    })
+  },
+
   getParticipation(
     targetType: string,
     targetId: number

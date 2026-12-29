@@ -221,7 +221,6 @@ import FamilyLayoutKanban from '../FamilyLayouts/FamilyLayoutKanban.vue'
 import FamilyLayoutTimeline from '../FamilyLayouts/FamilyLayoutTimeline.vue'
 import FamilyLayoutVote from '../FamilyLayouts/FamilyLayoutVote.vue'
 
-
 import type { ParticipationPolicy } from '../../Types/participation.types.ts'
 // Import option cards and modals
 import OptionAddModal from '../Modals/OptionAddModal.vue'
@@ -315,7 +314,6 @@ const hasActiveEngineForActiveFamily = computed(() => {
 
 const unifiedItems = computed<Item[]>(() => toItems(familyItems.value as (Option | Inquiry)[]))
 
-
 // Server-computed combined level (policy ∪ relations ∪ share ∪ token).
 // Present on every payload the backend now produces. Undefined only for
 // very old payloads — those go through the legacy branches below.
@@ -338,16 +336,18 @@ const showCreateOptionButtons = computed(() => {
   const level = effectiveParticipationLevel.value
   const allowCreation = (level & PARTICIPATION_OPTION) === PARTICIPATION_OPTION
 
-if (family.key === 'vote') {
-  const allowVoteFamilyCreate =
-    ((level & PARTICIPATION_VOTE) === PARTICIPATION_VOTE) ||
-    ((level & PARTICIPATION_OPTION) === PARTICIPATION_OPTION)
+  if (family.key === 'vote') {
+    const allowVoteFamilyCreate =
+      (level & PARTICIPATION_VOTE) === PARTICIPATION_VOTE ||
+      (level & PARTICIPATION_OPTION) === PARTICIPATION_OPTION
 
-    console.log(" ALLOW VOTE ", allowVoteFamilyCreate)
-    console.log(" HAS aCTIVE ENGINE ", hasActiveEngineForActiveFamily.value)
-    console.log(" PERMISSION EIDT ", inquiryStore.permissions.edit)
-  return allowVoteFamilyCreate && hasActiveEngineForActiveFamily.value && inquiryStore.permissions.edit
-}
+    console.log(' ALLOW VOTE ', allowVoteFamilyCreate)
+    console.log(' HAS aCTIVE ENGINE ', hasActiveEngineForActiveFamily.value)
+    console.log(' PERMISSION EIDT ', inquiryStore.permissions.edit)
+    return (
+      allowVoteFamilyCreate && hasActiveEngineForActiveFamily.value && inquiryStore.permissions.edit
+    )
+  }
 
   return allowCreation
 })
@@ -483,7 +483,10 @@ const visibleFamiliesWithOptions = computed(() => {
 
   // Legacy permissive case: no policy, no server level → show all.
   // Preserves pre-migration behavior for very old payloads.
-  if (props.participation === null && inquiryStore.currentUserStatus?.participationLevel === undefined) {
+  if (
+    props.participation === null &&
+    inquiryStore.currentUserStatus?.participationLevel === undefined
+  ) {
     return families
   }
 
@@ -667,12 +670,17 @@ const handleEventReceive = (eventInfo: unknown) => {
   console.log('Event received:', eventInfo)
 }
 
-console.log('[OptionEditView] level=', effectiveParticipationLevel.value,
-            'allFamilies=', familiesWithOptions.value.map(f => f.key),
-            'visibleFamilies=', visibleFamiliesWithOptions.value.map(f => f.key))
+console.log(
+  '[OptionEditView] level=',
+  effectiveParticipationLevel.value,
+  'allFamilies=',
+  familiesWithOptions.value.map((f) => f.key),
+  'visibleFamilies=',
+  visibleFamiliesWithOptions.value.map((f) => f.key)
+)
 
-console.log(" HAS ACTIVE ENGINE ", hasActiveEngineForActiveFamily.value)
-console.log(" HAS ACTIVE ENGINE VISILBE ", props.hasVisibleFamilies)
+console.log(' HAS ACTIVE ENGINE ', hasActiveEngineForActiveFamily.value)
+console.log(' HAS ACTIVE ENGINE VISILBE ', props.hasVisibleFamilies)
 // Initialize
 onMounted(() => {
   if (visibleFamiliesWithOptions.value.length > 0) {
@@ -696,11 +704,10 @@ watch(
   () => {
     activeFamily.value = ''
     if (visibleFamiliesWithOptions.value.length > 0) {
-      activeFamily.value = visibleFamiliesWithOptions.value[0].key 
+      activeFamily.value = visibleFamiliesWithOptions.value[0].key
     }
   }
 )
-
 </script>
 
 <style scoped lang="scss">

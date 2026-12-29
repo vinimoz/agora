@@ -31,6 +31,7 @@ import {
 } from '../utils/permissions'
 import { useInquiryGroupStore } from './inquiryGroup'
 import { useInquiryGroupsStore } from './inquiryGroups'
+import { useSessionStore } from './session'
 
 export interface ParticipationStore {
   participation: ParticipationPolicy | null
@@ -65,6 +66,50 @@ export const useParticipationStore = defineStore('participation', {
   }),
 
   getters: {
+    isPendingLotterySelected(state): boolean {
+      return (
+        state.participation?.policyType === 'lottery' && this.lotterySelectionStatus === 'pending'
+      )
+    },
+
+    currentUserSelection(state): LotterySelectionDto | null {
+      const selections = state.participation?.policyConfig?.lottery?.selections
+      if (!selections?.length) return null
+
+      const session = useSessionStore()
+      const uid = session.currentUser?.id
+      if (!uid) return null
+
+      const direct = selections.find((s) => s.selected_user_id === uid)
+      if (direct) return direct
+
+      const groups: string[] = session.currentUser?.groups ?? []
+      return (
+        selections.find((s) => !!s.selected_group_id && groups.includes(s.selected_group_id)) ??
+        null
+      )
+    },
+
+    lotterySelectionStatus(): 'none' | 'pending' | 'accepted' | 'declined' | 'expired' {
+      const selection = this.currentUserSelection
+      if (!selection) return 'none'
+
+      if (
+        selection.status === 'pending' &&
+        selection.expires_at &&
+        selection.expires_at * 1000 < Date.now()
+      ) {
+        return 'expired'
+      }
+
+      return selection.status
+    },
+
+    isPendingLotterySelectee(state): boolean {
+      return (
+        state.participation?.policyType === 'lottery' && this.lotterySelectionStatus === 'pending'
+      )
+    },
     // ── “no policy” semantics ────────────────────────────────
     isNone: (state) => state.participation === null || state.participation.policyType === 'none',
 
@@ -79,7 +124,7 @@ export const useParticipationStore = defineStore('participation', {
 
     // Mirror Participation::getLotteryConfig() defaults
     lotteryMode: (state): LotteryMode =>
-      (state.participation?.policyConfig?.mode as LotteryMode) ?? 'groups',
+      (state.participation?.policyConfig?.mode as LotteryMode) ?? 'users',
 
     lotteryCount: (state): number => Number(state.participation?.policyConfig?.count ?? 1),
 
@@ -89,14 +134,6 @@ export const useParticipationStore = defineStore('participation', {
     lotteryMethod: (state): LotteryMethod => {
       const m = state.participation?.policyConfig?.method
       return m === 'random' || m === 'weighted' || m === 'stratified' ? m : 'random'
-    },
-
-    participationStatus(state) {
-      const ctx = buildParticipationContext(state)
-      if (!ctx) {
-        return { canParticipate: false, reason: 'No context', status: 'denied' as const }
-      }
-      return getParticipationStatus(ctx, state.participation)
     },
 
     participationRights(state) {
@@ -136,8 +173,73 @@ export const useParticipationStore = defineStore('participation', {
     canCurrentUserParticipate(): boolean {
       return this.participationStatus.canParticipate
     },
+
+    participationStatus(state) {
+      const ctx = buildParticipationContext(state)
+      if (!ctx) {
+        return { canParticipate: false, reason: 'No context', status: 'denied' as const }
+      }
+
+      // Lottery pending acceptance is a distinct state from "denied".
+      if (
+        state.participation?.policyType === 'lottery' &&
+        this.lotterySelectionStatus === 'pending'
+      ) {
+        return {
+          canParticipate: false,
+          reason: 'lottery_pending_acceptance',
+          status: 'pending' as const,
+        }
+      }
+
+      return getParticipationStatus(ctx, state.participation)
+    },
   },
   actions: {
+    async acceptLotterySelection(
+      targetType: ParticipationTargetType,
+      targetId: number,
+      selectionId: number
+    ): Promise<void> {
+      try {
+        await ParticipationAPI.acceptLotterySelection(targetType, targetId, selectionId)
+        // Refetch so participationStatus / participationRights flip to
+        // canParticipate: true and the whole UI reacts.
+        await this.loadParticipation(targetType, targetId)
+        Logger.info('Lottery selection accepted', { targetType, targetId, selectionId })
+      } catch (error) {
+        if ((error as AxiosError)?.code === 'ERR_CANCELED') return
+        Logger.error('Error accepting lottery selection', {
+          error,
+          targetType,
+          targetId,
+          selectionId,
+        })
+        throw error
+      }
+    },
+
+    async declineLotterySelection(
+      targetType: ParticipationTargetType,
+      targetId: number,
+      selectionId: number
+    ): Promise<void> {
+      try {
+        await ParticipationAPI.declineLotterySelection(targetType, targetId, selectionId)
+        await this.loadParticipation(targetType, targetId)
+        Logger.info('Lottery selection declined', { targetType, targetId, selectionId })
+      } catch (error) {
+        if ((error as AxiosError)?.code === 'ERR_CANCELED') return
+        Logger.error('Error declining lottery selection', {
+          error,
+          targetType,
+          targetId,
+          selectionId,
+        })
+        throw error
+      }
+    },
+
     async loadParticipation(targetType: ParticipationTargetType, targetId: number): Promise<void> {
       this.loading.participation = true
       try {

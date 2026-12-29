@@ -3,7 +3,7 @@
     - SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<template>
+<template v-if="isFeatureEnabled">
   <NcPopover
     v-if="showDetailsOnHover && hasResults && !isReadonly"
     :delay="{ show: 300, hide: 150 }"
@@ -91,9 +91,7 @@
             :class="{ ranked: hasUserParticipated }"
           />
 
-          <TrendingUp v-else-if="supportFeature === 'trending'" :size="iconSize" />
-
-          <ThumbIcon v-else :supported="false" :size="iconSize" class="disabled-icon" />
+          <ThumbIcon v-else :supported="hasUserParticipated" :size="14" class="disabled-icon" />
         </div>
 
         <!-- Counter Content -->
@@ -136,8 +134,15 @@
       <div v-if="!hasDetailedResults" class="no-results-message">
         <p>{{ t('agora', 'No detailed results available yet.') }}</p>
         <p v-if="totalParticipants > 0" class="total-participants">
-          n( 'agora', 'Total participants: {count}', 'Total participants: {count}', count, { count }
-          )
+          {{
+            n(
+              'agora',
+              'Total participants: {count}',
+              'Total participants: {count}',
+              totalParticipants,
+              { count: totalParticipants }
+            )
+          }}
         </p>
       </div>
 
@@ -416,9 +421,7 @@
         :class="{ ranked: hasUserParticipated }"
       />
 
-      <TrendingUp v-else-if="supportFeature === 'trending'" :size="iconSize" />
-
-      <ThumbIcon v-else :supported="false" :size="iconSize" class="disabled-icon" />
+      <ThumbIcon v-else :supported="hasUserParticipated" :size="iconSize" class="disabled-icon" />
     </div>
     <div class="counter-content">
       <NcCounterBubble
@@ -512,6 +515,11 @@ const supportFeature = computed(
 const currentUserSupportValue = computed(() => props.item?.currentUserStatus?.supportValue ?? null)
 
 const hasUserParticipated = computed(() => props.item?.currentUserStatus?.hasSupported ?? false)
+
+const isFeatureEnabled = computed(() => {
+  const feature = supportFeature.value
+  return !!feature && feature !== 'none'
+})
 
 const getUserReaction = computed(() => {
   if (supportFeature.value !== 'reaction') return null

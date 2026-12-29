@@ -93,101 +93,101 @@ class ShareMapper extends QBMapper
      * @param  string[] $userGroupNames
      * @return array<int, int>  inquiryId → OR of participation_levels (0 if none)
      */
-/**
- * Effective participation level per target for the given user, from all
- * non-deleted share rows that target the user directly (type IN ('user','admin')
- * AND user_id = userId) or via one of the user's groups (type = 'group'
- * AND user_id IN groupNames).
- *
- * @param  'inquiry'|'inquiry_group' $targetType
- * @param  int[]    $targetIds
- * @param  string   $userId
- * @param  string[] $userGroupNames
- * @return array<int, int>  targetId → OR of participation_levels (0 if none)
- */
-public function findApplicableShareLevelsForTargets(
-    string $targetType,
-    array $targetIds,
-    string $userId,
-    array $userGroupNames
-): array {
-    if (empty($targetIds) || $userId === '') {
-        return [];
-    }
-
-    $column = match ($targetType) {
-        'inquiry'       => 's.inquiry_id',
-        'inquiry_group' => 's.group_id',
-        default         => throw new \InvalidArgumentException(
-            'Unsupported share target type: ' . $targetType
-        ),
-    };
-
-    $qb = $this->db->getQueryBuilder();
-    $qb->select($column . ' AS target_id')
-       ->addSelect('s.participation_level')
-       ->from(self::TABLE, 's')
-       ->where($qb->expr()->eq('s.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
-       ->andWhere($qb->expr()->in(
-           $column,
-           $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)
-       ))
-       ->andWhere($qb->expr()->in(
-           's.type',
-           $qb->createNamedParameter(
-               ['user', 'admin', 'group'],
-               IQueryBuilder::PARAM_STR_ARRAY
-           )
-       ));
-
-    $match = $qb->expr()->orX(
-        $qb->expr()->eq('s.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR))
-    );
-    if (!empty($userGroupNames)) {
-        $match->add($qb->expr()->andX(
-            $qb->expr()->eq('s.type', $qb->createNamedParameter('group', IQueryBuilder::PARAM_STR)),
-            $qb->expr()->in(
-                's.user_id',
-                $qb->createNamedParameter($userGroupNames, IQueryBuilder::PARAM_STR_ARRAY)
-            )
-        ));
-    }
-    $qb->andWhere($match);
-
-    $stmt = $qb->executeQuery();
-    $levels = [];
-    while ($row = $stmt->fetch()) {
-        $id    = (int) $row['target_id'];
-        if ($id === 0) {
-            continue;   // guard: NULL coalesced to 0
+    /**
+     * Effective participation level per target for the given user, from all
+     * non-deleted share rows that target the user directly (type IN ('user','admin')
+     * AND user_id = userId) or via one of the user's groups (type = 'group'
+     * AND user_id IN groupNames).
+     *
+     * @param  'inquiry'|'inquiry_group' $targetType
+     * @param  int[]    $targetIds
+     * @param  string   $userId
+     * @param  string[] $userGroupNames
+     * @return array<int, int>  targetId → OR of participation_levels (0 if none)
+     */
+    public function findApplicableShareLevelsForTargets(
+        string $targetType,
+        array $targetIds,
+        string $userId,
+        array $userGroupNames
+    ): array {
+        if (empty($targetIds) || $userId === '') {
+            return [];
         }
-        $level = (int) $row['participation_level'];
-        $levels[$id] = ($levels[$id] ?? 0) | $level;
+
+        $column = match ($targetType) {
+            'inquiry'       => 's.inquiry_id',
+            'inquiry_group' => 's.group_id',
+            default         => throw new \InvalidArgumentException(
+                'Unsupported share target type: ' . $targetType
+            ),
+        };
+
+        $qb = $this->db->getQueryBuilder();
+        $qb->select($column . ' AS target_id')
+           ->addSelect('s.participation_level')
+           ->from(self::TABLE, 's')
+           ->where($qb->expr()->eq('s.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+           ->andWhere($qb->expr()->in(
+               $column,
+               $qb->createNamedParameter($targetIds, IQueryBuilder::PARAM_INT_ARRAY)
+           ))
+           ->andWhere($qb->expr()->in(
+               's.type',
+               $qb->createNamedParameter(
+                   ['user', 'admin', 'group'],
+                   IQueryBuilder::PARAM_STR_ARRAY
+               )
+           ));
+
+        $match = $qb->expr()->orX(
+            $qb->expr()->eq('s.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR))
+        );
+        if (!empty($userGroupNames)) {
+            $match->add($qb->expr()->andX(
+                $qb->expr()->eq('s.type', $qb->createNamedParameter('group', IQueryBuilder::PARAM_STR)),
+                $qb->expr()->in(
+                    's.user_id',
+                    $qb->createNamedParameter($userGroupNames, IQueryBuilder::PARAM_STR_ARRAY)
+                )
+            ));
+        }
+        $qb->andWhere($match);
+
+        $stmt = $qb->executeQuery();
+        $levels = [];
+        while ($row = $stmt->fetch()) {
+            $id    = (int) $row['target_id'];
+            if ($id === 0) {
+                continue;   // guard: NULL coalesced to 0
+            }
+            $level = (int) $row['participation_level'];
+            $levels[$id] = ($levels[$id] ?? 0) | $level;
+        }
+        $stmt->closeCursor();
+
+        return $levels;
     }
-    $stmt->closeCursor();
 
-    return $levels;
-}
-
-/**
- * Backwards-compatible wrapper for inquiry callers.
- * @param  int[]    $inquiryIds
- * @param  string   $userId
- * @param  string[] $userGroupNames
- * @return array<int, int>
- */
-public function findApplicableShareLevels(
-    array $inquiryIds,
-    string $userId,
-    array $userGroupNames
-): array {
-    return $this->findApplicableShareLevelsForTargets(
-        'inquiry',
-        $inquiryIds,
-        $userId,
-        $userGroupNames
-    );
-}
+    /**
+     * Backwards-compatible wrapper for inquiry callers.
+     * @param  int[]    $inquiryIds
+     * @param  string   $userId
+     * @param  string[] $userGroupNames
+     * @return array<int, int>
+     */
+    public function findApplicableShareLevels(
+        array $inquiryIds,
+        string $userId,
+        array $userGroupNames
+    ): array {
+        return $this->findApplicableShareLevelsForTargets(
+            'inquiry',
+            $inquiryIds,
+            $userId,
+            $userGroupNames
+        );
+    }
 
     /**
      * @throws ShareNotFoundException if not found

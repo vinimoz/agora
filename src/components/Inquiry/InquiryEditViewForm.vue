@@ -47,6 +47,8 @@ import {
   createInquiryContext,
 } from '../../utils/permissions.ts'
 
+import { emit } from '@nextcloud/event-bus'
+
 // Props
 const props = defineProps<{
   isReadonly: boolean
@@ -63,6 +65,10 @@ const router = useRouter()
 const attachmentsStore = useAttachmentsStore()
 const participationStore = useParticipationStore()
 const participationPolicy = computed(() => participationStore.participation)
+
+function openAboutTab() {
+  emit(Event.SidebarToggle, { open: true, activeTab: 'about' })
+}
 
 // Context for permissions
 const context = computed(() => {
@@ -81,8 +87,8 @@ const canParticipateHere = computed(() =>
 
 const isEditor = computed(() => (context.value ? canEdit(context.value) : false))
 
-console.log(" IS EDITOR ", isEditor.value)
-console.log(" CAN PARTICIPAT HERE  ", canParticipateHere.value)
+console.log(' IS EDITOR ', isEditor.value)
+console.log(' CAN PARTICIPAT HERE  ', canParticipateHere.value)
 
 const imageFileInput = ref(null)
 const currentCoverUrl = ref('')
@@ -497,10 +503,13 @@ const timeExpirationRelative = computed(() => {
   return t('agora', 'never')
 })
 
-// Add this with your other computed properties
-const canSupportInquiry = computed(() =>
-  // You might have a context or permission check here
-  context.value ? canSupport(context.value) : false
+const isFeatureEnabled = computed(() => {
+  const feature = inquiryStore.configuration.supportFeature
+  return !!feature && feature !== 'none'
+})
+
+const canSupportInquiry = computed(
+  () => !!context.value && canSupport(context.value) && isFeatureEnabled.value
 )
 
 const canEditInquiry = computed(() =>
@@ -571,6 +580,16 @@ const expirationDate = computed({
         {{ moderationNotice.text }}
       </p>
     </NcNoteCard>
+    <NcNoteCard
+      v-if="participationStore.isPendingLotterySelectee"
+      type="info"
+      class="lottery-pending-banner"
+    >
+      <p>{{ t('agora', 'You were selected in the lottery but have not accepted yet.') }}</p>
+      <NcButton type="primary" @click="openAboutTab">
+        {{ t('agora', 'Review selection') }}
+      </NcButton>
+    </NcNoteCard>
 
     <div v-if="inquiryStore.currentUserStatus?.isOwner" class="cover-image-section">
       <input
@@ -586,7 +605,7 @@ const expirationDate = computed({
       <div v-if="currentCoverUrl" class="cover-image-container" @click="triggerImageUpload">
         <img :src="currentCoverUrl" :alt="t('agora', 'Inquiry cover image')" class="cover-image" />
         <div class="cover-image-overlay">
-          <NcButton type="primary" class="change-cover-btn">
+          <NcButton v-if="!props.isReadonly" type="primary" class="change-cover-btn">
             <template #icon>
               <component :is="InquiryGeneralIcons.Edit" :size="20" />
             </template>
@@ -939,14 +958,12 @@ const expirationDate = computed({
       </div>
     </div>
 
-
-  <OptionEditView
-  v-if="isEditor || participationStore.hasPolicy || canParticipateHere"
-  :has-visible-families="hasVisibleFamilies"
-  :participation="participationStore.participation"
-  :participation-status="participationStore.participationStatus"
-/>
-
+    <OptionEditView
+      v-if="isEditor || participationStore.hasPolicy || canParticipateHere"
+      :has-visible-families="hasVisibleFamilies"
+      :participation="participationStore.participation"
+      :participation-status="participationStore.participationStatus"
+    />
   </div>
 </template>
 

@@ -81,7 +81,7 @@ const localParticipationConfig = ref<ParticipationConfig>({
   mode: 'groups',
   user_ids: [],
   group_ids: [],
-  participation_level: PARTICIPATION_ALL,
+  participation_level: PARTICIPATION_NONE,
   user_levels: {},
   group_levels: {},
 })
@@ -274,7 +274,7 @@ const allowedParticipationOptions = computed<ParticipationPolicyType[]>(() => {
 })
 
 watch(visibilityType, (vis) => {
-  const allowed = ALLOWED_PARTICIPATION[vis] ?? ['everyone']
+  const allowed = ALLOWED_PARTICIPATION[vis] ?? ['none']
   if (!allowed.includes(localParticipationType.value)) {
     const next = allowed[0]
     localParticipationType.value = next
@@ -327,7 +327,7 @@ const visibilityGroupsForDisplay = computed({
 // ============================================================
 // PARTICIPATION STATE
 // ============================================================
-const localParticipationType = ref<ParticipationPolicyType>('everyone')
+const localParticipationType = ref<ParticipationPolicyType>('none')
 
 const participationType = computed({
   get: (): ParticipationPolicyType => localParticipationType.value,
@@ -370,8 +370,8 @@ const toBackendConfig = (c: ParticipationConfig): Record<string, unknown> => {
 
 const fromBackendConfig = (raw: Record<string, unknown> | undefined): ParticipationConfig => {
   const r = raw ?? {}
-  const rawLevel = Number(r.participation_level ?? r.participationLevel ?? 15)
-  const level = Number.isNaN(rawLevel) ? PARTICIPATION_ALL : Math.max(0, Math.min(15, rawLevel))
+  const rawLevel = Number(r.participation_level ?? r.participationLevel ?? 0)
+  const level = Number.isNaN(rawLevel) ? PARTICIPATION_NONE : Math.max(0, Math.min(15, rawLevel))
 
   const toLevelMap = (v: unknown): Record<string, number> => {
     if (!v || typeof v !== 'object') return {}
@@ -450,7 +450,6 @@ const visibilityOptionLabels: Record<string, string> = {
   groups: t('agora', 'Specific groups'),
   private: t('agora', 'Private'),
 }
-
 
 // ============================================================
 // LOAD
@@ -690,7 +689,7 @@ const resetParticipation = async () => {
   if (!targetId.value) return
   try {
     await participationStore.deleteParticipation(targetType.value, targetId.value)
-    localParticipationType.value = 'everyone'
+    localParticipationType.value = 'none'
     localParticipationConfig.value = {
       selection_size: 10,
       source_groups: [],
@@ -698,7 +697,7 @@ const resetParticipation = async () => {
       mode: 'groups',
       user_ids: [],
       group_ids: [],
-      participation_level: PARTICIPATION_ALL,
+      participation_level: PARTICIPATION_NONE,
       user_levels: {},
       group_levels: {},
     }
@@ -887,7 +886,7 @@ const resetParticipation = async () => {
                 type="button"
                 class="bulk-btn"
                 :disabled="!participationConfig.user_ids?.length"
-                @click="bulkSetUserLevels(PARTICIPATION_ALL)"
+                @click="bulkSetUserLevels(PARTICIPATION_NONE)"
               >
                 {{ t('agora', 'All → full') }}
               </button>
@@ -941,7 +940,7 @@ const resetParticipation = async () => {
                 type="button"
                 class="bulk-btn"
                 :disabled="!participationConfig.group_ids?.length"
-                @click="bulkSetGroupLevels(PARTICIPATION_ALL)"
+                @click="bulkSetGroupLevels(PARTICIPATION_NONE)"
               >
                 {{ t('agora', 'All → full') }}
               </button>

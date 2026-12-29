@@ -247,8 +247,8 @@ export function createInquiryContext(
     isExpired: inquiry.status.isExpired ?? false,
     isDeleted: (inquiry.status.deletionDate ?? 0) > 0,
     isArchived: inquiry.status.isArchived ?? false,
-isShared: inquiry.currentUserStatus?.isShared ?? false,
-participationLevel: inquiry.currentUserStatus?.participationLevel ?? 0,
+    isShared: inquiry.currentUserStatus?.isShared ?? false,
+    participationLevel: inquiry.currentUserStatus?.participationLevel ?? 0,
 
     moderationStatus: inquiry.status.moderationStatus,
     isFinalStatus: isInquiryFinalStatus(inquiry, appSettings),
@@ -757,12 +757,14 @@ export function canViewInquiryGroup(ctx: PermissionContext): boolean {
 }
 
 export function canCreateInquiryGroup(ctx: PermissionContext): boolean {
+  if (isContentBlocked(ctx)) return false
   if (ctx.userType === UserType.Guest) return false
   if (ctx.userType === UserType.Admin) return true
   return useSessionStore().currentUser.isGroupEditor === true
 }
 
 export function canCreateInquiryGroupInGeneral(): boolean {
+  if (isContentBlocked(ctx)) return false
   const sessionStore = useSessionStore()
   return (
     sessionStore.currentUser.isGroupEditor === true || sessionStore.currentUser.isAdmin === true
@@ -770,24 +772,25 @@ export function canCreateInquiryGroupInGeneral(): boolean {
 }
 
 export function canModifyInquiryGroup(ctx: PermissionContext): boolean {
-  if (ctx.isArchived || ctx.isDeleted) return false
+  if (isContentBlocked(ctx)) return false
   if (ctx.isOwner || ctx.userType === UserType.Admin) return true
   return useSessionStore().currentUser.isGroupEditor === true
 }
 
 export function canDeleteInquiryGroup(ctx: PermissionContext): boolean {
-  if (ctx.isDeleted) return false
+  if (isContentBlocked(ctx)) return false
   if (ctx.isOwner || ctx.userType === UserType.Admin) return true
   return useSessionStore().currentUser.isGroupEditor === true
 }
 
 export function canArchiveInquiryGroup(ctx: PermissionContext): boolean {
-  if (ctx.isArchived || ctx.isDeleted) return false
+  if (isContentBlocked(ctx)) return false
   if (ctx.isOwner || ctx.userType === UserType.Admin) return true
   return useSessionStore().currentUser.isGroupEditor === true
 }
 
 export function canAddInquiryToGroup(ctx: PermissionContext): boolean {
+  if (isContentBlocked(ctx)) return false
   if (ctx.userType === UserType.Admin) return true
   if (ctx.isOwner) return true
   return useSessionStore().currentUser.isGroupEditor === true
@@ -984,18 +987,23 @@ export function canParticipate(
   }
   const inScope = (() => {
     switch (policy.policyType) {
-      case 'none': return false
-      case 'everyone': return true
-      case 'users': return (policy.policyConfig?.user_ids ?? []).includes(user.id)
-      case 'groups': return (policy.policyConfig?.group_ids ?? []).some(g => (user.groups ?? []).includes(g))
+      case 'none':
+        return false
+      case 'everyone':
+        return true
+      case 'users':
+        return (policy.policyConfig?.user_ids ?? []).includes(user.id)
+      case 'groups':
+        return (policy.policyConfig?.group_ids ?? []).some((g) => (user.groups ?? []).includes(g))
       case 'lottery': {
-        const sel = getLotterySelections(policy).find(s => s.selected_user_id === user.id)
+        const sel = getLotterySelections(policy).find((s) => s.selected_user_id === user.id)
         if (!sel) return false
         if (sel.status === 'declined' || sel.status === 'expired') return false
         if (sel.expires_at && sel.expires_at < Date.now() / 1000) return false
         return true
       }
-      default: return false
+      default:
+        return false
     }
   })()
   if (!inScope) return false
@@ -1064,8 +1072,11 @@ function getShareParticipationRights(): {
   // Token-session path (unchanged)
   if (share?.deleted) {
     return {
-      canVote: false, canComment: false, canAccessOptions: false,
-      canCreate: false, canParticipate: false,
+      canVote: false,
+      canComment: false,
+      canAccessOptions: false,
+      canCreate: false,
+      canParticipate: false,
     }
   }
   if (!share || !share.type) return null
@@ -1077,15 +1088,15 @@ function getShareParticipationRights(): {
   const level = Number(share.participationLevel ?? 0)
 
   const isPublic = share.type === 'public'
-const isGroupRecipient = share.type === 'group'
-const isInquiryGroupShare = !!share.groupId  // object is an inquiry group
+  const isGroupRecipient = share.type === 'group'
+  const isInquiryGroupShare = !!share.groupId // object is an inquiry group
 
-let effectiveLevel = level
-if (isPublic) {
-  effectiveLevel = maskPublicLevel(level)
-} else if (isGroupRecipient || isInquiryGroupShare) {
-  effectiveLevel = maskGroupLevel(level)
-}
+  let effectiveLevel = level
+  if (isPublic) {
+    effectiveLevel = maskPublicLevel(level)
+  } else if (isGroupRecipient || isInquiryGroupShare) {
+    effectiveLevel = maskGroupLevel(level)
+  }
   return {
     canVote: share.canVote ?? (effectiveLevel & PARTICIPATION_VOTE) === PARTICIPATION_VOTE,
     canComment:
@@ -1146,6 +1157,8 @@ export function canCommentInInquiry(
   ctx: PermissionContext,
   policy?: ParticipationPolicy | null
 ): boolean {
+  if (isContentBlocked(ctx)) return false
+  if (ctx.moderationStatus === 'rejected' || ctx.moderationStatus === 'pending') return false
   // If the context carries the server-resolved answer, trust it.
   // The server already composed template ∧ column ∧ visibility ∧
   // participation; re-evaluating here risks drifting from the backend.
@@ -1178,7 +1191,7 @@ export function canAccessOptionsInInquiry(
     const shareRights = getShareParticipationRights()
     return shareRights?.canAccessOptions ?? false
   }
-  console.log(" CAN ACCESS OPTION ", ctx.participationLevel)
+  console.log(' CAN ACCESS OPTION ', ctx.participationLevel)
   return (ctx.participationLevel & PARTICIPATION_OPTION) === PARTICIPATION_OPTION
 }
 
@@ -1186,7 +1199,6 @@ export function canCreateInInquiry(
   ctx: PermissionContext,
   policy?: ParticipationPolicy | null
 ): boolean {
-  
   if (!canParticipateInInquiry(ctx, policy)) return false
   const sessionStore = useSessionStore()
   const user = sessionStore.currentUser
@@ -1202,6 +1214,7 @@ export function canParticipateInInquiry(
   policy?: ParticipationPolicy | null
 ): boolean {
   if (!canView(ctx)) return false
+  if (isContentBlocked(ctx)) return false
   if (ctx.isLocked || ctx.isArchived || ctx.isDeleted) return false
   if (ctx.moderationStatus === 'rejected' || ctx.moderationStatus === 'pending') return false
   console.log(' CAN PARTICIPATE IN INQUIRY CTX ', ctx)
@@ -1464,7 +1477,7 @@ export function canCreateResponseType(responseType: string, ctx: PermissionConte
   if (sessionStore.currentUser?.isOfficial) return true
 
   if (!hasRequiredGroupForResponseType(responseType)) return false
-  return hasCreateParticipation(ctx) 
+  return hasCreateParticipation(ctx)
 }
 
 export function canCreateTransformationType(
@@ -1478,7 +1491,7 @@ export function canCreateTransformationType(
   if (sessionStore.currentUser?.isOfficial) return true
 
   if (!hasRequiredGroupForTransformationType(transformType)) return false
-  return hasCreateParticipation(ctx)             
+  return hasCreateParticipation(ctx)
 }
 
 export function getAvailableResponseTypesWithPermissions(

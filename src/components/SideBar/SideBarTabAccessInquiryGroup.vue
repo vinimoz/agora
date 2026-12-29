@@ -103,7 +103,7 @@ const localParticipationConfig = ref<ParticipationConfig>({
   mode: 'groups',
   user_ids: [],
   group_ids: [],
-  participation_level: maskGroupLevel(PARTICIPATION_ALL),
+  participation_level: maskGroupLevel(PARTICIPATION_NONE),
   user_levels: {},
   group_levels: {},
 })
@@ -339,10 +339,10 @@ const toBackendConfig = (c: ParticipationConfig): Record<string, unknown> => {
 
 const fromBackendConfig = (raw: Record<string, unknown> | undefined): ParticipationConfig => {
   const r = raw ?? {}
-  const rawLevel = Number(r.participation_level ?? r.participationLevel ?? PARTICIPATION_ALL)
+  const rawLevel = Number(r.participation_level ?? r.participationLevel ?? PARTICIPATION_NONE)
   const level = Number.isNaN(rawLevel)
-    ? maskGroupLevel(PARTICIPATION_ALL)
-    : maskGroupLevel(Math.max(0, Math.min(PARTICIPATION_ALL, rawLevel)))
+    ? maskGroupLevel(PARTICIPATION_NONE)
+    : maskGroupLevel(Math.max(0, Math.min(PARTICIPATION_NONE, rawLevel)))
 
   const toLevelMap = (v: unknown): Record<string, number> => {
     if (!v || typeof v !== 'object') return {}

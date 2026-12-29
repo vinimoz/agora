@@ -858,12 +858,11 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
 
       try {
         const response = await InquiryGroupsAPI.updateGroup(this.id, payload)
-if (response.data?.inquiryGroup) {
-  this.patchFromResponse(response.data.inquiryGroup)
-} else {
-  throw new Error('updateGroup returned no inquiryGroup')
-}
-
+        if (response.data?.inquiryGroup) {
+          this.patchFromResponse(response.data.inquiryGroup)
+        } else {
+          throw new Error('updateGroup returned no inquiryGroup')
+        }
       } catch (error) {
         Logger.error('Error updating inquiry group', {
           error,
@@ -904,18 +903,18 @@ if (response.data?.inquiryGroup) {
     },
      */
     async updateConfiguration(configUpdate: Partial<InquiryGroupConfiguration>): Promise<void> {
-      console.log(" INQUIRY GROUP ID",this.id)
-      console.log(" INQUIRY GROUP IDi CONFIGR UPDATE",configUpdate)
-  if (this.id === 0) return
-  const previous = { ...this.configuration }
-  this.configuration = { ...this.configuration, ...configUpdate }
-  try {
-    await this.update({ configuration: this.configuration })
-  } catch (e) {
-    this.configuration = previous   // revert so UI matches DB
-    throw e
-  }
-},
+      console.log(' INQUIRY GROUP ID', this.id)
+      console.log(' INQUIRY GROUP IDi CONFIGR UPDATE', configUpdate)
+      if (this.id === 0) return
+      const previous = { ...this.configuration }
+      this.configuration = { ...this.configuration, ...configUpdate }
+      try {
+        await this.update({ configuration: this.configuration })
+      } catch (e) {
+        this.configuration = previous // revert so UI matches DB
+        throw e
+      }
+    },
     /**
      * Update visibility
      */

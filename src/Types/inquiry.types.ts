@@ -126,7 +126,7 @@ export type CurrentUserStatus = {
   isShared: boolean
   hasSupported: boolean
   supportValue: string | null
-  participationLevel: number | null 
+  participationLevel: number | null
   isLocked: boolean
   isLoggedIn: boolean
   isOwner: boolean

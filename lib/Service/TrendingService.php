@@ -265,10 +265,10 @@ class TrendingService
         $currentTime = time();
 
         // Get all supports for this inquiry
-        $supports = $this->supportMapper->findByInquiryId($inquiryId);
+        $supports = $this->supportMapper->findDeliberativeByInquiry($inquiryId);
 
         // Get all comments for this inquiry
-        $comments = $this->commentMapper->findByInquiryId($inquiryId);
+        $comments = $this->commentMapper->findByInquiry($inquiryId, false);
 
         // Group supports by option ID
         $supportsByOption = [];

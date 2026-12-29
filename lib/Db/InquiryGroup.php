@@ -145,8 +145,6 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     protected ?Participation $participationPolicy = null;
     protected LoggerInterface $logger;
 
-
-
     public function __construct()
     {
         $this->addType('parentId', 'integer');
@@ -258,14 +256,14 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     // ── Inquiry IDs ───────────────────────────────────────────────────
 
     public function getIsShared(): bool
-{
-    return $this->isShared;
-}
+    {
+        return $this->isShared;
+    }
 
-public function setIsShared(bool $value): void
-{
-    $this->isShared = $value;
-}
+    public function setIsShared(bool $value): void
+    {
+        $this->isShared = $value;
+    }
 
     /**
      * @return int[]
@@ -386,7 +384,7 @@ public function setIsShared(bool $value): void
             'expire' => $this->getExpire(),
             'supportEngine' => $this->getSupportEngine(),
             'description' => $this->getDescription(),
-	    'protected' => (bool) $this->getProtected(),
+        'protected' => (bool) $this->getProtected(),
             'titleExt' => $this->getTitleExt(),
         ];
     }
@@ -401,8 +399,7 @@ public function setIsShared(bool $value): void
         ];
     }
 
-
-        private function getIsInvolved(): bool
+    private function getIsInvolved(): bool
     {
         return (
             $this->getIsInquiryGroupOwner()
@@ -414,10 +411,9 @@ public function setIsShared(bool $value): void
     }
 
     public function getIsInquiryGroupOwner(): bool
-    {               
+    {
         return ($this->getUserRole() === self::ROLE_OWNER);
     }
-                
 
     /**
      * Core logic: resolve whether the current user may participate,
@@ -447,8 +443,8 @@ public function setIsShared(bool $value): void
                 self::VISIBILITY_PRIVATE => false,
                 self::VISIBILITY_GROUPS => $this->userIsInGroups($userId, $this->getVisibilityGroups()),
                 self::VISIBILITY_USERS => in_array($userId, $this->getVisibilityUsers(), true),
-		self::VISIBILITY_PARTICIPANTS => false,
-		self::VISIBILITY_INVITATION => $this->getIsInvolved(),
+                self::VISIBILITY_PARTICIPANTS => false,
+                self::VISIBILITY_INVITATION => $this->getIsInvolved(),
                 default => true,
             };
         }
@@ -469,7 +465,7 @@ public function setIsShared(bool $value): void
 
     }
 
-     public function getParticipationPolicy(): ?Participation
+    public function getParticipationPolicy(): ?Participation
     {
         return $this->participationPolicy;
     }
@@ -509,91 +505,89 @@ public function setIsShared(bool $value): void
         $this->participationPolicy = $policy;
     }
 
-
-    
     public function getParticipationLevel(): int
-{
-    $sessionShare = $this->userSession->getShare();
-    $tokenLevel = ($sessionShare && $sessionShare->getId())
-        ? (int) $sessionShare->getParticipationLevel()
-        : 0;
-    return ($this->participationLevel ?? 0) | $tokenLevel;
-}
-
-private function getIsParticipant(): bool
-{
-    return $this->isCurrentUserParticipant();
-}
-
-private function getIsPersonallyInvited(): bool
-{
-    return in_array(
-        $this->getUserRole(),
-        [
-            self::ROLE_ADMIN,
-            self::ROLE_USER,
-            self::ROLE_EXTERNAL,
-            self::ROLE_EMAIL,
-            self::ROLE_CONTACT,
-        ]
-    );
-}
-
-private function getIsInvitedViaGroupShare(): bool
-{
-    return false; // group has no groupShares join yet
-}
-
-private function getAllowVisibilityInquiry(): bool
-{
-    if (defined('OC_CONSOLE')) {
-        return true;
+    {
+        $sessionShare = $this->userSession->getShare();
+        $tokenLevel = ($sessionShare && $sessionShare->getId())
+            ? (int) $sessionShare->getParticipationLevel()
+            : 0;
+        return ($this->participationLevel ?? 0) | $tokenLevel;
     }
 
-    if ($this->getDeleted()) {
-        return false;
+    private function getIsParticipant(): bool
+    {
+        return $this->isCurrentUserParticipant();
     }
 
-    $isLoggedIn = $this->userSession->getIsLoggedIn();
-    $isOwner    = $this->getOwner() === $this->userSession->getCurrentUserId();
-    $isAdmin    = $this->userSession->isAdmin();
-    $isGroupEditor = false;
-    if ($isLoggedIn) {
-        try {
-            $isGroupEditor = (bool) $this->userSession->isGroupEditor();
-        } catch (\Throwable $e) {
-            $isGroupEditor = false;
+    private function getIsPersonallyInvited(): bool
+    {
+        return in_array(
+            $this->getUserRole(),
+            [
+                self::ROLE_ADMIN,
+                self::ROLE_USER,
+                self::ROLE_EXTERNAL,
+                self::ROLE_EMAIL,
+                self::ROLE_CONTACT,
+            ]
+        );
+    }
+
+    private function getIsInvitedViaGroupShare(): bool
+    {
+        return false; // group has no groupShares join yet
+    }
+
+    private function getAllowVisibilityInquiry(): bool
+    {
+        if (defined('OC_CONSOLE')) {
+            return true;
         }
+
+        if ($this->getDeleted()) {
+            return false;
+        }
+
+        $isLoggedIn = $this->userSession->getIsLoggedIn();
+        $isOwner    = $this->getOwner() === $this->userSession->getCurrentUserId();
+        $isAdmin    = $this->userSession->isAdmin();
+        $isGroupEditor = false;
+        if ($isLoggedIn) {
+            try {
+                $isGroupEditor = (bool) $this->userSession->isGroupEditor();
+            } catch (\Throwable $e) {
+                $isGroupEditor = false;
+            }
+        }
+        if ($isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor)) {
+            return true;
+        }
+
+        $user = $this->userSession->getCurrentUser();
+
+        return match ($this->getVisibility()) {
+            self::VISIBILITY_PRIVATE      => $this->getIsShared(),
+            self::VISIBILITY_GROUPS       => $this->userIsInGroups($user->getId(), $this->getVisibilityGroups()),
+            self::VISIBILITY_USERS        => in_array($user->getId(), $this->getVisibilityUsers(), true),
+            self::VISIBILITY_PARTICIPANTS => $this->evaluateCanParticipate(),
+            self::VISIBILITY_EVERYONE     => $isLoggedIn,
+            self::VISIBILITY_INVITATION   => $this->getIsInvolved(),
+            default                       => false,
+        };
     }
-    if ($isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor)) {
-        return true;
+
+    private function matchesVisibilityAudience(string $userId): bool
+    {
+        return match ($this->getVisibility()) {
+            self::VISIBILITY_PRIVATE => false,
+            self::VISIBILITY_GROUPS => $this->userIsInGroups($userId, $this->getVisibilityGroups()),
+            self::VISIBILITY_USERS => in_array($userId, $this->getVisibilityUsers(), true),
+            default => true,
+        };
     }
 
-    $user = $this->userSession->getCurrentUser();
-
-    return match ($this->getVisibility()) {
-        self::VISIBILITY_PRIVATE      => $this->getIsShared(),
-        self::VISIBILITY_GROUPS       => $this->userIsInGroups($user->getId(), $this->getVisibilityGroups()),
-        self::VISIBILITY_USERS        => in_array($user->getId(), $this->getVisibilityUsers(), true),
-        self::VISIBILITY_PARTICIPANTS => $this->evaluateCanParticipate(),
-        self::VISIBILITY_EVERYONE     => $isLoggedIn,
-        self::VISIBILITY_INVITATION   => $this->getIsInvolved(),
-        default                       => false,
-    };
-}
-
-private function matchesVisibilityAudience(string $userId): bool
-{
-    return match ($this->getVisibility()) {
-        self::VISIBILITY_PRIVATE => false,
-        self::VISIBILITY_GROUPS => $this->userIsInGroups($userId, $this->getVisibilityGroups()),
-        self::VISIBILITY_USERS => in_array($userId, $this->getVisibilityUsers(), true),
-        default => true,
-    };
-}
-
-// Status helpers
- public function canParticipate(int $action = ParticipationLevel::CREATE): bool
+    // Status helpers
+    public function canParticipate(int $action = ParticipationLevel::CREATE): bool
     {
         if ($this->getIsInquiryGroupOwner()) {
             return true;
@@ -615,15 +609,15 @@ private function matchesVisibilityAudience(string $userId): bool
         }
     }
 
-private function isCurrentUserParticipant(): bool
-{
-    return $this->evaluateCanParticipate();
-}
+    private function isCurrentUserParticipant(): bool
+    {
+        return $this->evaluateCanParticipate();
+    }
 
-public function setParticipationLevel(int $level): void
-{
-    $this->participationLevel = $level;
-}
+    public function setParticipationLevel(int $level): void
+    {
+        $this->participationLevel = $level;
+    }
 
     public function getCurrentUserStatus(): array
     {
@@ -655,10 +649,10 @@ public function setParticipationLevel(int $level): void
             'userRole'      => $this->getUserRole(),
             'canEdit'       => $isPrivileged,
             'isProtected'   => $this->getProtected(),
-	    'isGroupEditor' => $isGroupEditor,
-	    'isShared'           => $this->getIsShared(),
-	    'participationLevel' => $this->getParticipationLevel(),
-	    'shareToken'         => $this->userSession->getShare()?->getToken() ?? '',
+        'isGroupEditor' => $isGroupEditor,
+        'isShared'           => $this->getIsShared(),
+        'participationLevel' => $this->getParticipationLevel(),
+        'shareToken'         => $this->userSession->getShare()?->getToken() ?? '',
             'isParticipant' => $isParticipant,
         ];
     }
@@ -698,22 +692,22 @@ public function setParticipationLevel(int $level): void
 
         // Add inquiries: privileged roles always; participants only if the
         // group is not protected.
-$canAddInquiries = $isPrivileged
-    || ($isLoggedIn
-        && $this->getAllowVisibilityInquiry()
-        && $this->canParticipate(ParticipationLevel::CREATE)
-	&& !$isProtected);
+        $canAddInquiries = $isPrivileged
+            || ($isLoggedIn
+                && $this->getAllowVisibilityInquiry()
+                && $this->canParticipate(ParticipationLevel::CREATE)
+            && !$isProtected);
 
-	return [
-		self::PERMISSION_VIEW => $this->getAllowVisibilityInquiry(),
-            self::PERMISSION_EDIT              => $canModifyGroup,
-            self::PERMISSION_DELETE            => $canModifyGroup,
-            self::PERMISSION_ADD_INQUIRIES     => $canAddInquiries,
-            self::PERMISSION_REORDER_INQUIRIES => $canModifyGroup,
-            self::PERMISSION_CHANGE_OWNER      => $canModifyGroup,
-            self::PERMISSION_ARCHIVE           => $canModifyGroup,
-            self::PERMISSION_CLONE             => $isLoggedIn,
-        ];
+        return [
+            self::PERMISSION_VIEW => $this->getAllowVisibilityInquiry(),
+                self::PERMISSION_EDIT              => $canModifyGroup,
+                self::PERMISSION_DELETE            => $canModifyGroup,
+                self::PERMISSION_ADD_INQUIRIES     => $canAddInquiries,
+                self::PERMISSION_REORDER_INQUIRIES => $canModifyGroup,
+                self::PERMISSION_CHANGE_OWNER      => $canModifyGroup,
+                self::PERMISSION_ARCHIVE           => $canModifyGroup,
+                self::PERMISSION_CLONE             => $isLoggedIn,
+            ];
     }
 
     // ── JSON ──────────────────────────────────────────────────────────
@@ -747,11 +741,11 @@ $canAddInquiries = $isPrivileged
 
     // ── Permissions ───────────────────────────────────────────────────
 
-public function getIsAllowed(string $permission): bool
-{
-    $perms = $this->getPermissionsArray();
-    return $perms[$permission] ?? false;
-}
+    public function getIsAllowed(string $permission): bool
+    {
+        $perms = $this->getPermissionsArray();
+        return $perms[$permission] ?? false;
+    }
 
     public function request(string $permission): bool
     {

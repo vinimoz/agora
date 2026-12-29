@@ -778,7 +778,6 @@ function selectTool(tool: string) {
   activeTool.value = tool
 }
 
-
 // "Create inquiry" only inside a real group, and only if participation allows
 const canCreateInquiryInCurrentGroup = computed<boolean>(
   () => hasSlug.value && !!currentInquiryGroup.value && canCreateInquiryHere.value
@@ -830,7 +829,6 @@ function goToFamilyRoot() {
     query: { family: activeFamily.value, viewMode: 'group' },
   })
 }
-
 
 // ============================================================
 // Derived data
