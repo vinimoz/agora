@@ -349,6 +349,7 @@ OC.L10N.register(
     "Features" : "Característiques",
     "Actions" : "Accions",
     "Rules" : "Regles",
+    "Family" : "Família",
     "Custom fields" : "Camps personalitzats",
     "Field key" : "Clau del camp",
     "Field label" : "Etiqueta del camp",
