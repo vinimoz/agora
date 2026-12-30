@@ -114,7 +114,6 @@ class InquiryGroupService
         $inquiryGroup->setDescription($description ?? '');
         $inquiryGroup->setCreated(time());
         // safer default than the schema's 'everyone'
-        $inquiryGroup = $this->inquiryGroupMapper->insert($inquiryGroup);
         $this->inquiryGroupMapper->saveVisibility($inquiryGroup);
 
         $currentUser = $this->userSession->getCurrentUser();

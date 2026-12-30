@@ -207,7 +207,7 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
 
     public function setVisibilityGroups(?array $visibilityGroups): void
     {
-        $this->visibilityGroups = $visibilityGroups ?? [];
+        $this->visibilityGroups = $visibilityGroups ?? VISIBILITY_PRIVATE;
     }
 
     /**

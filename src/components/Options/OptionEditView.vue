@@ -240,13 +240,14 @@ import {
 } from '../../helpers/modules/InquiryOptionHelper'
 
 import { toItems } from '../../helpers/modules/itemHelpers'
-import { resolveParticipationLevel } from '../../utils/permissions.ts'
+import {  resolveParticipationLevel } from '../../utils/permissions.ts'
 import { PARTICIPATION_VOTE, PARTICIPATION_OPTION } from '../../Types/participation.types.ts'
 
 const props = defineProps<{
   hasVisibleFamilies?: boolean
   participation?: ParticipationPolicy | null
   participationStatus?: { canParticipate: boolean; status: string }
+  canManageVote?: boolean
 }>()
 
 // Stores
@@ -261,7 +262,7 @@ const route = useRoute()
 const activeFamily = ref<string>('')
 const showAddOptionModal = ref(false)
 const showOptionDetail = ref(false)
-const canManageVote = ref(true)
+const canManageVote = computed(() => props.canManageVote ?? true)
 const selectedOptionTypeKey = ref<string | null>(null)
 const selectedParentId = ref<number | null>(null)
 const selectedOptionId = ref<number | null>(null)

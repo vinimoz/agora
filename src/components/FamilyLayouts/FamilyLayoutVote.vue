@@ -72,7 +72,6 @@
     <!-- Main interface (single, non-stacked engine) -->
     <template v-else>
       <!-- Engine actions bar -->
-      <!-- Engine actions bar -->
       <div v-if="canManageVote && currentEngine" class="engine-actions-bar">
         <!-- Lifecycle actions: inquiry targets only -->
         <template v-if="props.targetType === 'inquiry'">

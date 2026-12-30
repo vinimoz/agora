@@ -963,6 +963,7 @@ const expirationDate = computed({
       :has-visible-families="hasVisibleFamilies"
       :participation="participationStore.participation"
       :participation-status="participationStore.participationStatus"
+      :can-manage-vote="canEditInquiry"
     />
   </div>
 </template>
