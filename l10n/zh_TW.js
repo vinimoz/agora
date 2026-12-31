@@ -673,6 +673,7 @@ OC.L10N.register(
     "Email could not be sent to {emailAddress}" : "電子郵件無法傳送至 {emailAddress}",
     "Guest participants" : "訪客參與者",
     "Enter your name or a nickname" : "輸入您的名稱或暱稱",
+    "User name" : "使用者名稱",
     "Email address (mandatory)" : "電子郵件地址（必填）",
     "Email address (optional)" : "電子郵件地址（選填）",
     "Email" : "電子郵件",

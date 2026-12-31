@@ -835,7 +835,7 @@
     "Enabled" : "เปิดใช้งานแล้ว",
     "Disabled" : "ปิดใช้งาน",
     "Close" : "ปิด",
-    "Add {type}" : "เพิ่ม{type}",
+    "Add {type}" : "เพิ่ม {type}",
     "Option" : "ตัวเลือก",
     "Chapters organize the main sections of your proposal. Add articles and sections within chapters." : "บทใช้จัดระเบียบส่วนหลักของข้อเสนอของคุณ เพิ่มมาตราและส่วนย่อยภายในบทได้",
     "Articles contain the normative text of your proposal. Amendments can be proposed to modify articles." : "มาตรามีข้อความเชิงบรรทัดฐานของข้อเสนอของคุณ สามารถเสนอข้อแก้ไขเพื่อปรับเปลี่ยนมาตราได้",
