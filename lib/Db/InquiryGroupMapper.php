@@ -11,6 +11,7 @@ namespace OCA\Agora\Db;
 
 use Exception;
 use OCA\Agora\UserSession;
+use OCA\Agora\Exceptions\ForbiddenException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -73,6 +74,58 @@ class InquiryGroupMapper extends QBMapper
     public function loadFieldsMisc(InquiryGroup $inquiryGroup): void
     {
         $this->loadDynamicFields($inquiryGroup);
+    }
+
+    public function update($entity): InquiryGroup
+    {
+        if (!$entity instanceof InquiryGroup) {
+            return parent::update($entity);
+        }
+        if (!$entity->getIsAllowed(InquiryGroup::PERMISSION_EDIT)) {
+            throw new \OCA\Agora\Exceptions\ForbiddenException(
+                'Only owner, admin or group editor may modify inquiry group ' . $entity->getId()
+            );
+        }
+        return parent::update($entity);
+    }
+
+    public function delete($entity): InquiryGroup
+    {
+        if (!$entity instanceof InquiryGroup) {
+            return parent::delete($entity);
+        }
+        if (!$entity->getIsAllowed(InquiryGroup::PERMISSION_DELETE)) {
+            throw new \OCA\Agora\Exceptions\ForbiddenException(
+                'Only owner, admin or group editor may delete inquiry group ' . $entity->getId()
+            );
+        }
+        return parent::delete($entity);
+    }
+
+    public function add(InquiryGroup $inquiryGroup): InquiryGroup
+    {
+        $userId = $this->userSession->getCurrentUserId();
+        if ($userId === '') {
+            throw new ForbiddenException('Must be logged in to create an inquiry group');
+        }
+
+        $isAdmin = $this->userSession->isAdmin();
+        $isGroupEditor = false;
+        try {
+            $isGroupEditor = (bool) $this->userSession->isGroupEditor();
+        } catch (\Throwable $e) {
+            $isGroupEditor = false;
+        }
+
+        if (!$isAdmin && !$isGroupEditor) {
+            throw new ForbiddenException(
+                'Only admin or group editor may create an inquiry group'
+            );
+        }
+
+        $inquiryGroup->setCreated(time());
+        $inquiryGroup->setOwner($userId);
+        return $this->insert($inquiryGroup);
     }
 
     protected function joinIsShared(
@@ -218,10 +271,13 @@ class InquiryGroupMapper extends QBMapper
                 $level |= $userLevels[$id]  ?? 0;
                 $level |= $groupLevels[$id] ?? 0;
             }
-
             $level |= $shareLevels[$id] ?? 0;
 
+            // InquiryGroup only supports VOTE and CREATE participation bits.
+            $level &= (ParticipationLevel::VOTE | ParticipationLevel::CREATE);
+
             $group->setParticipationLevel($level);
+
         }
     }
 
@@ -308,6 +364,308 @@ class InquiryGroupMapper extends QBMapper
             );
 
         $qb->executeStatement();
+    }
+
+    /**
+ * @param string[] $userGroupIds
+ * @return int[]
+ */
+    private function getSharedGroupIdsForUser(string $userId, array $userGroupIds): array
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->selectDistinct('s.group_id')
+            ->from(Share::TABLE, 's')
+            ->where($qb->expr()->eq('s.deleted', $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)))
+            ->andWhere($qb->expr()->isNotNull('s.group_id'))
+            ->andWhere($qb->expr()->in(
+                's.type',
+                $qb->createNamedParameter(
+                    ['user', 'admin', 'group', 'public', 'email', 'contact', 'external'],
+                    IQueryBuilder::PARAM_STR_ARRAY
+                )
+            ));
+
+        $recipient = $qb->expr()->orX(
+            $qb->expr()->eq('s.user_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR))
+        );
+        if (!empty($userGroupIds)) {
+            $recipient->add($qb->expr()->in(
+                's.user_id',
+                $qb->createNamedParameter($userGroupIds, IQueryBuilder::PARAM_STR_ARRAY)
+            ));
+        }
+        $qb->andWhere($recipient);
+
+        $stmt = $qb->executeQuery();
+        $ids = array_map(static fn (array $r): int => (int) $r['group_id'], $stmt->fetchAll());
+        $stmt->closeCursor();
+
+        return array_values(array_unique($ids));
+    }
+
+    private function getParticipantsVisibilityGroupIds(
+        string $currentUserId,
+        array $userGroupIds
+    ): array {
+        // 1. All groups with visibility=participants (non-deleted)
+        $qb = $this->db->getQueryBuilder();
+        $qb->select(self::TABLE . '.id')
+            ->from($this->getTableName(), self::TABLE)
+            ->where($qb->expr()->eq(
+                self::TABLE . '.visibility',
+                $qb->createNamedParameter(InquiryGroup::VISIBILITY_PARTICIPANTS)
+            ))
+            ->andWhere($qb->expr()->eq(
+                self::TABLE . '.deleted',
+                $qb->expr()->literal(0, IQueryBuilder::PARAM_INT)
+            ));
+
+        $stmt = $qb->executeQuery();
+        $allIds = array_map(static fn (array $r): int => (int) $r['id'], $stmt->fetchAll());
+        $stmt->closeCursor();
+
+        if (empty($allIds)) {
+            return [];
+        }
+
+        // 2. Bulk-fetch policies (may be empty — do NOT early-return)
+        $policyQb = $this->db->getQueryBuilder();
+        $policyQb->select('*')
+            ->from(Participation::TABLE)
+            ->where($policyQb->expr()->eq(
+                'target_type',
+                $policyQb->createNamedParameter(Participation::TARGET_INQUIRY_GROUP, IQueryBuilder::PARAM_STR)
+            ))
+            ->andWhere($policyQb->expr()->in(
+                'target_id',
+                $policyQb->createNamedParameter($allIds, IQueryBuilder::PARAM_INT_ARRAY)
+            ));
+
+        $pStmt = $policyQb->executeQuery();
+        $policies = [];
+        while ($row = $pStmt->fetch()) {
+            $policies[(int) $row['target_id']] = $row;
+        }
+        $pStmt->closeCursor();
+
+        // 3. Pre-resolve user / group participation memberships
+        $userParticipationIds = $this->userRelationMapper->getTargetIdsForUsers(
+            UserRelation::TARGET_INQUIRY_GROUP,
+            UserRelation::RELATION_PARTICIPATION,
+            [$currentUserId]
+        );
+
+        $groupParticipationIds = !empty($userGroupIds)
+            ? $this->groupRelationMapper->getTargetIdsForGroups(
+                GroupRelation::TARGET_INQUIRY_GROUP,
+                GroupRelation::RELATION_PARTICIPATION,
+                $userGroupIds
+            )
+            : [];
+
+        // 4. Lottery wins — through Participation
+        $userLotteryIds = [];
+        try {
+            $lotteryQb = $this->db->getQueryBuilder();
+            $lotteryQb->selectDistinct('p.target_id')
+                ->from(LotterySelection::TABLE, 'ls')
+                ->innerJoin(
+                    'ls',
+                    Participation::TABLE,
+                    'p',
+                    $lotteryQb->expr()->eq('p.id', 'ls.participation_id')
+                )
+                ->where($lotteryQb->expr()->eq(
+                    'p.target_type',
+                    $lotteryQb->createNamedParameter(Participation::TARGET_INQUIRY_GROUP, IQueryBuilder::PARAM_STR)
+                ))
+                ->andWhere($lotteryQb->expr()->in(
+                    'p.target_id',
+                    $lotteryQb->createNamedParameter($allIds, IQueryBuilder::PARAM_INT_ARRAY)
+                ))
+                ->andWhere($lotteryQb->expr()->eq(
+                    'ls.selected_user_id',
+                    $lotteryQb->createNamedParameter($currentUserId, IQueryBuilder::PARAM_STR)
+                ))
+                ->andWhere($lotteryQb->expr()->in(
+                    'ls.status',
+                    $lotteryQb->createNamedParameter(
+                        [LotterySelection::STATUS_PENDING, LotterySelection::STATUS_ACCEPTED],
+                        IQueryBuilder::PARAM_STR_ARRAY
+                    )
+                ));
+
+            $lStmt = $lotteryQb->executeQuery();
+            $userLotteryIds = array_map(
+                static fn (array $r): int => (int) $r['target_id'],
+                $lStmt->fetchAll()
+            );
+            $lStmt->closeCursor();
+        } catch (\Throwable $e) {
+            $this->logger->warning(
+                'Lottery lookup failed while expanding visibility=participants: ' . $e->getMessage(),
+                ['app' => 'agora']
+            );
+        }
+
+        // 5. Compute allowed set
+        $allowed = [];
+        foreach ($allIds as $groupId) {
+            $policy = $policies[$groupId] ?? null;
+
+            if ($policy === null) {
+                if (in_array($groupId, $userParticipationIds, false)
+                    || in_array($groupId, $groupParticipationIds, false)
+                    || in_array($groupId, $userLotteryIds, false)) {
+                    $allowed[] = $groupId;
+                }
+                continue;
+            }
+
+            switch ($policy['policy_type'] ?? null) {
+                case Participation::POLICY_EVERYONE:
+                    $allowed[] = $groupId;
+                    break;
+
+                case Participation::POLICY_USERS:
+                    if (in_array($groupId, $userParticipationIds, false)) {
+                        $allowed[] = $groupId;
+                    }
+                    break;
+
+                case Participation::POLICY_GROUPS:
+                    if (in_array($groupId, $groupParticipationIds, false)) {
+                        $allowed[] = $groupId;
+                    }
+                    break;
+
+                case Participation::POLICY_LOTTERY:
+                    if (in_array($groupId, $userLotteryIds, false)) {
+                        $allowed[] = $groupId;
+                    }
+                    break;
+
+                default:
+                    break;
+            }
+        }
+
+        return $allowed;
+    }
+
+    private function getUserGroupIds(?string $userId): array
+    {
+        if ($userId === null || $userId === '') {
+            return [];
+        }
+        try {
+            return array_values($this->userSession->getCurrentUser()->getGroups());
+        } catch (\Throwable $e) {
+            $this->logger->error('Could not get user groups: ' . $e->getMessage(), [
+                'app' => 'agora',
+                'userId' => $userId,
+            ]);
+            return [];
+        }
+    }
+
+    protected function applyVisibilityFilter(
+        IQueryBuilder &$qb,
+        ?string $currentUserId
+    ): void {
+        if ($currentUserId === null || $currentUserId === '') {
+            $qb->andWhere(
+                $qb->expr()->eq(
+                    self::TABLE . '.visibility',
+                    $qb->createNamedParameter(InquiryGroup::VISIBILITY_EVERYONE)
+                )
+            );
+            return;
+        }
+
+        $userGroupIds = $this->getUserGroupIds($currentUserId);
+        $orConditions = [];
+
+        // 1. Owner override
+        $orConditions[] = $qb->expr()->eq(
+            self::TABLE . '.owner',
+            $qb->createNamedParameter($currentUserId)
+        );
+
+        // 2. Everyone
+        $orConditions[] = $qb->expr()->eq(
+            self::TABLE . '.visibility',
+            $qb->createNamedParameter(InquiryGroup::VISIBILITY_EVERYONE)
+        );
+
+        // 3. Private — owner only (kept for clarity alongside #1)
+        $orConditions[] = $qb->expr()->andX(
+            $qb->expr()->eq(self::TABLE . '.visibility', $qb->createNamedParameter(InquiryGroup::VISIBILITY_PRIVATE)),
+            $qb->expr()->eq(self::TABLE . '.owner', $qb->createNamedParameter($currentUserId))
+        );
+
+        // 4. Groups — via GroupRelationMapper
+        if (!empty($userGroupIds)) {
+            $visibleGroupIds = $this->groupRelationMapper->getTargetIdsForGroups(
+                GroupRelation::TARGET_INQUIRY_GROUP,
+                GroupRelation::RELATION_VISIBILITY,
+                $userGroupIds
+            );
+            if (!empty($visibleGroupIds)) {
+                $orConditions[] = $qb->expr()->andX(
+                    $qb->expr()->eq(self::TABLE . '.visibility', $qb->createNamedParameter(InquiryGroup::VISIBILITY_GROUPS)),
+                    $qb->expr()->in(
+                        self::TABLE . '.id',
+                        $qb->createNamedParameter($visibleGroupIds, IQueryBuilder::PARAM_INT_ARRAY)
+                    )
+                );
+            }
+        }
+
+        // 5. Users — via UserRelationMapper
+        $userVisibleGroupIds = $this->userRelationMapper->getTargetIdsForUsers(
+            UserRelation::TARGET_INQUIRY_GROUP,
+            UserRelation::RELATION_VISIBILITY,
+            [$currentUserId]
+        );
+        if (!empty($userVisibleGroupIds)) {
+            $orConditions[] = $qb->expr()->andX(
+                $qb->expr()->eq(self::TABLE . '.visibility', $qb->createNamedParameter(InquiryGroup::VISIBILITY_USERS)),
+                $qb->expr()->in(
+                    self::TABLE . '.id',
+                    $qb->createNamedParameter($userVisibleGroupIds, IQueryBuilder::PARAM_INT_ARRAY)
+                )
+            );
+        }
+
+        // 6. Participants — audience derived from the Participation policy
+        $participantGroupIds = $this->getParticipantsVisibilityGroupIds(
+            $currentUserId,
+            $userGroupIds
+        );
+        if (!empty($participantGroupIds)) {
+            $orConditions[] = $qb->expr()->andX(
+                $qb->expr()->eq(
+                    self::TABLE . '.visibility',
+                    $qb->createNamedParameter(InquiryGroup::VISIBILITY_PARTICIPANTS)
+                ),
+                $qb->expr()->in(
+                    self::TABLE . '.id',
+                    $qb->createNamedParameter($participantGroupIds, IQueryBuilder::PARAM_INT_ARRAY)
+                )
+            );
+        }
+
+        // 7. Shared with me — direct user share OR group share on this group
+        $sharedGroupIds = $this->getSharedGroupIdsForUser($currentUserId, $userGroupIds);
+        if (!empty($sharedGroupIds)) {
+            $orConditions[] = $qb->expr()->in(
+                self::TABLE . '.id',
+                $qb->createNamedParameter($sharedGroupIds, IQueryBuilder::PARAM_INT_ARRAY)
+            );
+        }
+
+        $qb->andWhere($qb->expr()->orX(...$orConditions));
     }
 
     public function saveVisibilityGroups(InquiryGroup $inquiryGroup): void
@@ -469,11 +827,17 @@ class InquiryGroupMapper extends QBMapper
      */
     public function addInquiryToGroup(int $inquiryId, int $groupId): void
     {
+        $group = $this->find($groupId); // applies visibility filter too
+        if (!$group->getIsAllowed(InquiryGroup::PERMISSION_ADD_INQUIRIES)) {
+            throw new ForbiddenException(
+                'Not allowed to add inquiry to group ' . $groupId
+            );
+        }
         $qb = $this->db->getQueryBuilder();
         $qb->insert(InquiryGroup::RELATION_TABLE)
-     ->setValue('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT))
-     ->setValue('group_id', $qb->createNamedParameter($groupId, IQueryBuilder::PARAM_INT))
-     ->executeStatement();
+            ->setValue('inquiry_id', $qb->createNamedParameter($inquiryId, IQueryBuilder::PARAM_INT))
+            ->setValue('group_id', $qb->createNamedParameter($groupId, IQueryBuilder::PARAM_INT))
+            ->executeStatement();
     }
 
     /**
@@ -503,6 +867,10 @@ class InquiryGroupMapper extends QBMapper
      */
     public function updateInquiryOrder(int $groupId, array $inquiryIds): void
     {
+        $group = $this->find($groupId);
+        if (!$group->getIsAllowed(InquiryGroup::PERMISSION_REORDER_INQUIRIES)) {
+            throw new ForbiddenException('Not allowed to reorder inquiries in group ' . $groupId);
+        }
         $inquiryIds = array_values(array_map('intval', $inquiryIds));
 
         // If an "order" column exists on the relation table, update it.
@@ -550,13 +918,6 @@ class InquiryGroupMapper extends QBMapper
             $hasOrder = false;
         }
         return $hasOrder;
-    }
-
-    public function add(InquiryGroup $inquiryGroup): InquiryGroup
-    {
-        $inquiryGroup->setCreated(time());
-        $inquiryGroup->setOwner($this->userSession->getCurrentUserId());
-        return $this->insert($inquiryGroup);
     }
 
     public function tidyInquiryGroups(): void
@@ -867,12 +1228,9 @@ class InquiryGroupMapper extends QBMapper
            ->from($this->getTableName(), self::TABLE);
 
         $currentUserId = $this->userSession->getCurrentUserId();
-        $userGroups = [];
-        try {
-            $userGroups = $this->userSession->getCurrentUser()->getGroups();
-        } catch (\Throwable $e) {
-            $userGroups = [];
-        }
+        $userGroups = $this->getUserGroupIds($currentUserId);
+
+        $this->applyVisibilityFilter($qb, $currentUserId);
         $this->joinIsShared($qb, self::TABLE, $currentUserId, $userGroups);
         return $qb;
     }

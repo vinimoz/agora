@@ -95,6 +95,25 @@ const loading = computed(() => participationStore.loading)
 // ============================================================
 // LOCAL STATE
 // ============================================================
+const lotteryStatus = ref<{
+  status: 'not_run' | 'running' | 'completed' | 'validated' | 'failed' | 'cancelled'
+  run?: any
+  is_validated: boolean
+  pool_size?: number
+  selections?: any[]
+} | null>(null)
+
+const isLotteryRunning = ref(false)
+const showLotteryResults = ref(false)
+const showPoolInfo = ref(false)
+const poolInfo = ref<Array<{ id: string; displayName: string }>>([])
+const showLotteryConfig = ref(false)
+
+const showLotteryConfirm = ref(false)
+const pendingLotteryRun = ref<(() => Promise<void>) | null>(null)
+const confirmMessage = ref('')
+const localSelectionSize = ref(10)
+
 const localParticipationType = ref<ParticipationPolicyType>('none')
 const localParticipationConfig = ref<ParticipationConfig>({
   selection_size: 10,
@@ -452,6 +471,143 @@ async function resetParticipation() {
   }
 }
 
+// LOTERRY
+const loadLotteryStatus = async () => {
+  if (!targetId.value || isLoadingLotteryStatus.value) return
+  isLoadingLotteryStatus.value = true
+  try {
+    const status = await participationStore.getLotteryStatus(targetType.value, targetId.value)
+    lotteryStatus.value = {
+      status: status?.status || 'not_run',
+      is_validated: status?.is_validated || false,
+      run: status?.run || null,
+      pool_size: status?.pool_size || 0,
+      selections: status?.selections || [],
+    }
+    if (status?.status === 'not_run' || status?.status === 'running') {
+      poolInfo.value = await participationStore.getEligiblePool(targetType.value, targetId.value)
+    }
+  } catch (error: any) {
+    if (error?.code === 'ERR_CANCELED' || error?.message?.includes('canceled')) {
+      return
+    }
+    console.error('Failed to load lottery status:', error)
+    lotteryStatus.value = { status: 'not_run', is_validated: false }
+  } finally {
+    isLoadingLotteryStatus.value = false
+  }
+}
+
+const confirmLottery = async () => {
+  showLotteryConfirm.value = false
+  if (pendingLotteryRun.value) {
+    await pendingLotteryRun.value()
+    pendingLotteryRun.value = null
+  }
+}
+
+const executeLottery = async () => {
+  try {
+    const result = await participationStore.runLottery(targetType.value, targetId.value)
+    await loadLotteryStatus()
+    showSuccess(
+      n(
+        'agora',
+        'Lottery completed successfully! {count} user selected.',
+        'Lottery completed successfully! {count} users selected.',
+        result.selection_count,
+        {
+          count: result.selection_count,
+        }
+      )
+    )
+  } catch (error: any) {
+    showError(t('agora', 'Failed to run lottery: {error}', { error: error.message }))
+    throw error
+  }
+}
+
+const handleRunLottery = async () => {
+  if (isLotteryLocked.value) {
+    showError(t('agora', 'Lottery is validated and cannot be re-run'))
+    return
+  }
+  if (isLotteryRunning.value || !targetId.value) return
+  try {
+    isLotteryRunning.value = true
+    await saveParticipationPolicy('lottery', localParticipationConfig.value)
+    poolInfo.value = await participationStore.getEligiblePool(targetType.value, targetId.value)
+    if (poolInfo.value.length === 0) {
+      showError(t('agora', 'No eligible users found for lottery'))
+      return
+    }
+    const requested = localParticipationConfig.value.selection_size || 1
+    if (poolInfo.value.length < requested) {
+      confirmMessage.value = t(
+        'agora',
+        'Only {available} users are available, but you requested {requested}. Continue?',
+        { available: poolInfo.value.length, requested }
+      )
+      pendingLotteryRun.value = executeLottery
+      showLotteryConfirm.value = true
+      return
+    }
+    await executeLottery()
+  } catch (error: any) {
+    showError(t('agora', 'Failed to run lottery: {error}', { error: error.message }))
+  } finally {
+    isLotteryRunning.value = false
+  }
+}
+
+const handleValidateLottery = async () => {
+  if (!targetId.value) return
+  try {
+    await participationStore.validateLottery(targetType.value, targetId.value)
+    await loadLotteryStatus()
+    showSuccess(t('agora', 'Lottery validated successfully!'))
+  } catch (error: any) {
+    showError(
+      t('agora', 'Failed to validate lottery: {error}', {
+        error: error.message,
+      })
+    )
+  }
+}
+
+const showCancelLotteryDialog = ref(false)
+const cancelReason = ref('')
+
+const handleCancelLottery = async () => {
+  if (!targetId.value) return
+  cancelReason.value = ''
+  showCancelLotteryDialog.value = true
+}
+
+const confirmCancelLottery = async () => {
+  showCancelLotteryDialog.value = false
+  if (!targetId.value) return
+  try {
+    await participationStore.cancelLottery(targetType.value, targetId.value, cancelReason.value)
+    await loadLotteryStatus()
+    showSuccess(t('agora', 'Lottery cancelled successfully'))
+  } catch (error: any) {
+    showError(t('agora', 'Failed to cancel lottery: {error}', { error: error.message }))
+  }
+}
+
+const resetLottery = async () => {
+  if (!targetId.value) return
+  if (!confirm(t('agora', 'Are you sure you want to reset this lottery?.'))) return
+  try {
+    await participationStore.resetLottery(targetType.value, targetId.value)
+    await loadLotteryStatus()
+    showSuccess(t('agora', 'Lottery reset successfully'))
+  } catch (error: any) {
+    showError(t('agora', 'Failed to reset lottery: {error}', { error: error.message }))
+  }
+}
+
 // ============================================================
 // LOAD
 // ============================================================
@@ -475,30 +631,17 @@ const loadAccessData = async () => {
         participationStore.participation.policyConfig
       )
     }
+    showLotteryConfig.value = participationStore.isLottery
+    if (participationStore.isLottery) {
+      await loadLotteryStatus()
+    }
   } catch (error) {
     console.error('Failed to load access data:', error)
     showError(t('agora', 'Failed to load access data'))
   }
 }
 
-onMounted(async () => {
-  if (!inquiryGroupStore.id) {
-    try {
-      await inquiryGroupStore.load()
-    } catch (err) {
-      Logger.error('Failed to load inquiry group', { err })
-      showError(t('agora', 'Failed to load group'))
-    }
-  }
-
-  try {
-    await sharesStore.load('inquiryGroup')
-  } catch (err) {
-    Logger.error('Failed to load group shares', { err })
-  }
-
-  await loadAccessData()
-})
+onMounted(loadAccessData)
 
 watch(
   () => inquiryGroupStore.id,

@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OCA\Agora\Service;
 
-use OCA\Agora\Db\Inquiry;
 use OCA\Agora\Db\InquiryGroup;
 use OCA\Agora\Db\InquiryGroupMapper;
 use OCA\Agora\Db\InquiryGroupTypeMapper;
@@ -45,7 +44,11 @@ class InquiryGroupService
 
     public function get(int $inquiryGroupId, bool $withMiscFields = true, bool $withChildren = true): InquiryGroup
     {
-        $inquiryGroup = $this->inquiryGroupMapper->get($inquiryGroupId, false, $withMiscFields);
+        try {
+            $inquiryGroup = $this->inquiryGroupMapper->get($inquiryGroupId, false, $withMiscFields);
+        } catch (DoesNotExistException $e) {
+            throw new NotFoundException('Inquiry group not found');
+        }
         $this->enrichInquiryGroup($inquiryGroup, $withMiscFields, $withChildren);
         return $inquiryGroup;
     }
@@ -68,9 +71,6 @@ class InquiryGroupService
         if ($withMiscFields) {
             $this->inquiryGroupMapper->loadFieldsMisc($inquiryGroup);
         }
-
-        $inquiryIds = $this->inquiryGroupMapper->getInquiryIdsForGroup($inquiryGroup->getId());
-        $inquiryGroup->setInquiryIds($inquiryIds);
 
         if ($withChildren) {
             $childGroups = $this->inquiryGroupMapper->findByParentId($inquiryGroup->getId());
@@ -114,16 +114,14 @@ class InquiryGroupService
         $inquiryGroup->setDescription($description ?? '');
         $inquiryGroup->setCreated(time());
         // safer default than the schema's 'everyone'
-        $this->inquiryGroupMapper->saveVisibility($inquiryGroup);
+        $inquiryGroup->setVisibility(InquiryGroup::VISIBILITY_PRIVATE);
 
         $currentUser = $this->userSession->getCurrentUser();
-        if ($currentUser) {
+        /*if ($currentUser) {
             $inquiryGroup->setOwner($this->userSession->getCurrentUserId());
-        }
+        }*/
 
-        $inquiryGroup = $this->inquiryGroupMapper->insert($inquiryGroup);
-
-        // … dynamic fields as before …
+        $inquiryGroup = $this->inquiryGroupMapper->add($inquiryGroup);
 
         // Re-fetch so the returned entity is hydrated.
         $inquiryGroup = $this->inquiryGroupMapper->get($inquiryGroup->getId(), false, true);
@@ -178,22 +176,26 @@ class InquiryGroupService
             if ($expire !== null) {
                 $inquiryGroup->setExpire($expire);
             }
-            if ($visibility !== null) {
-                $inquiryGroup->setVisibility($visibility);
-            }
 
             if ($visibility !== null) {
                 $inquiryGroup->setVisibility($visibility);
-                $this->inquiryGroupMapper->saveVisibility($inquiryGroup);
             }
-
             if ($visibilityGroups !== null) {
                 $inquiryGroup->setVisibilityGroups($visibilityGroups);
-                $this->inquiryGroupMapper->saveVisibilityGroups($inquiryGroup);
             }
-
             if ($visibilityUsers !== null) {
                 $inquiryGroup->setVisibilityUsers($visibilityUsers);
+            }
+
+            $inquiryGroup = $this->inquiryGroupMapper->update($inquiryGroup);
+
+            if ($visibility !== null) {
+                $this->inquiryGroupMapper->saveVisibility($inquiryGroup);
+            }
+            if ($visibilityGroups !== null) {
+                $this->inquiryGroupMapper->saveVisibilityGroups($inquiryGroup);
+            }
+            if ($visibilityUsers !== null) {
                 $this->inquiryGroupMapper->saveVisibilityUsers($inquiryGroup);
             }
 
@@ -342,22 +344,13 @@ class InquiryGroupService
         $clonedGroup->setProtected($originalGroup->getProtected());
         $clonedGroup->setGroupStatus('draft');
         $clonedGroup->setDescription($originalGroup->getDescription());
+        $clonedGroup->setVisibility($originalGroup->getVisibility());
+        $clonedGroup->setVisibilityGroups($originalGroup->getVisibilityGroups());
+        $clonedGroup->setVisibilityUsers($originalGroup->getVisibilityUsers());
         $clonedGroup->setCreated(time());
 
-        $clonedGroup = $this->inquiryGroupMapper->insert($clonedGroup);
+        $clonedGroup = $this->inquiryGroupMapper->add($clonedGroup);   // sets owner + created, enforces admin/groupEditor
 
-        $this->inquiryGroupMapper->saveVisibility($clonedGroup);
-        $this->inquiryGroupMapper->saveVisibilityGroups($clonedGroup);
-        $this->inquiryGroupMapper->saveVisibilityUsers($clonedGroup);
-
-        $currentUser = $this->userSession->getCurrentUser();
-        if ($currentUser) {
-            $clonedGroup->setOwner($this->userSession->getCurrentUserId());
-        }
-
-        $clonedGroup = $this->inquiryGroupMapper->insert($clonedGroup);
-
-        // ✅ persist the audience relations (insert() only writes the main row)
         $this->inquiryGroupMapper->saveVisibilityGroups($clonedGroup);
         $this->inquiryGroupMapper->saveVisibilityUsers($clonedGroup);
 
@@ -378,7 +371,6 @@ class InquiryGroupService
             }
         }
 
-        // Re-fetch so the returned entity is hydrated.
         $clonedGroup = $this->inquiryGroupMapper->get($clonedGroup->getId(), false, true);
         $this->enrichInquiryGroup($clonedGroup, false, false);
 
@@ -391,12 +383,8 @@ class InquiryGroupService
         ?string $inquiryGroupName = null,
     ): InquiryGroup {
         $inquiry = $this->inquiryMapper->get($inquiryId, withRoles: true);
-        $inquiry->request(Inquiry::PERMISSION_INQUIRY_VIEW);
 
         if ($inquiryGroupId === null && $inquiryGroupName !== null && $inquiryGroupName !== '') {
-            if (!$this->appSettings->getInquiryCreationAllowed()) {
-                throw new ForbiddenException('Inquiry group creation is disabled');
-            }
 
             $inquiryGroup = new InquiryGroup();
             $inquiryGroup->setTitle($inquiryGroupName);
@@ -407,15 +395,17 @@ class InquiryGroupService
             $inquiryGroup->setGroupStatus('draft');
             $inquiryGroup->setDescription('');
             $inquiryGroup->setCreated(time());
-            $inquiryGroup->setVisibility(InquiryGroup::VISIBILITY_PRIVATE);   // ✅ safer default
+            $inquiryGroup->setVisibility(InquiryGroup::VISIBILITY_PRIVATE);
 
             $currentUser = $this->userSession->getCurrentUser();
-            if ($currentUser) {
-                $inquiryGroup->setOwner($this->userSession->getCurrentUserId());
-            }
+            // if ($currentUser) {
+            //     $inquiryGroup->setOwner($this->userSession->getCurrentUserId());
+            // }
 
-            $inquiryGroup = $this->inquiryGroupMapper->insert($inquiryGroup);
+            $inquiryGroup = $this->inquiryGroupMapper->add($inquiryGroup);
             // no permission request needed: the user just created it (owner)
+            $inquiryGroup = $this->inquiryGroupMapper->find($inquiryGroup->getId());
+
         } elseif ($inquiryGroupId !== null) {
             try {
                 $inquiryGroup = $this->inquiryGroupMapper->find($inquiryGroupId);
@@ -425,8 +415,6 @@ class InquiryGroupService
 
             $this->enrichInquiryGroup($inquiryGroup, false, false);
 
-            // a user attaching their own inquiry only needs "add inquiries",
-            // not full edit rights over the group
             $inquiryGroup->request(InquiryGroup::PERMISSION_ADD_INQUIRIES);
 
         } else {
@@ -445,7 +433,6 @@ class InquiryGroupService
             $this->eventDispatcher->dispatchTyped(new InquiryUpdatedEvent($inquiry));
         }
 
-        $inquiryGroup = $this->inquiryGroupMapper->find($inquiryGroup->getId());
         $this->enrichInquiryGroup($inquiryGroup, false, false);
 
         return $inquiryGroup;
@@ -476,7 +463,9 @@ class InquiryGroupService
         $this->eventDispatcher->dispatchTyped(new InquiryUpdatedEvent($inquiry));
 
         if ($this->inquiryGroupMapper->countInquiriesInGroup($inquiryGroupId) === 0) {
-            $this->inquiryGroupMapper->delete($inquiryGroup);
+            if ($inquiryGroup->getIsAllowed(InquiryGroup::PERMISSION_DELETE)) {
+                $this->inquiryGroupMapper->delete($inquiryGroup);
+            }
             return null;
         }
 
@@ -554,7 +543,7 @@ class InquiryGroupService
     /*
     public function getAllowedResponse(string $inquiryGroupType): array
     {
-        return $this->inquiryGroupTypeMapper->getAllowedResponse($inquiryGroupType);
+    return $this->inquiryGroupTypeMapper->getAllowedResponse($inquiryGroupType);
     }*/
 
     public function updateMiscFields(int $inquiryGroupId, array $miscFields): InquiryGroup
@@ -600,7 +589,6 @@ class InquiryGroupService
     {
         $inquiryGroup = $this->inquiryGroupMapper->get($inquiryGroupId, false, true);
         $this->enrichInquiryGroup($inquiryGroup, false, false);
-        $inquiryGroup->request(InquiryGroup::PERMISSION_VIEW);
         return $inquiryGroup->getMiscArray();
     }
 
@@ -608,7 +596,6 @@ class InquiryGroupService
     {
         $inquiryGroup = $this->inquiryGroupMapper->get($inquiryGroupId, false, true);
         $this->enrichInquiryGroup($inquiryGroup, true, true);
-        $inquiryGroup->request(InquiryGroup::PERMISSION_VIEW);
         return $inquiryGroup;
     }
 

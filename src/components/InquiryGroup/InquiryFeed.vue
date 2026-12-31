@@ -92,7 +92,13 @@
               <component :is="Icons.Users" :size="14" />
               <span>{{ inquiry.status?.countParticipants || 0 }}</span>
             </div>
-            <div class="meta-item support">
+            <div
+              v-if="
+                inquiry.configuration.supportFeature &&
+                inquiry.configuration.supportFeature === 'none'
+              "
+              class="meta-item support"
+            >
               <SupportFeature
                 :item="inquiry"
                 item-type="inquiry"

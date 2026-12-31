@@ -12,6 +12,7 @@ namespace OCA\Agora\Controller;
 use OCA\Agora\Service\InquiryGroupMiscService;
 use OCA\Agora\Service\InquiryGroupService;
 use OCA\Agora\Service\InquiryService;
+use OCA\Agora\Service\ParticipationService;
 use OCA\Agora\Service\SupportEngineService;
 use OCA\Agora\Service\SupportResultService;
 use OCP\AppFramework\Http;
@@ -34,6 +35,7 @@ class InquiryGroupController extends BaseController
         private InquiryGroupMiscService $inquiryGroupMiscService,
         private SupportResultService $supportResultService,
         private SupportEngineService $supportEngineService,
+        private ParticipationService $participationService,
         private LoggerInterface $logger,
     ) {
         parent::__construct($appName, $request);
@@ -104,13 +106,15 @@ class InquiryGroupController extends BaseController
         $inquiryGroup = $this->inquiryGroupService->get($inquiryGroupId, true, true);
         $supportEngine = $this->supportEngineService->getEnginesByInquiryGroup($inquiryGroupId);
         $supportResult = $this->supportResultService->getResultsByInquiryGroup($inquiryGroupId);
+        $participation = $this->participationService->getPoliciesWithRelations('inquiry_group', $inquiryGroupId);
 
         return $this->response(
             fn () => [
-                'inquiryGroup' => $inquiryGroup,
-                'supportEngine' => $supportResult,
-                'supportResult' => $supportEngine,
-            ]
+                    'inquiryGroup' => $inquiryGroup,
+                    'supportEngine' => $supportResult,
+                    'supportResult' => $supportEngine,
+                    'participation' => $participation,
+                ]
         );
     }
 
@@ -306,7 +310,7 @@ class InquiryGroupController extends BaseController
     {
         return $this->response(
             fn () => [
-                'inquiryGroup' => $this->inquiryGroupService->addInquiryToInquiryGroup($inquiryId, inquiryGroupName: $inquiryGroupName),
+                'inquiryGroup' => $this->inquiryGroupService->addInquiryToInquiryGroup($inquiryId, null, $inquiryGroupName),
                 'inquiry' => $this->inquiryService->get($inquiryId),
             ]
         );
@@ -326,7 +330,7 @@ class InquiryGroupController extends BaseController
     {
         return $this->response(
             fn () => [
-                'inquiryGroup' => $this->inquiryGroupService->addInquiryToInquiryGroup($inquiryId, $inquiryGroupId),
+                'inquiryGroup' => $this->inquiryGroupService->addInquiryToInquiryGroup($inquiryId, $inquiryGroupId, null),
                 'inquiry' => $this->inquiryService->get($inquiryId),
             ]
         );

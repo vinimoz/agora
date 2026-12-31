@@ -1445,6 +1445,9 @@ watch(
     isLoading.value = false
   }
 )
+
+console.log(' CAN CREATE INQUIRY HERE ', canCreateInquiryInCurrentGroup.value)
+console.log(' CURRENT INQUIRY GORUP ', currentInquiryGroup.value)
 </script>
 
 <style lang="scss" scoped>

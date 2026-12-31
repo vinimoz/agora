@@ -48,7 +48,7 @@
           </div>
 
           <div v-if="showStats" class="compact-stats">
-            <div v-if="showSupport" class="stat-item supports">
+            <div v-if="isFeatureEnabled" class="stat-item supports">
               <SupportFeature
                 :item="inquiry"
                 item-type="inquiry"
@@ -179,7 +179,7 @@
 
         <!-- Stats -->
         <div v-if="showStats" class="footer-stats">
-          <div v-if="showSupport" class="stat-item supports">
+          <div v-if="isFeatureEnabled" class="stat-item supports">
             <SupportFeature
               :item="inquiry"
               item-type="inquiry"
@@ -323,6 +323,11 @@ const typeIconComponent = computed(() => {
 
   const iconName = iconMap[props.inquiry.type?.toLowerCase()] || 'FolderMultiple'
   return InquiryGeneralIconsComponents[iconName] || InquiryGeneralIconsComponents.FolderMultiple
+})
+
+const isFeatureEnabled = computed(() => {
+  const feature = props.inquiry.configuration.supportFeature
+  return !!feature && feature !== 'none'
 })
 
 const typeBadgeClass = computed(() => {

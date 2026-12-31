@@ -15,6 +15,9 @@ import type { User, UserType, SupportResult } from '../Types/index.ts'
 import { useSessionStore } from './session.ts'
 import { useInquiriesStore } from './inquiries.ts'
 import { useInquiryGroupsStore } from './inquiryGroups.ts'
+import { useParticipationStore } from './participation.ts'
+import { useSupportEngineStore } from './supportEngine.ts'
+import { useSupportResultStore } from './supportResult.ts'
 import { AppSettings } from '../Types/appSettings.types.ts'
 import type {
   Inquiry,
@@ -748,6 +751,23 @@ export const useInquiryGroupStore = defineStore('inquiryGroup', {
         if (!response.data?.inquiryGroup) {
           throw new Error('No inquiry group data in response')
         }
+
+        const { inquiryGroup, supportEngine, supportResult, participation } = response.data
+
+        useParticipationStore().$patch({
+          ...participation,
+        })
+
+        this.$patch({
+          status: {
+            ...this.status,
+            supportResult,
+          },
+          configuration: {
+            ...this.configuration,
+            supportEngine,
+          },
+        })
 
         const groupData = response.data.inquiryGroup
         this.patchFromResponse(groupData)

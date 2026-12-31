@@ -58,6 +58,11 @@ const context = computed(() => createInquiryContext(props.inquiry, sessionStore.
 const canSupportValue = computed(() => canSupport(context))
 const canCommentValue = computed(() => canComment(context))
 
+const isFeatureEnabled = computed(() => {
+  const feature = props.inquiry.configuration.supportFeature
+  return !!feature && feature !== 'none'
+})
+
 const inquiryTypeData = computed(() =>
   getInquiryTypeData(props.inquiry.type, sessionStore.appSettings?.inquiryTypeTab || [])
 )
@@ -467,23 +472,23 @@ watch(
             <!-- Quick Actions Bar -->
             <div class="cover-actions">
               <!-- Support Button -->
-              <button
-                v-if="canSupportValue && storeInquiry.configuration?.supportFeature === 'binary'"
-                class="action-button support-button"
-                :class="{ active: isSupported }"
-                @click="onToggleSupport"
-              >
-                <component
-                  :is="ThumbIcon"
-                  class="action-icon"
-                  :size="18"
-                  :supported="isSupported"
+              <div v-if="isFeatureEnabled && canSupportValue" class="ternary-support-section">
+                <div class="section-header">
+                  <h2 class="section-title">
+                    {{ t('agora', 'Express your position') }}
+                  </h2>
+                </div>
+
+                <SupportFeature
+                  :item="storeInquiry"
+                  item-type="inquiry"
+                  :context="context"
+                  :show-quorum="true"
+                  :show-details-on-hover="true"
+                  :icon-size="22"
+                  @click.stop
                 />
-                <span class="action-text">
-                  {{ isSupported ? t('agora', 'Supported') : t('agora', 'Support') }}
-                </span>
-                <span class="action-count">{{ storeInquiry.status?.countSupports || 0 }}</span>
-              </button>
+              </div>
 
               <!-- Comments Button -->
               <button
@@ -690,10 +695,7 @@ watch(
         </div>
 
         <!-- Ternary Support Section - Only for ternary support -->
-        <div
-          v-if="canSupportValue && storeInquiry.configuration?.supportFeature === 'ternary'"
-          class="ternary-support-section"
-        >
+        <div v-if="isFeatureEnabled && canSupportValue" class="ternary-support-section">
           <div class="section-header">
             <h2 class="section-title">
               {{ t('agora', 'Express your position') }}

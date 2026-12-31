@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { t } from '@nextcloud/l10n'
 import { showSuccess, showError } from '@nextcloud/dialogs'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -75,8 +75,6 @@ const allInquiries = computed(() =>
 
 const allowedInquiryTypes = computed(() => {
   if (!inquiryGroupStore.type || !sessionStore.appSettings.inquiryGroupTab) return []
-
-  // Fixed: Changed from sessionStore.appSettings.inquiryGroupTab[inquiryGroupStore.type]
   const groupTypeConfig = sessionStore.appSettings.inquiryGroupTab[inquiryGroupStore.type]
   return groupTypeConfig?.allowed_inquiry_types || []
 })
@@ -182,11 +180,6 @@ const removeInquiryFromGroup = async (inquiry: Inquiry) => {
 
 // Format helpers
 const formatDate = (timestamp: number) => new Date(timestamp * 1000).toLocaleDateString()
-
-onMounted(() => {
-  const id = route.params.id
-  inquiryGroupStore.load(id)
-})
 </script>
 
 <template>

@@ -293,6 +293,8 @@ export function createInquiryGroupContext(
     userType: getCurrentUserType(),
     contentType: ContentType.InquiryGroup,
     isOwner: isContentOwner(group.owner.id),
+    isShared: group.currentUserStatus?.isShared ?? false,
+    participationLevel: group.currentUserStatus?.participationLevel ?? 0,
 
     visibilityLevel: group.configuration.visibility,
     visibilityGroups: group.configuration.visibilityGroups ?? [],
@@ -1129,13 +1131,21 @@ export function canCreateInGroup(
   if (!canView(ctx)) return false
   if (ctx.isLocked || ctx.isArchived || ctx.isDeleted) return false
   if (ctx.moderationStatus && ctx.moderationStatus !== 'accepted') return false
-
+  const user = useSessionStore().currentUser
+  if (!user?.id) return false
+  console.log(' CAN CREATE IN GROUP STEP 2')
+  if (ctx.participationLevel !== undefined) {
+    return (maskGroupLevel(ctx.participationLevel) & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
+  }
   const shareRights = getShareParticipationRights()
   if (shareRights?.canCreate) return true
 
-  const user = useSessionStore().currentUser
-  if (!user?.id) return false
+  console.log(' CAN CREATE IN GROUP STEP 3 POLICY ', policy)
   if (!policy) return false
+  console.log(
+    ' RESOLVE PARTICIPATION LEVEL',
+    (resolveParticipationLevel(policy, user) & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
+  )
   return (resolveParticipationLevel(policy, user) & PARTICIPATION_CREATE) === PARTICIPATION_CREATE
 }
 

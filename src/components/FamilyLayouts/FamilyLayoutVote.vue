@@ -528,10 +528,15 @@ const capitalize = (s: string): string => (s ? s.charAt(0).toUpperCase() + s.sli
 //   targetType = 'option'  → parent is the inquiry id
 //   targetType = 'inquiry' → parent is the inquiry group id
 // ---------------------------------------------------------------
+
 const effectiveParentId = computed<number | null>(() => {
   if (props.targetType === 'inquiry') {
-    const g = inquiryGroupsStore.currentInquiryGroup?.id
-    return g && g > 0 ? g : null // no fallback — a group engine needs a group id
+    // ExperienceRenderer passes group.id as parentId for inquiry targets.
+    // Prefer it; only fall back to the store when the prop is missing.
+    const fromProp = props.parentId && props.parentId > 0 ? props.parentId : null
+    if (fromProp) return fromProp
+    const fromStore = inquiryGroupsStore.currentInquiryGroup?.id
+    return fromStore && fromStore > 0 ? fromStore : null
   }
   return props.parentId && props.parentId > 0 ? props.parentId : null
 })
@@ -539,7 +544,6 @@ const effectiveParentId = computed<number | null>(() => {
 // ---------------------------------------------------------------
 // All items for this family
 // ---------------------------------------------------------------
-// FamilyLayoutVote.vue
 const familyKey = computed(() => props.familyKey ?? props.family?.family_type ?? '')
 
 const effectiveFamilyKey = computed(() => {

@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { t } from '@nextcloud/l10n'
 import { showSuccess, showError } from '@nextcloud/dialogs'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -92,7 +92,7 @@ const statusOptions = computed(() =>
   }))
 )
 
-// Methods
+/*
 const loadGroup = async () => {
   if (!inquiryGroupStore.id) return
 
@@ -113,7 +113,7 @@ const loadGroup = async () => {
   } finally {
     loading.value = false
   }
-}
+}*/
 
 const getNextcloudPreviewUrl = (fileId: number, x: number = 400, y: number = 200) => {
   const baseUrl = window.location.origin
@@ -321,11 +321,6 @@ onUnmounted(() => {
   if (saveTimeout.value) {
     clearTimeout(saveTimeout.value)
   }
-})
-
-// Lifecycle
-onMounted(() => {
-  loadGroup()
 })
 </script>
 

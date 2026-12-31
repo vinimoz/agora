@@ -397,15 +397,16 @@ onUnmounted(() => {
 onMounted(async () => {
   // 1. If the shell passed us an inquiry, load it into the store first.
   //    The store is the single source of truth for the rest of the component.
-  if (props.inquiry?.id && props.inquiry.id !== inquiryStore.id) {
-    try {
-      await inquiryStore.load(props.inquiry.id)
-    } catch (err) {
-      console.error('[InquiryEditViewForm] failed to load ', err)
-      hasAccess.value = false
-      return
-    }
-  }
+  // if (props.inquiry?.id && props.inquiry.id !== inquiryStore.id) {
+  //   try {
+  //      await inquiryStore.load(props.inquiry.id)
+  //    } catch (err) {
+  //      console.error('[InquiryEditViewForm] failed to load ', err)
+  //     hasAccess.value = false
+  ///   return
+  //  }
+
+  //  }
 
   // 2. Guard before canView() — a null context means the store is still
   //    empty (bad id, no permission data, session not ready, …).

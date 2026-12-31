@@ -82,7 +82,6 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     public const PERMISSION_ARCHIVE = 'archive';
     public const PERMISSION_CLONE = 'clone';
 
-    public const VISIBILITY_INVITATION = 'invitation';
     public const VISIBILITY_PRIVATE = 'private';
     public const VISIBILITY_EVERYONE = 'everyone';
     public const VISIBILITY_GROUPS = 'groups';
@@ -90,9 +89,15 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     public const VISIBILITY_PARTICIPANTS = 'participants';
 
     private const ALLOWED_PARTICIPATION_BY_VISIBILITY = [
-    self::VISIBILITY_PRIVATE => [Participation::POLICY_NONE],
-    self::VISIBILITY_GROUPS => [Participation::POLICY_GROUPS],
-    self::VISIBILITY_USERS => [Participation::POLICY_USERS],
+    self::VISIBILITY_PRIVATE => [
+        Participation::POLICY_NONE,
+    ],
+    self::VISIBILITY_GROUPS => [
+        Participation::POLICY_GROUPS,
+    ],
+    self::VISIBILITY_USERS => [
+        Participation::POLICY_USERS,
+    ],
     self::VISIBILITY_PARTICIPANTS => [
         Participation::POLICY_NONE,
         Participation::POLICY_EVERYONE,
@@ -107,7 +112,7 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         Participation::POLICY_GROUPS,
         Participation::POLICY_LOTTERY,
     ],
-];
+    ];
 
     protected UserSession $userSession;
     protected IGroupManager $groupManager;
@@ -175,6 +180,32 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         $this->logger = Container::queryClass(LoggerInterface::class);
     }
 
+    public function add(InquiryGroup $inquiryGroup): InquiryGroup
+    {
+        $userId = $this->userSession->getCurrentUserId();
+        if ($userId === '') {
+            throw new ForbiddenException('Must be logged in to create an inquiry group');
+        }
+
+        $isAdmin = $this->userSession->isAdmin();
+        $isGroupEditor = false;
+        try {
+            $isGroupEditor = (bool) $this->userSession->isGroupEditor();
+        } catch (\Throwable $e) {
+            $isGroupEditor = false;
+        }
+
+        if (!$isAdmin && !$isGroupEditor) {
+            throw new ForbiddenException(
+                'Only admin or group editor may create an inquiry group'
+            );
+        }
+
+        $inquiryGroup->setCreated(time());
+        $inquiryGroup->setOwner($userId);
+        return $this->insert($inquiryGroup);
+    }
+
     // ── Visibility ────────────────────────────────────────────────────
 
     public function getVisibility(): string
@@ -185,7 +216,6 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     public function setVisibility(string $visibility): void
     {
         $allowed = [
-            self::VISIBILITY_INVITATION,
             self::VISIBILITY_PRIVATE,
             self::VISIBILITY_EVERYONE,
             self::VISIBILITY_GROUPS,
@@ -194,9 +224,8 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         ];
         $this->visibility = in_array($visibility, $allowed, true)
             ? $visibility
-            : self::VISIBILITY_EVERYONE;
+            : self::VISIBILITY_PRIVATE;
     }
-
     /**
      * @return string[]
      */
@@ -207,7 +236,7 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
 
     public function setVisibilityGroups(?array $visibilityGroups): void
     {
-        $this->visibilityGroups = $visibilityGroups ?? VISIBILITY_PRIVATE;
+        $this->visibilityGroups = $visibilityGroups ?? [];
     }
 
     /**
@@ -364,13 +393,33 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
     public function getUserRole(): string
     {
         $currentUserId = $this->userSession->getCurrentUserId();
+
+        if ($currentUserId === '') {
+            return self::ROLE_NONE;
+        }
+
         if ($this->getOwner() === $currentUserId) {
-            return 'owner';
+            return self::ROLE_OWNER;
         }
+
         if ($this->userSession->isAdmin()) {
-            return 'admin';
+            return self::ROLE_ADMIN;
         }
-        return 'user';
+
+        if ($this->isGroupEditor()) {
+            return self::ROLE_ADMIN; // group editor is a delegated admin for this entity
+        }
+
+        return self::ROLE_NONE;
+    }
+
+    private function isGroupEditor(): bool
+    {
+        try {
+            return (bool) $this->userSession->isGroupEditor();
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     // ── Frontend objects ──────────────────────────────────────────────
@@ -404,8 +453,6 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         return (
             $this->getIsInquiryGroupOwner()
             || $this->getIsParticipant()
-            || $this->getIsPersonallyInvited()
-            || $this->getIsInvitedViaGroupShare()
             || $this->getIsShared()
         );
     }
@@ -432,25 +479,23 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         $visibility = $this->getVisibility();
         $policyType = $this->participationPolicy?->getPolicyType();
 
-        // Owner is always allowed.
         if ($this->getIsInquiryGroupOwner()) {
             return true;
         }
-
-        // No policy configured → derive from visibility
         if ($policyType === null) {
             return match ($visibility) {
                 self::VISIBILITY_PRIVATE => false,
                 self::VISIBILITY_GROUPS => $this->userIsInGroups($userId, $this->getVisibilityGroups()),
                 self::VISIBILITY_USERS => in_array($userId, $this->getVisibilityUsers(), true),
-                self::VISIBILITY_PARTICIPANTS => false,
-                self::VISIBILITY_INVITATION => $this->getIsInvolved(),
-                default => true,
+                // No policy row: fall back to the resolved participation level
+                // (populated from participation relations / shares by the mapper).
+                self::VISIBILITY_PARTICIPANTS => $this->getParticipationLevel() > 0,
+                self::VISIBILITY_EVERYONE => false,
+                default => false,
             };
         }
 
         switch ($policyType) {
-
             case Participation::POLICY_EVERYONE:
                 return $this->matchesVisibilityAudience($userId);
 
@@ -462,7 +507,6 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
             default:
                 return false;
         }
-
     }
 
     public function getParticipationPolicy(): ?Participation
@@ -483,7 +527,7 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
             $allowed = self::ALLOWED_PARTICIPATION_BY_VISIBILITY[$this->getVisibility()] ?? [];
 
             if (!in_array($policy->getPolicyType(), $allowed, true)) {
-                $fallbackType = $allowed[0] ?? Participation::POLICY_EVERYONE;
+                $fallbackType = $allowed[0] ?? Participation::POLICY_NONE;
 
                 if ($policy->getPolicyType() !== $fallbackType) {
                     $coerced = new Participation();
@@ -511,7 +555,9 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         $tokenLevel = ($sessionShare && $sessionShare->getId())
             ? (int) $sessionShare->getParticipationLevel()
             : 0;
-        return ($this->participationLevel ?? 0) | $tokenLevel;
+
+        return (($this->participationLevel ?? 0) | $tokenLevel)
+            & (ParticipationLevel::VOTE | ParticipationLevel::CREATE);
     }
 
     private function getIsParticipant(): bool
@@ -549,17 +595,13 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         }
 
         $isLoggedIn = $this->userSession->getIsLoggedIn();
-        $isOwner    = $this->getOwner() === $this->userSession->getCurrentUserId();
-        $isAdmin    = $this->userSession->isAdmin();
-        $isGroupEditor = false;
-        if ($isLoggedIn) {
-            try {
-                $isGroupEditor = (bool) $this->userSession->isGroupEditor();
-            } catch (\Throwable $e) {
-                $isGroupEditor = false;
-            }
-        }
-        if ($isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor)) {
+
+        // Privileged bypass: owner, admin, group editor.
+        if ($isLoggedIn && (
+            $this->getOwner() === $this->userSession->getCurrentUserId()
+            || $this->userSession->isAdmin()
+            || $this->isGroupEditor()
+        )) {
             return true;
         }
 
@@ -571,7 +613,6 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
             self::VISIBILITY_USERS        => in_array($user->getId(), $this->getVisibilityUsers(), true),
             self::VISIBILITY_PARTICIPANTS => $this->evaluateCanParticipate(),
             self::VISIBILITY_EVERYONE     => $isLoggedIn,
-            self::VISIBILITY_INVITATION   => $this->getIsInvolved(),
             default                       => false,
         };
     }
@@ -586,9 +627,32 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
         };
     }
 
+    private function getPrivilegeFlags(): array
+    {
+        $isLoggedIn = $this->userSession->getIsLoggedIn();
+        $isOwner    = $isLoggedIn && $this->getOwner() === $this->userSession->getCurrentUserId();
+        $isAdmin    = $isLoggedIn && $this->userSession->isAdmin();
+        $isGroupEditor = $isLoggedIn && $this->isGroupEditor();
+        $isPrivileged  = $isOwner || $isAdmin || $isGroupEditor;
+
+        return [
+            'isLoggedIn' => $isLoggedIn,
+            'isOwner' => $isOwner,
+            'isAdmin' => $isAdmin,
+            'isGroupEditor' => $isGroupEditor,
+            'isPrivileged' => $isPrivileged,
+        ];
+    }
+
     // Status helpers
     public function canParticipate(int $action = ParticipationLevel::CREATE): bool
     {
+        // InquiryGroup only supports VOTE and CREATE participation bits.
+        $action &= (ParticipationLevel::VOTE | ParticipationLevel::CREATE);
+        if ($action === 0) {
+            return false;
+        }
+
         if ($this->getIsInquiryGroupOwner()) {
             return true;
         }
@@ -621,93 +685,63 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
 
     public function getCurrentUserStatus(): array
     {
-        $isOwner     = $this->getOwner() === $this->userSession->getCurrentUserId();
-        $isLoggedIn  = $this->userSession->getIsLoggedIn();
-        $isAdmin     = $this->userSession->isAdmin();
-
-        $isGroupEditor = false;
-        $isParticipant = false;
-        if ($isLoggedIn) {
-            try {
-                $isGroupEditor = (bool) $this->userSession->isGroupEditor();
-            } catch (\Throwable $e) {
-                $isGroupEditor = false;
-            }
-            try {
-                $isParticipant = $this->isCurrentUserParticipant();
-            } catch (\Throwable $e) {
-                $isParticipant = false;
-            }
-        }
-
-        $isPrivileged = $isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor);
+        $flags = $this->getPrivilegeFlags();
+        $isParticipant = $flags['isLoggedIn'] ? $this->safeIsParticipant() : false;
 
         return [
-            'isOwner'       => $isOwner,
-            'isLoggedIn'    => $isLoggedIn,
-            'userId'        => $this->userSession->getCurrentUserId(),
-            'userRole'      => $this->getUserRole(),
-            'canEdit'       => $isPrivileged,
-            'isProtected'   => $this->getProtected(),
-        'isGroupEditor' => $isGroupEditor,
-        'isShared'           => $this->getIsShared(),
-        'participationLevel' => $this->getParticipationLevel(),
-        'shareToken'         => $this->userSession->getShare()?->getToken() ?? '',
+            'isOwner' => $flags['isOwner'],
+            'isLoggedIn' => $flags['isLoggedIn'],
+            'userId' => $this->userSession->getCurrentUserId(),
+            'userRole' => $this->getUserRole(),
+            'canEdit' => $flags['isPrivileged'],
+            'isProtected' => $this->getProtected(),
+            'isGroupEditor' => $flags['isGroupEditor'],
+            'isShared' => $this->getIsShared(),
+            'participationLevel' => $this->getParticipationLevel(),
+            'shareToken' => $this->userSession->getShare()?->getToken() ?? '',
             'isParticipant' => $isParticipant,
         ];
     }
 
     public function getPermissionsArray(): array
     {
-        $currentUserId = $this->userSession->getCurrentUserId();
-        $isLoggedIn    = $this->userSession->getIsLoggedIn();
-        $isAdmin       = $this->userSession->isAdmin();
-        $isOwner       = $this->getOwner() === $currentUserId;
-        $isProtected   = $this->getProtected();
+        $flags = $this->getPrivilegeFlags();
+        $isProtected = $this->getProtected();
 
-        $isGroupEditor = false;
-        $isParticipant = false;
-        if ($isLoggedIn) {
-            try {
-                $isGroupEditor = (bool) $this->userSession
-                    ->isGroupEditor();
-            } catch (\Throwable $e) {
-                $isGroupEditor = false;
-            }
-            try {
-                $isParticipant = $this->isCurrentUserParticipant();
-            } catch (\Throwable $e) {
-                $isParticipant = false;
-            }
-        }
+        $isParticipant = $flags['isLoggedIn']
+            ? $this->safeIsParticipant()
+            : false;
 
-        // Privileged roles: owner, admin, group editor.
-        // They bypass the "protected" lock — same way Inquiry::getAllowEditInquiry()
-        // lets the owner / delegated admin through unconditionally.
-        $isPrivileged = $isLoggedIn && ($isOwner || $isAdmin || $isGroupEditor);
+        $canModifyGroup = $flags['isPrivileged'];
 
-        // Modify the group (edit / delete / reorder / change owner / archive):
-        // owner, admin, group editor.
-        $canModifyGroup = $isPrivileged;
-
-        // Add inquiries: privileged roles always; participants only if the
-        // group is not protected.
-        $canAddInquiries = $isPrivileged
-            || ($isLoggedIn
+        $canAddInquiries = $flags['isPrivileged']
+            || ($flags['isLoggedIn']
                 && $this->getAllowVisibilityInquiry()
                 && $this->canParticipate(ParticipationLevel::CREATE)
-            && !$isProtected);
+                && !$isProtected);
 
         return [
             self::PERMISSION_VIEW => $this->getAllowVisibilityInquiry(),
-                self::PERMISSION_EDIT              => $canModifyGroup,
-                self::PERMISSION_DELETE            => $canModifyGroup,
-                self::PERMISSION_ADD_INQUIRIES     => $canAddInquiries,
-                self::PERMISSION_REORDER_INQUIRIES => $canModifyGroup,
-                self::PERMISSION_CHANGE_OWNER      => $canModifyGroup,
-                self::PERMISSION_ARCHIVE           => $canModifyGroup,
-                self::PERMISSION_CLONE             => $isLoggedIn,
-            ];
+            self::PERMISSION_EDIT => $canModifyGroup,
+            self::PERMISSION_DELETE => $canModifyGroup,
+            self::PERMISSION_ADD_INQUIRIES => $canAddInquiries,
+            self::PERMISSION_REORDER_INQUIRIES => $canModifyGroup,
+            self::PERMISSION_CHANGE_OWNER => $canModifyGroup,
+            self::PERMISSION_ARCHIVE => $canModifyGroup,
+            // Clone: any logged-in user (unchanged). Decide explicitly:
+            //   - privileged-only? → $flags['isPrivileged']
+            //   - current behavior → $flags['isLoggedIn']
+            self::PERMISSION_CLONE => $flags['isLoggedIn'],
+        ];
+    }
+
+    private function safeIsParticipant(): bool
+    {
+        try {
+            return $this->isCurrentUserParticipant();
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     // ── JSON ──────────────────────────────────────────────────────────
@@ -743,8 +777,33 @@ class InquiryGroup extends EntityWithUser implements JsonSerializable
 
     public function getIsAllowed(string $permission): bool
     {
-        $perms = $this->getPermissionsArray();
-        return $perms[$permission] ?? false;
+        return match ($permission) {
+            self::PERMISSION_VIEW => $this->getAllowVisibilityInquiry(),
+            self::PERMISSION_EDIT,
+            self::PERMISSION_DELETE,
+            self::PERMISSION_REORDER_INQUIRIES,
+            self::PERMISSION_CHANGE_OWNER,
+            self::PERMISSION_ARCHIVE => $this->getPrivilegeFlags()['isPrivileged'],
+            self::PERMISSION_ADD_INQUIRIES => $this->getAllowAddInquiries(),
+            self::PERMISSION_CLONE => $this->userSession->getIsLoggedIn(),
+            default => false,
+        };
+    }
+
+    private function getAllowAddInquiries(): bool
+    {
+        $flags = $this->getPrivilegeFlags();
+        if ($flags['isPrivileged']) {
+            return true;
+        }
+        if (!$flags['isLoggedIn']) {
+            return false;
+        }
+        if ($this->getProtected()) {
+            return false;
+        }
+        return $this->getAllowVisibilityInquiry()
+            && $this->canParticipate(ParticipationLevel::CREATE);
     }
 
     public function request(string $permission): bool

@@ -22,7 +22,7 @@
 
       <!-- Cover Actions - Support & Comments on cover for horizontal layout -->
       <div v-if="horizontal" class="cover-actions">
-        <div v-if="showSupport" class="cover-support">
+        <div v-if="isFeatureEnabled" class="cover-support">
           <SupportFeature
             :item="inquiry"
             item-type="inquiry"
@@ -124,7 +124,7 @@
 
         <!-- Counters -->
         <div v-if="showStats && !horizontal" class="stat-counters">
-          <div v-if="showSupport" class="counter-item supports">
+          <div v-if="isFeatureEnabled" class="counter-item supports">
             <SupportFeature
               :item="inquiry"
               item-type="inquiry"
@@ -253,6 +253,11 @@ const context = computed(() => createInquiryContext(props.inquiry, sessionStore.
 const typeData = computed(() => getInquiryTypeData(props.inquiry.type, inquiryTypes.value))
 
 const typeLabel = computed(() => typeData.value?.label || props.inquiry.type)
+
+const isFeatureEnabled = computed(() => {
+  const feature = props.inquiry.configuration.supportFeature
+  return !!feature && feature !== 'none'
+})
 
 // Type icon
 const typeIconComponent = computed(() => {
